@@ -1170,6 +1170,54 @@ const DECK = [
 
   // ---- Prepositions ----
   {cat:"Prepositions", front:"A coffee without sugar, please.", back:"Un caffè senza zucchero, per favore.", note:"senza = without"},
+
+  // ---- Stare (new category): present progressive ----
+  {cat:"Stare", front:"stare", back:"to be (how you are) / to stay", note:"sto, stai, sta, stiamo, state, stanno", it:"front"},
+  {cat:"Stare", front:"io ___ (stare)", back:"sto", note:"sto lavorando = I'm working"},
+  {cat:"Stare", front:"tu ___ (stare)", back:"stai", note:"come stai? = how are you?"},
+  {cat:"Stare", front:"lui/lei ___ (stare)", back:"sta", note:""},
+  {cat:"Stare", front:"noi ___ (stare)", back:"stiamo", note:""},
+  {cat:"Stare", front:"voi ___ (stare)", back:"state", note:""},
+  {cat:"Stare", front:"loro ___ (stare)", back:"stanno", note:""},
+  {cat:"Stare", front:"-are verbs: -ing ending", back:"-ando", note:"lavorare, lavorando; mangiare, mangiando"},
+  {cat:"Stare", front:"-ere / -ire verbs: -ing ending", back:"-endo", note:"prendere, prendendo; dormire, dormendo"},
+  {cat:"Stare", front:"How are you? (essere or stare?)", back:"Come stai?", note:"stare for how you are, essere for what you are"},
+  {cat:"Stare", front:"I'm working now.", back:"Sto lavorando adesso.", note:"stare + gerund = happening right now"},
+  {cat:"Stare", front:"I'm studying now.", back:"Sto studiando adesso.", note:""},
+  {cat:"Stare", front:"You're working now.", back:"Stai lavorando adesso.", note:""},
+  {cat:"Stare", front:"You're eating now.", back:"Stai mangiando adesso.", note:""},
+  {cat:"Stare", front:"She's learning Italian.", back:"Sta imparando l'italiano.", note:""},
+  {cat:"Stare", front:"We're buying bread.", back:"Stiamo comprando il pane.", note:""},
+  {cat:"Stare", front:"You guys are buying a car.", back:"State comprando una macchina.", note:""},
+  {cat:"Stare", front:"They're smoking.", back:"Stanno fumando.", note:""},
+  {cat:"Stare", front:"I'm going (right now).", back:"Sto andando.", note:"vado, sono andato, sto andando"},
+
+  // ---- -are verbs: comprare, fumare ----
+  {cat:"-are verbs", front:"comprare", back:"to buy", note:"noi compriamo, voi comprate", it:"front"},
+  {cat:"-are verbs", front:"fumare", back:"to smoke", note:"loro fumano", it:"front"},
+  {cat:"-are verbs", front:"noi ___ (comprare)", back:"compriamo", note:"we buy"},
+  {cat:"-are verbs", front:"voi ___ (comprare)", back:"comprate", note:"you guys buy"},
+  {cat:"-are verbs", front:"loro ___ (fumare)", back:"fumano", note:"they smoke"},
+  {cat:"-are verbs", front:"lui/lei ___ (imparare)", back:"impara", note:"she learns"},
+
+  // ---- Passato Prossimo ----
+  {cat:"Passato Prossimo", front:"I worked yesterday for three hours.", back:"Ho lavorato ieri per tre ore.", note:"per = for (duration)"},
+  {cat:"Passato Prossimo", front:"She learned Italian at school.", back:"Ha imparato l'italiano a scuola.", note:""},
+  {cat:"Passato Prossimo", front:"We bought.", back:"Abbiamo comprato.", note:""},
+  {cat:"Passato Prossimo", front:"You guys bought.", back:"Avete comprato.", note:""},
+  {cat:"Passato Prossimo", front:"They smoked.", back:"Hanno fumato.", note:""},
+  {cat:"Passato Prossimo", front:"Did you guys talk on the phone yesterday?", back:"Ieri avete parlato al telefono?", note:"al telefono = on the phone"},
+  {cat:"Passato Prossimo", front:"After the gym I came back home.", back:"Dopo la palestra sono tornato a casa.", note:"tornare takes essere"},
+
+  // ---- Other categories ----
+  {cat:"Dovere", front:"I have to work the next day.", back:"Devo lavorare il giorno dopo.", note:"il giorno dopo = the day after"},
+  {cat:"Essere", front:"You guys are friends.", back:"Voi siete amici.", note:""},
+  {cat:"Avere", front:"She has a small house.", back:"Ha una casa piccola.", note:"adjective after the noun"},
+  {cat:"Phrases", front:"Only texts.", back:"Solo messaggi.", note:"solo = only"},
+  {cat:"Connectors", front:"entrambi", back:"both", note:"entrambi lavoriamo = we both work", it:"front"},
+  {cat:"Connectors", front:"once a year", back:"una volta all'anno", note:"also: una volta l'anno"},
+  {cat:"Food", front:"una grigliata", back:"a barbecue / grill-up", note:"una bella grigliata = a nice barbecue", it:"front"},
+  {cat:"Food", front:"una bistecca di manzo", back:"a beef steak", note:"", it:"front"},
 ];
 
 /* ---------- FILL-IN-THE-BLANK SENTENCES ---------- */
@@ -1370,6 +1418,19 @@ const SENTENCES = [
   {cat:"Prepositions", text:"Un caffè ___ zucchero, per favore.", translation:"A coffee without sugar, please.", answer:["senza"]},
   {cat:"Food", text:"Per pranzo ho mangiato un'___.", translation:"For lunch I ate a salad.", answer:["insalata"]},
   {cat:"Food", text:"Non mi piace la carne di ___.", translation:"I don't like beef.", answer:["manzo"]},
+  {cat:"Stare", text:"Io ___ lavorando adesso.", translation:"I'm working now. (stare)", answer:["sto"]},
+  {cat:"Stare", text:"Tu stai ___ adesso.", translation:"You're eating now. (mangiare)", answer:["mangiando"]},
+  {cat:"Stare", text:"Lei sta ___ l'italiano.", translation:"She's learning Italian. (imparare)", answer:["imparando"]},
+  {cat:"Stare", text:"Noi ___ comprando il pane.", translation:"We're buying bread. (stare)", answer:["stiamo"]},
+  {cat:"Stare", text:"Loro stanno ___.", translation:"They're smoking. (fumare)", answer:["fumando"]},
+  {cat:"Stare", text:"Io sto ___ in palestra.", translation:"I'm going to the gym. (andare)", answer:["andando"]},
+  {cat:"Stare", text:"Tu stai ___ adesso?", translation:"Are you sleeping now? (dormire, -ire verb)", answer:["dormendo"]},
+  {cat:"-are verbs", text:"Noi ___ il pane.", translation:"We buy bread. (comprare)", answer:["compriamo"]},
+  {cat:"-are verbs", text:"Loro ___ troppo.", translation:"They smoke too much. (fumare)", answer:["fumano"]},
+  {cat:"Passato Prossimo", text:"Lei ha ___ l'italiano a scuola.", translation:"She learned Italian at school. (imparare)", answer:["imparato"]},
+  {cat:"Passato Prossimo", text:"Voi avete ___ una macchina.", translation:"You guys bought a car. (comprare)", answer:["comprato"]},
+  {cat:"Prepositions", text:"Ieri avete parlato ___ telefono?", translation:"Did you guys talk on the phone yesterday? (a + il)", answer:["al"]},
+  {cat:"Dovere", text:"___ lavorare il giorno dopo.", translation:"I have to work the next day. (dovere)", answer:["devo"]},
 ];
 
 /* ---------- SHARED STATE ---------- */
@@ -2079,6 +2140,8 @@ const MIXER_REGULAR = [
   {inf:"amare", en:"to love"},
   {inf:"nuotare", en:"to swim"},
   {inf:"guardare", en:"to watch"},
+  {inf:"comprare", en:"to buy"},
+  {inf:"fumare", en:"to smoke"},
   {inf:"vivere", en:"to live"},
   {inf:"correre", en:"to run"},
   {inf:"scrivere", en:"to write"},
