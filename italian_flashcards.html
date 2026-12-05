@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E4">
 <title>David's Italian Flashcards</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Space+Mono:wght@400;700&display=swap');
@@ -17,6 +19,8 @@
     --card-back:#EFE7D2;
   }
   *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  button{touch-action:manipulation;}
   body{
     margin:0;
     background:var(--paper);
@@ -150,6 +154,7 @@
   .face{
     position:absolute;
     inset:0;
+    -webkit-backface-visibility:hidden;
     backface-visibility:hidden;
     border-radius:4px;
     border:2px solid var(--navy);
@@ -161,6 +166,10 @@
   }
   .front{background:var(--paper);}
   .back{background:var(--card-back); transform:rotateY(180deg);}
+  /* Fallback where backface-visibility is ignored: hide the face turned away,
+     switching at the half-way point of the 0.5s flip, when the card is edge-on. */
+  .face{transition:visibility 0s linear 0.25s;}
+  .card:not(.flipped) .back, .card.flipped .front{visibility:hidden;}
   .tag{
     position:absolute;
     top:12px; left:16px;
@@ -257,7 +266,7 @@
   }
   .blank-input{
     font-family:'Space Mono', monospace;
-    font-size:15px;
+    font-size:16px; /* under 16px, iOS zooms the page on focus */
     padding:10px 12px;
     width:100%;
     border:2px solid var(--line);
@@ -329,6 +338,9 @@
     text-transform:uppercase;
     color:#5a6b78;
   }
+  .learn-sync{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:14px;}
+  .sync-status{flex:1 1 200px; font-size:11.5px; line-height:1.5; color:#5a6b78;}
+  .learn-sync .ctrl-btn{flex:0 0 auto; font-size:12px; padding:9px 14px;}
   .learn-stat.mastered .num{color:var(--sage);}
   .learn-stat.learning .num{color:var(--ochre);}
 
@@ -435,13 +447,58 @@
   .mixer-stats{font-size:11px; color:#5a6b78; margin-bottom:16px; line-height:1.7;}
   .mixer-stats .weak{color:var(--rust); font-weight:700;}
 
-  @media (prefers-reduced-motion: reduce){ .card{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
+
+  /* PHONES */
+  @media (max-width: 520px){
+    body{
+      padding:
+        calc(16px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+        calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+      background-size:24px 24px;
+    }
+    header{padding-right:56px;}
+    h1{font-size:26px;}
+    .sub{font-size:12px;}
+    .stamp{width:48px; height:48px; font-size:9.5px;}
+
+    /* Four modes in a 2x2 grid instead of one cramped row */
+    .mode-toggle{display:grid; grid-template-columns:1fr 1fr;}
+    .mode-btn{font-size:12px; padding:12px 4px; min-height:44px;}
+    .mode-btn:nth-child(odd){border-right:2px solid var(--navy);}
+    .mode-btn:nth-child(-n+2){border-bottom:2px solid var(--navy);}
+
+    /* One row that scrolls sideways, so the card stays above the fold */
+    .filters{
+      flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+      scrollbar-width:none; gap:6px; margin:0 -12px 14px; padding:2px 12px 4px;
+    }
+    .filters::-webkit-scrollbar{display:none;}
+    .filter-btn{flex-shrink:0; font-size:12px; padding:8px 12px; min-height:34px; white-space:nowrap;}
+
+    .card{height:260px;}
+    .face{padding:18px 16px; overflow-y:auto;}
+    .prompt{font-size:21px;}
+    .answer{font-size:20px;}
+
+    .controls, .quiz-controls{gap:8px;}
+    .ctrl-btn{font-size:13px; padding:12px 6px; min-height:46px;}
+
+    .quiz-card, .learn-card{padding:22px 16px;}
+    .quiz-sentence{font-size:18px;}
+    .learn-prompt{font-size:19px;}
+    .mc-option{font-size:15px; min-height:46px;}
+    .learn-stat .num{font-size:18px;}
+
+    .conj-table{font-size:12px;}
+    .conj-table th, .conj-table td{padding:4px 6px;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Lezioni 1&ndash;8 &middot; A1</div>
+    <div class="eyebrow">Lezioni 1&ndash;12 &middot; A1</div>
     <h1>Italiano con David</h1>
     <div class="sub">Flashcards, fill-in-the-blank, and Learn mode &mdash; straight from your lesson notes.</div>
     <div class="stamp">POSTA<br>ITALIANA</div>
