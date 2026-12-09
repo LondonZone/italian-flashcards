@@ -537,8 +537,8 @@
     <div class="eyebrow">Lezioni 1&ndash;12 &middot; A1</div>
     <h1>Italiano con David</h1>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
-    <button type="button" class="goal" id="goalBtn" aria-label="Today's goal. Tap to change the target.">
-      <span class="goal-lbl"><span>OGGI &middot; today's goal</span><span class="goal-count" id="goalCount">0 / 20</span></span>
+    <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today. Tap to change the target.">
+      <span class="goal-lbl"><span>OGGI &middot; correct today</span><span class="goal-count" id="goalCount">0 / 20</span></span>
       <span class="goal-track"><span class="goal-fill" id="goalFill"></span></span>
     </button>
   </div>
@@ -1538,7 +1538,6 @@ let mode = "cards";
 /* FLASHCARD STATE */
 let current = 0;
 let flipped = false;
-let flipCounted = false;   // daily goal: one per card shown, on its first flip to the back
 let activeCat = "All Grammar";
 let order = [];
 const categories = ["All Grammar", ...new Set(DECK.map(c => c.cat))];
@@ -1586,8 +1585,10 @@ function refreshMasteryBars(){
 }
 
 /* ---------- DAILY GOAL ---------- */
-// One per card answered, in any mode. Stored on the device, and, once Learn
-// progress has loaded for a signed-in account, in the same Firestore doc.
+// One per correct answer (Fill in, Learn, Verbs; "I was right" counts).
+// Flashcard flips have no right or wrong, so they do not count. Stored on the
+// device, and, once Learn progress has loaded for a signed-in account, in the
+// same Firestore doc.
 const GOAL_KEY = 'italian-daily-goal';
 const GOAL_TARGETS = [10, 20, 30, 50];
 let progressLoaded = false;   // cloud writes wait for this: never sync an empty mastery set
@@ -1663,7 +1664,7 @@ function resetOrder(){
 }
 function render(){
   const card = document.getElementById('card');
-  card.classList.remove('flipped'); flipped = false; flipCounted = false;
+  card.classList.remove('flipped'); flipped = false;
   if(order.length === 0){
     document.getElementById('frontText').textContent = "No cards";
     document.getElementById('backText').textContent = "";
@@ -1686,7 +1687,6 @@ function render(){
 document.getElementById('card').addEventListener('click', () => {
   flipped = !flipped;
   document.getElementById('card').classList.toggle('flipped', flipped);
-  if(flipped && !flipCounted && order.length > 0){ flipCounted = true; bumpGoal(); }
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   if(order.length === 0) return;
@@ -1769,7 +1769,7 @@ function checkAnswer(){
     if(isCorrect) qScore++;
     qChecked = true;
     document.getElementById('scoreBadge').textContent = `${qScore} / ${qAttempted}`;
-    bumpGoal();
+    if(isCorrect) bumpGoal();
   }
 
   input.classList.remove('correct','incorrect');
@@ -1976,9 +1976,9 @@ function renderLearnCard(){
 function handleLearnMC(chosen, btn, optWrap){
   if(learnAnswered) return;
   learnAnswered = true;
-  bumpGoal();
   const item = DECK[learnCurrentIdx];
   const isCorrect = normalize(chosen) === normalize(item.back);
+  if(isCorrect) bumpGoal();
   Array.from(optWrap.children).forEach(b => {
     b.disabled = true;
     if(normalize(b.textContent) === normalize(item.back)){
@@ -2010,7 +2010,7 @@ function handleLearnType(){
   const input = document.getElementById('learnInput');
   const isCorrect = normalize(input.value) === normalize(item.back);
   learnAnswered = true;
-  bumpGoal();
+  if(isCorrect) bumpGoal();
   input.classList.add(isCorrect ? 'correct' : 'incorrect');
   const feedback = document.getElementById('learnFeedback');
   feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
@@ -2038,6 +2038,7 @@ function handleLearnType(){
       learnPool = before.pool;
       learnMastery[learnCurrentIdx] = before.mastery;
       registerLearnResult(true);
+      bumpGoal();
       input.classList.replace('incorrect', 'correct');
       feedback.classList.replace('incorrect', 'correct');
       override.remove();
@@ -2641,7 +2642,7 @@ function checkMixer(){
   const isCorrect = mixerAnswerMatches(input.value, p, form.answers);
   mixerChecked = true;
   mixerAttempted++;
-  bumpGoal();
+  if(isCorrect) bumpGoal();
   if(isCorrect) mixerScore++;
   recordMixerResult(tense, person, isCorrect ? 1 : 0, 1);
   document.getElementById('mixerScore').textContent = `${mixerScore} / ${mixerAttempted}`;
@@ -2666,6 +2667,7 @@ function checkMixer(){
     override.addEventListener('click', () => {
       mixerScore++;
       recordMixerResult(tense, person, 1, 0);
+      bumpGoal();
       document.getElementById('mixerScore').textContent = `${mixerScore} / ${mixerAttempted}`;
       renderMixerStats();
       input.classList.replace('incorrect', 'correct');

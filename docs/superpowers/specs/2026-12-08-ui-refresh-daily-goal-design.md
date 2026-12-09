@@ -20,11 +20,11 @@ The app felt bare. Keep its classic Italian character but make it look finished 
 ## 2. Today's goal (new)
 
 - **Where**: inside the navy header, under the title: label "OGGI · today's goal", count "12 / 20", and a 7px bar, gold on a translucent cream track.
-- **What counts**: one per card answered, in any mode:
-  - Flashcards: a card flipped to its back (flipping back to the front does not count again; re-flipping the same card after moving away and back does).
-  - Fill in: the first Check on a sentence (re-checking the same sentence does not count again).
-  - Learn: answering a question (multiple choice or typed).
-  - Verbs: the first Check on a prompt (re-checking the same prompt does not count again).
+- **What counts** (changed 2026-12-08, after release): one per **correct** answer only. The label reads "OGGI · correct today".
+  - Flashcards: nothing. A flip has no right or wrong.
+  - Fill in: a correct first Check on a sentence (re-checking does not count again).
+  - Learn: a correct answer, multiple choice or typed; "I was right" on a typed answer counts.
+  - Verbs: a correct first Check on a prompt; "I was right" counts.
 - **Target**: default 20. Tapping the goal row cycles 10 → 20 → 30 → 50 → 10.
 - **Day boundary**: the device's local date (`YYYY-MM-DD`). A new date starts the count at 0.
 - **Storage**: on the device in `localStorage` key `italian-daily-goal`, value `{ date, count, target, targetSetAt }`. If storage is unavailable the goal still works for the session.
