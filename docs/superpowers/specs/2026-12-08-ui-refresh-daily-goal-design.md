@@ -27,7 +27,12 @@ The app felt bare. Keep its classic Italian character but make it look finished 
   - Verbs: the first Check on a prompt (re-checking the same prompt does not count again).
 - **Target**: default 20. Tapping the goal row cycles 10 → 20 → 30 → 50 → 10.
 - **Day boundary**: the device's local date (`YYYY-MM-DD`). A new date starts the count at 0.
-- **Storage**: `localStorage` key `italian-daily-goal`, value `{ date, count, target }`. Device only; not synced through Google sign-in (possible later step). If storage is unavailable the goal still works for the session.
+- **Storage**: on the device in `localStorage` key `italian-daily-goal`, value `{ date, count, target, targetSetAt }`. If storage is unavailable the goal still works for the session.
+- **Google account sync** (signed in): the goal is saved as a `dailyGoal` field in the same Firestore document as Learn mastery (`progress/{uid}`), on the same save path. Signed out: device only, as Learn progress already works.
+  - On load, if the device and the account both have today's date, the higher count wins (no double counting; two devices on one day show the larger of the two, not the sum). A count with an earlier date is treated as 0.
+  - Target: the one with the later `targetSetAt` wins.
+  - Shared browser: the existing rule applies. A device goal left by a different, previously synced account is never merged into this account.
+  - Resetting Learn progress clears mastery only and keeps `dailyGoal` (the cloud document is overwritten with just the goal instead of deleted).
 - **Goal met**: when `count >= target` the bar turns sage green and the count reads "✓ fatto". Counting continues past the target.
 - **No** streak, XP or levels.
 
@@ -41,7 +46,7 @@ The app felt bare. Keep its classic Italian character but make it look finished 
 
 ## Out of scope
 
-- Syncing the daily goal across devices.
+- Summing daily counts across devices (needs a per-device count).
 - Streaks, XP, levels, a separate progress screen.
 - New card content for lessons 9–12.
 
