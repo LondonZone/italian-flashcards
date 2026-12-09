@@ -17,6 +17,9 @@
     --sage:#5C7A5C;
     --line:#D8CEB8;
     --card-back:#EFE7D2;
+    --gold:#E9B26A;
+    --chip:#FBF8EF;
+    --chip-line:#CFC4AC;
   }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
@@ -24,74 +27,94 @@
   body{
     margin:0;
     background:var(--paper);
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 28px 28px;
     font-family:'Space Mono', monospace;
     color:var(--ink);
     min-height:100vh;
-    padding:24px 16px 60px;
   }
-  .wrap{max-width:640px;margin:0 auto;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 16px 60px;}
 
-  header{margin-bottom:14px; position:relative;}
+  /* HEADER: navy band with today's goal */
+  .band{
+    background:var(--navy);
+    color:var(--paper);
+    padding:calc(26px + env(safe-area-inset-top)) 16px 18px;
+  }
+  /* 608px = the .wrap content width (640 minus its 16px sides), so header and body line up */
+  .band-in{--stamp-room:64px; max-width:608px; margin:0 auto; position:relative; padding-right:var(--stamp-room);}
+
   .eyebrow{
     font-size:11px;
     letter-spacing:0.14em;
     text-transform:uppercase;
-    color:var(--rust);
+    color:var(--gold);
     font-weight:700;
   }
   h1{
     font-family:'Fraunces', serif;
     font-weight:700;
-    font-size:32px;
-    margin:4px 0 2px;
-    color:var(--navy);
+    font-size:30px;
+    margin:4px 0 0;
+    color:var(--paper);
   }
-  .sub{font-size:12.5px; color:#5a6b78; margin-bottom:14px;}
-
   .stamp{
     position:absolute;
-    top:0px; right:0px;
-    width:58px; height:58px;
-    border:2px dashed var(--rust);
-    border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    transform:rotate(-8deg);
-    color:var(--rust);
-    font-family:'Fraunces', serif;
-    font-style:italic;
-    font-size:11px;
-    text-align:center;
-    line-height:1.1;
-    opacity:0.85;
+    top:2px; right:6px;
+    width:44px; height:52px;
+    padding:3px;
+    background:var(--paper);
+    transform:rotate(6deg);
+    box-shadow:0 0 0 1.5px var(--rust);
+    outline:1.5px dotted var(--paper);
+    outline-offset:2px;
   }
+  .stamp-in{
+    width:100%; height:100%;
+    border:1px solid var(--rust);
+    color:var(--rust);
+    display:flex; align-items:center; justify-content:center;
+    font-size:17px;
+  }
+
+  .goal{
+    display:block; width:calc(100% + var(--stamp-room));
+    margin-top:14px; padding:0;
+    background:none; border:none; cursor:pointer;
+    font-family:'Space Mono', monospace; text-align:left; color:inherit;
+  }
+  .goal-lbl{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:10.5px; letter-spacing:0.04em;
+    color:rgba(246,241,228,0.72);
+    margin-bottom:6px;
+  }
+  .goal-count{font-family:'Fraunces', serif; font-size:16px; color:var(--paper); letter-spacing:0;}
+  .goal-track{display:block; height:7px; border-radius:4px; background:rgba(246,241,228,0.18); overflow:hidden;}
+  .goal-fill{display:block; height:100%; width:0%; border-radius:4px; background:var(--gold); transition:width 0.3s ease;}
+  .goal.met .goal-fill{background:#8DB58D;}
+  .goal.met .goal-count{color:#B9D8B9;}
 
   .mode-toggle{
     display:flex;
-    gap:0;
-    border:2px solid var(--navy);
-    border-radius:6px;
-    overflow:hidden;
-    margin-bottom:16px;
+    gap:22px;
+    border-bottom:1.5px solid var(--line);
+    margin:18px 0 16px;
   }
   .mode-btn{
-    flex:1;
     font-family:'Space Mono', monospace;
-    font-size:11.5px;
+    font-size:13px;
     font-weight:700;
-    padding:10px 4px;
+    padding:10px 0 9px;
+    margin-bottom:-1.5px;
     border:none;
+    border-bottom:2.5px solid transparent;
     background:transparent;
-    color:var(--navy);
+    color:#8a8474;
     cursor:pointer;
     letter-spacing:0.02em;
   }
   .mode-btn.active{
-    background:var(--navy);
-    color:var(--paper);
+    color:var(--navy);
+    border-bottom-color:var(--rust);
   }
 
   .filters{
@@ -104,17 +127,25 @@
     font-family:'Space Mono', monospace;
     font-size:11px;
     padding:6px 11px;
-    border-radius:14px;
-    border:1.5px solid var(--navy);
-    background:transparent;
-    color:var(--navy);
+    border-radius:10px;
+    border:1.5px solid var(--chip-line);
+    background:var(--chip);
+    color:#4a5b68;
     cursor:pointer;
     letter-spacing:0.02em;
   }
   .filter-btn.active{
-    background:var(--navy);
-    color:var(--paper);
+    border-color:var(--navy);
+    box-shadow:inset 0 0 0 1px var(--navy);
+    color:var(--navy);
+    font-weight:700;
   }
+  /* Category mastery (Flashcards and Learn) */
+  .filter-btn.with-mastery{min-width:86px; text-align:left; padding:6px 10px 7px;}
+  .fb-top{display:flex; justify-content:space-between; gap:8px; align-items:baseline;}
+  .fb-pct{font-size:9.5px; color:#8a8474; font-weight:400;}
+  .fb-bar{display:block; height:3px; margin-top:5px; border-radius:2px; background:#E6DDCA; overflow:hidden;}
+  .fb-bar > span{display:block; height:100%; width:0%; border-radius:2px; background:var(--rust); transition:width 0.3s ease;}
 
   .deck-status{
     display:flex;
@@ -145,7 +176,7 @@
   .card{
     position:relative;
     height:230px;
-    border-radius:4px;
+    border-radius:8px;
     cursor:pointer;
     transform-style:preserve-3d;
     transition:transform 0.5s cubic-bezier(.4,.2,.2,1);
@@ -156,15 +187,24 @@
     inset:0;
     -webkit-backface-visibility:hidden;
     backface-visibility:hidden;
-    border-radius:4px;
-    border:2px solid var(--navy);
+    border-radius:8px;
+    border:1.5px solid var(--navy);
     padding:22px;
     display:flex;
     flex-direction:column;
     justify-content:center;
-    box-shadow:5px 5px 0 rgba(31,58,82,0.15);
+    box-shadow:0 8px 20px rgba(31,58,82,0.08);
   }
-  .front{background:var(--paper);}
+  .front{background:var(--chip);}
+  .postmark{
+    position:absolute; top:14px; right:16px;
+    width:46px; height:46px; border-radius:50%;
+    border:1.5px solid rgba(181,72,47,0.4);
+    color:rgba(181,72,47,0.6);
+    font-size:8px; font-weight:700; letter-spacing:0.08em;
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-12deg);
+  }
   .back{background:var(--card-back); transform:rotateY(180deg);}
   /* Fallback where backface-visibility is ignored: hide the face turned away,
      switching at the half-way point of the 0.5s flip, when the card is edge-on. */
@@ -229,8 +269,8 @@
     font-size:13px;
     font-weight:700;
     padding:12px;
-    border-radius:4px;
-    border:2px solid var(--navy);
+    border-radius:8px;
+    border:1.5px solid var(--navy);
     background:var(--navy);
     color:var(--paper);
     cursor:pointer;
@@ -242,12 +282,12 @@
 
   /* FILL IN THE BLANK */
   .quiz-card{
-    border:2px solid var(--navy);
-    border-radius:4px;
-    background:var(--paper);
+    border:1.5px solid var(--navy);
+    border-radius:8px;
+    background:var(--chip);
     padding:26px 22px;
     margin-bottom:16px;
-    box-shadow:5px 5px 0 rgba(31,58,82,0.15);
+    box-shadow:0 8px 20px rgba(31,58,82,0.08);
     position:relative;
   }
   .quiz-sentence{
@@ -320,11 +360,11 @@
   }
   .learn-stat{
     flex:1;
-    border:2px solid var(--navy);
-    border-radius:4px;
+    border:1.5px solid var(--chip-line);
+    border-radius:8px;
     padding:8px 6px;
     text-align:center;
-    background:var(--paper);
+    background:var(--chip);
   }
   .learn-stat .num{
     font-family:'Fraunces', serif;
@@ -345,12 +385,12 @@
   .learn-stat.learning .num{color:var(--ochre);}
 
   .learn-card{
-    border:2px solid var(--navy);
-    border-radius:4px;
-    background:var(--paper);
+    border:1.5px solid var(--navy);
+    border-radius:8px;
+    background:var(--chip);
     padding:26px 22px;
     margin-bottom:16px;
-    box-shadow:5px 5px 0 rgba(31,58,82,0.15);
+    box-shadow:0 8px 20px rgba(31,58,82,0.08);
     position:relative;
   }
   .learn-tag{
@@ -414,9 +454,9 @@
 
   /* VERB MIXER */
   .endings-box{
-    border:2px solid var(--navy);
-    border-radius:4px;
-    background:var(--paper);
+    border:1.5px solid var(--chip-line);
+    border-radius:8px;
+    background:var(--chip);
     padding:8px 12px;
     margin-bottom:16px;
   }
@@ -451,22 +491,18 @@
 
   /* PHONES */
   @media (max-width: 520px){
-    body{
-      padding:
-        calc(16px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+    .wrap{
+      padding:0 calc(12px + env(safe-area-inset-right))
         calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-      background-size:24px 24px;
     }
-    header{padding-right:56px;}
-    h1{font-size:26px;}
-    .sub{font-size:12px;}
-    .stamp{width:48px; height:48px; font-size:9.5px;}
+    .band{padding:calc(20px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 16px calc(14px + env(safe-area-inset-left));}
+    .band-in{--stamp-room:56px;}
+    h1{font-size:25px;}
+    .stamp{width:40px; height:48px; right:2px;}
 
-    /* Four modes in a 2x2 grid instead of one cramped row */
-    .mode-toggle{display:grid; grid-template-columns:1fr 1fr;}
-    .mode-btn{font-size:12px; padding:12px 4px; min-height:44px;}
-    .mode-btn:nth-child(odd){border-right:2px solid var(--navy);}
-    .mode-btn:nth-child(-n+2){border-bottom:2px solid var(--navy);}
+    /* Four short tabs on one line, full-width tap targets */
+    .mode-toggle{gap:0; margin-top:14px;}
+    .mode-btn{flex:1; font-size:12px; min-height:44px; padding:12px 0 10px;}
 
     /* One row that scrolls sideways, so the card stays above the fold */
     .filters{
@@ -496,20 +532,25 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="band">
+  <div class="band-in">
     <div class="eyebrow">Lezioni 1&ndash;12 &middot; A1</div>
     <h1>Italiano con David</h1>
-    <div class="sub">Flashcards, fill-in-the-blank, and Learn mode &mdash; straight from your lesson notes.</div>
-    <div class="stamp">POSTA<br>ITALIANA</div>
-  </header>
-
-  <div class="mode-toggle">
-    <button class="mode-btn active" id="modeCardsBtn">Flashcards</button>
-    <button class="mode-btn" id="modeQuizBtn">Fill in Blank</button>
-    <button class="mode-btn" id="modeLearnBtn">Learn</button>
-    <button class="mode-btn" id="modeMixerBtn">Verb Mixer</button>
+    <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
+    <button type="button" class="goal" id="goalBtn" aria-label="Today's goal. Tap to change the target.">
+      <span class="goal-lbl"><span>OGGI &middot; today's goal</span><span class="goal-count" id="goalCount">0 / 20</span></span>
+      <span class="goal-track"><span class="goal-fill" id="goalFill"></span></span>
+    </button>
   </div>
+</header>
+
+<div class="wrap">
+  <nav class="mode-toggle">
+    <button class="mode-btn active" id="modeCardsBtn">Cards</button>
+    <button class="mode-btn" id="modeQuizBtn">Fill in</button>
+    <button class="mode-btn" id="modeLearnBtn">Learn</button>
+    <button class="mode-btn" id="modeMixerBtn">Verbs</button>
+  </nav>
 
   <!-- FLASHCARD MODE -->
   <div id="cardsMode">
@@ -525,6 +566,7 @@
       <div class="card" id="card">
         <div class="face front">
           <div class="tag" id="frontTag">TAG</div>
+          <div class="postmark" aria-hidden="true">ROMA</div>
           <div class="prompt" id="frontText">Prompt</div>
           <div class="flip-hint">tap to flip</div>
         </div>
@@ -1496,9 +1538,113 @@ let mode = "cards";
 /* FLASHCARD STATE */
 let current = 0;
 let flipped = false;
+let flipCounted = false;   // daily goal: one per card shown, on its first flip to the back
 let activeCat = "All Grammar";
 let order = [];
 const categories = ["All Grammar", ...new Set(DECK.map(c => c.cat))];
+
+/* ---------- CATEGORY MASTERY BARS ---------- */
+// Share of a category's cards mastered in Learn mode (learnMasteredSet holds
+// DECK indices). "All Grammar" is every card in the deck.
+function masteryPct(cat){
+  let total = 0, mastered = 0;
+  DECK.forEach((c, i) => {
+    if(cat === "All Grammar" || c.cat === cat){
+      total++;
+      if(learnMasteredSet.has(i)) mastered++;
+    }
+  });
+  return total === 0 ? 0 : Math.round((mastered / total) * 100);
+}
+function masteryColour(pct){
+  return pct < 34 ? 'var(--rust)' : pct < 67 ? 'var(--ochre)' : 'var(--sage)';
+}
+// Fills a category button with its name, % and a thin bar. Built with
+// textContent, never innerHTML, since category names come from the deck.
+function applyMastery(btn, cat){
+  btn.classList.add('with-mastery');
+  btn.dataset.cat = cat;
+  const top = document.createElement('span'); top.className = 'fb-top';
+  const name = document.createElement('span'); name.textContent = cat;
+  const pct = document.createElement('span'); pct.className = 'fb-pct';
+  top.append(name, pct);
+  const bar = document.createElement('span'); bar.className = 'fb-bar';
+  bar.appendChild(document.createElement('span'));
+  btn.append(top, bar);
+  updateMastery(btn);
+}
+function updateMastery(btn){
+  const pct = masteryPct(btn.dataset.cat);
+  btn.querySelector('.fb-pct').textContent = pct + '%';
+  const fill = btn.querySelector('.fb-bar > span');
+  fill.style.width = pct + '%';
+  fill.style.background = masteryColour(pct);
+}
+// Updates the bars in place, so a swiped-along category row keeps its scroll.
+function refreshMasteryBars(){
+  document.querySelectorAll('.filter-btn.with-mastery').forEach(updateMastery);
+}
+
+/* ---------- DAILY GOAL ---------- */
+// One per card answered, in any mode. Stored on the device, and, once Learn
+// progress has loaded for a signed-in account, in the same Firestore doc.
+const GOAL_KEY = 'italian-daily-goal';
+const GOAL_TARGETS = [10, 20, 30, 50];
+let progressLoaded = false;   // cloud writes wait for this: never sync an empty mastery set
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+// Any stored goal, made safe and rolled over to today (an older date counts as 0).
+function normalizeGoal(g){
+  const target = g && GOAL_TARGETS.includes(g.target) ? g.target : 20;
+  const targetSetAt = g && Number(g.targetSetAt) > 0 ? Number(g.targetSetAt) : 0;
+  const count = g && g.date === todayStr() && Number(g.count) > 0 ? Math.floor(Number(g.count)) : 0;
+  return { date: todayStr(), count, target, targetSetAt };
+}
+// Device + account: the higher count today wins; the later-set target wins.
+function mergeGoals(a, b){
+  const x = normalizeGoal(a), y = normalizeGoal(b);
+  const t = y.targetSetAt > x.targetSetAt ? y : x;
+  return { date: todayStr(), count: Math.max(x.count, y.count), target: t.target, targetSetAt: t.targetSetAt };
+}
+function readLocalGoal(){
+  try{ const raw = localStorage.getItem(GOAL_KEY); return normalizeGoal(raw ? JSON.parse(raw) : null); }
+  catch(err){ return normalizeGoal(null); }
+}
+let dailyGoal = readLocalGoal();
+function storeLocalGoal(){
+  try{ localStorage.setItem(GOAL_KEY, JSON.stringify(dailyGoal)); }catch(err){ /* goal still works this session */ }
+}
+function renderGoal(){
+  dailyGoal = normalizeGoal(dailyGoal);
+  const met = dailyGoal.count >= dailyGoal.target;
+  document.getElementById('goalBtn').classList.toggle('met', met);
+  document.getElementById('goalCount').textContent = met
+    ? `✓ fatto · ${dailyGoal.count} / ${dailyGoal.target}`
+    : `${dailyGoal.count} / ${dailyGoal.target}`;
+  document.getElementById('goalFill').style.width = `${Math.min(100, (dailyGoal.count / dailyGoal.target) * 100)}%`;
+}
+function saveGoal(){
+  storeLocalGoal();
+  renderGoal();
+  if(progressLoaded) saveLearnProgress();
+}
+function bumpGoal(){
+  dailyGoal = normalizeGoal(dailyGoal);
+  dailyGoal.count++;
+  saveGoal();
+}
+document.getElementById('goalBtn').addEventListener('click', () => {
+  dailyGoal = normalizeGoal(dailyGoal);
+  dailyGoal.target = GOAL_TARGETS[(GOAL_TARGETS.indexOf(dailyGoal.target) + 1) % GOAL_TARGETS.length];
+  dailyGoal.targetSetAt = Date.now();
+  saveGoal();
+});
+// A tab left open past midnight starts the new day at 0 when it comes back.
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') renderGoal();
+});
 
 function buildFilters(){
   const el = document.getElementById('filters');
@@ -1506,7 +1652,7 @@ function buildFilters(){
   categories.forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn' + (cat === activeCat ? ' active' : '');
-    btn.textContent = cat;
+    applyMastery(btn, cat);
     btn.onclick = () => { activeCat = cat; resetOrder(); render(); buildFilters(); };
     el.appendChild(btn);
   });
@@ -1517,7 +1663,7 @@ function resetOrder(){
 }
 function render(){
   const card = document.getElementById('card');
-  card.classList.remove('flipped'); flipped = false;
+  card.classList.remove('flipped'); flipped = false; flipCounted = false;
   if(order.length === 0){
     document.getElementById('frontText').textContent = "No cards";
     document.getElementById('backText').textContent = "";
@@ -1540,6 +1686,7 @@ function render(){
 document.getElementById('card').addEventListener('click', () => {
   flipped = !flipped;
   document.getElementById('card').classList.toggle('flipped', flipped);
+  if(flipped && !flipCounted && order.length > 0){ flipCounted = true; bumpGoal(); }
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   if(order.length === 0) return;
@@ -1622,6 +1769,7 @@ function checkAnswer(){
     if(isCorrect) qScore++;
     qChecked = true;
     document.getElementById('scoreBadge').textContent = `${qScore} / ${qAttempted}`;
+    bumpGoal();
   }
 
   input.classList.remove('correct','incorrect');
@@ -1671,7 +1819,7 @@ function buildLearnFilters(){
   learnCategories.forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn' + (cat === learnActiveCat ? ' active' : '');
-    btn.textContent = cat;
+    applyMastery(btn, cat);
     btn.onclick = () => { learnActiveCat = cat; initLearnRound(); buildLearnFilters(); };
     el.appendChild(btn);
   });
@@ -1731,6 +1879,7 @@ function updateLearnStats(){
   const doneThisRound = totalThisRound - learnQueue.length;
   const pct = totalThisRound === 0 ? 0 : (doneThisRound/totalThisRound)*100;
   document.getElementById('learnProgressFill').style.width = `${pct}%`;
+  refreshMasteryBars();
 }
 
 function nextLearnCard(){
@@ -1827,6 +1976,7 @@ function renderLearnCard(){
 function handleLearnMC(chosen, btn, optWrap){
   if(learnAnswered) return;
   learnAnswered = true;
+  bumpGoal();
   const item = DECK[learnCurrentIdx];
   const isCorrect = normalize(chosen) === normalize(item.back);
   Array.from(optWrap.children).forEach(b => {
@@ -1860,6 +2010,7 @@ function handleLearnType(){
   const input = document.getElementById('learnInput');
   const isCorrect = normalize(input.value) === normalize(item.back);
   learnAnswered = true;
+  bumpGoal();
   input.classList.add(isCorrect ? 'correct' : 'incorrect');
   const feedback = document.getElementById('learnFeedback');
   feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
@@ -1992,12 +2143,12 @@ if(firebaseReady){
       clearTimeout(firestoreSaveTimer);
       firestoreSaveTimer = null;
     }
-    if(learnInitialized){
-      // Refresh mastered-set + displayed stats only — don't rebuild the
-      // in-progress round out from under the user.
-      await loadLearnProgress();
-      updateLearnStats();
-    }
+    // Always load: the category bars and today's goal need it on every
+    // screen. In Learn, refresh the mastered-set and stats only; don't
+    // rebuild the in-progress round out from under the user.
+    progressLoaded = false;
+    await loadLearnProgress();
+    if(learnInitialized) updateLearnStats();
   });
 
   document.getElementById('signInBtn').addEventListener('click', () => {
@@ -2023,6 +2174,7 @@ function learnProgressPayload(){
   return {
     masteredIds: Array.from(learnMasteredSet).map(cardId),
     learningIds: Array.from(learnSeenOnceSet).map(cardId),
+    dailyGoal: normalizeGoal(dailyGoal),
   };
 }
 
@@ -2075,6 +2227,7 @@ async function loadLearnProgress(){
     if(hasArtifactStorage()){
       const result = await window.storage.get('learn-progress', false);
       if(result && result.value) data = JSON.parse(result.value);
+      if(data && data.dailyGoal) dailyGoal = mergeGoals(dailyGoal, data.dailyGoal);
     } else if(hasFirebaseUser()){
       const raw = localStorage.getItem('italian-learn-progress');
       const localData = raw ? JSON.parse(raw) : null;
@@ -2111,7 +2264,11 @@ async function loadLearnProgress(){
           ? [...(cloudDoc.learningIds || []), ...localLearningIds]
           : (cloudDoc.learningIds || [])
         )).filter(id => !mergedSet.has(id));
-        data = { masteredIds: mergedIds, learningIds: mergedLearningIds };
+        // Daily goal: merge with this device's only if it belongs to this account.
+        dailyGoal = sameAccountAsLastSync
+          ? mergeGoals(dailyGoal, cloudDoc.dailyGoal)
+          : normalizeGoal(cloudDoc.dailyGoal);
+        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal };
         localStorage.setItem('italian-learn-progress', JSON.stringify(data));
         localStorage.setItem('italian-learn-progress-uid', currentUser.uid);
       } else {
@@ -2119,6 +2276,9 @@ async function loadLearnProgress(){
         // progress if local data belongs to this same account (or this
         // device has never synced) — never leak a different user's progress.
         data = sameAccountAsLastSync ? localData : null;
+        // A goal left by a different, previously synced account starts over.
+        if(!sameAccountAsLastSync) dailyGoal = normalizeGoal(null);
+        if(data) data = { ...data, dailyGoal: normalizeGoal(dailyGoal) };
         if(data){
           try{ await db.collection('progress').doc(currentUser.uid).set(data); }
           catch(err){ console.error('Could not seed cloud progress:', err); }
@@ -2151,6 +2311,10 @@ async function loadLearnProgress(){
     // blank an already-populated in-memory mastered set.
     console.error('Could not load progress:', err);
   }
+  storeLocalGoal();
+  renderGoal();
+  refreshMasteryBars();
+  progressLoaded = true;
 }
 
 async function resetLearnProgress(){
@@ -2161,12 +2325,14 @@ async function resetLearnProgress(){
   learnMasteredSet = new Set();
   learnSeenOnceSet = new Set();
   try{
+    // Clear mastery only; today's goal survives a Learn reset.
+    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal) };
     if(hasArtifactStorage()){
-      await window.storage.delete('learn-progress', false);
+      await window.storage.set('learn-progress', JSON.stringify(goalOnly), false);
     } else {
       localStorage.removeItem('italian-learn-progress');
       if(hasFirebaseUser()){
-        await db.collection('progress').doc(currentUser.uid).delete();
+        await db.collection('progress').doc(currentUser.uid).set(goalOnly);
       }
     }
   }catch(err){
@@ -2475,6 +2641,7 @@ function checkMixer(){
   const isCorrect = mixerAnswerMatches(input.value, p, form.answers);
   mixerChecked = true;
   mixerAttempted++;
+  bumpGoal();
   if(isCorrect) mixerScore++;
   recordMixerResult(tense, person, isCorrect ? 1 : 0, 1);
   document.getElementById('mixerScore').textContent = `${mixerScore} / ${mixerAttempted}`;
@@ -2548,6 +2715,9 @@ document.getElementById('modeLearnBtn').addEventListener('click', async () => {
 });
 
 /* INIT */
+renderGoal();
+// Without Firebase there is no auth callback to load progress, so load it here.
+if(!firebaseReady) loadLearnProgress();
 resetOrder(); buildFilters(); render();
 resetQuizOrder(); buildQuizFilters(); renderQuiz();
 buildMixerFilters(); setupEndingsBox(); nextMixerQuestion();
