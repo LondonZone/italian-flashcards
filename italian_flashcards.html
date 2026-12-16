@@ -507,6 +507,11 @@
   .seg button.active{background:var(--ochre); color:var(--paper); font-weight:700;}
   .listen-row{display:flex; gap:8px; margin-bottom:16px;}
   .listen-row .ctrl-btn{flex:0 0 auto; padding:10px 14px; font-size:12px;}
+  .feedback.neutral{background:var(--card-back); color:var(--ink);}
+  .mic-btn{display:block; width:100%; margin-bottom:10px;}
+  .heard{font-size:12px; color:#4a5b68; margin-bottom:10px; min-height:1em;}
+  .heard:empty{display:none;}
+  .ctrl-btn.suggested{box-shadow:0 0 0 3px var(--gold);}
   .reveal-it{font-family:'Fraunces', serif; font-size:19px; font-weight:600; color:var(--rust); line-height:1.4;}
   .reveal-en{font-size:12px; color:#4a5b68; margin-top:4px;}
   .reveal-it mark{background:#f3c9bd; color:#8a3a28; border-radius:2px; padding:0 2px;}
@@ -3124,7 +3129,7 @@ const PRACTICE_ITEMS = (() => {
   return items;
 })();
 
-const PRACTICE_TABS = [["listen", "Listen"]];
+const PRACTICE_TABS = [["listen", "Listen"], ["speak", "Speak"]];
 let practiceTab = "listen";
 let practiceCat = "New";
 let practiceOrder = [];
@@ -3202,6 +3207,7 @@ function renderPractice(){
   }
   const item = PRACTICE_ITEMS[practiceOrder[practicePos]];
   if(practiceTab === "listen") renderListen(item);
+  else if(practiceTab === "speak") renderSpeak(item);
 }
 function nextPractice(){
   if(practiceOrder.length === 0) return;
@@ -3375,6 +3381,62 @@ function renderListen(item){
   }
   // Plays straight away; every render follows a tap, so iPhone Safari allows it.
   speakItalian(item.it);
+}
+
+/* SPEAK: say the Italian out loud, reveal it, grade yourself. Where the
+   browser can transcribe Italian (Chrome, Android), a mic button listens and
+   pre-selects Got it / Missed; iPhone Safari has no SpeechRecognition, so
+   the mic is hidden there. */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function renderSpeak(item){
+  const body = `
+    <div class="learn-qtype">Say it out loud in Italian, then reveal</div>
+    <div class="learn-prompt">${escapeHTML(item.en)}</div>
+    ${SpeechRec ? `<button type="button" class="ctrl-btn secondary mic-btn" id="micBtn">🎤 Say it</button><div class="heard" id="heard"></div>` : ''}
+    <div class="feedback" id="practiceFeedback"></div>`;
+  practiceCard(item, body, `<button class="ctrl-btn" id="revealBtn">Reveal</button>`);
+  const feedback = document.getElementById('practiceFeedback');
+  let revealed = false;
+  let suggestion = null; // true / false once the mic has heard something
+
+  const reveal = () => {
+    if(revealed) return;
+    revealed = true;
+    feedback.classList.add('show', 'neutral');
+    feedback.innerHTML = revealHTML(item);
+    attachRevealSpeaker(feedback, item);
+    speakItalian(item.it);
+    const controls = document.querySelector('#practiceWrap .controls');
+    controls.innerHTML = `<button class="ctrl-btn secondary" id="missedBtn">Missed</button>
+      <button class="ctrl-btn" id="gotItBtn">Got it</button>`;
+    const grade = right => { if(!practiceAnswered){ practiceResult(item, right); nextPractice(); } };
+    document.getElementById('missedBtn').onclick = () => grade(false);
+    document.getElementById('gotItBtn').onclick = () => grade(true);
+    if(suggestion !== null) document.getElementById(suggestion ? 'gotItBtn' : 'missedBtn').classList.add('suggested');
+  };
+  document.getElementById('revealBtn').onclick = reveal;
+
+  const mic = document.getElementById('micBtn');
+  if(mic){
+    mic.onclick = () => {
+      const heard = document.getElementById('heard');
+      const rec = new SpeechRec();
+      rec.lang = 'it-IT';
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      mic.disabled = true;
+      mic.textContent = '🎤 Listening...';
+      rec.onresult = e => {
+        const alts = Array.from(e.results[0] || []).map(a => a.transcript);
+        suggestion = alts.some(t => wordKeys(t).join(' ') === wordKeys(item.it).join(' '));
+        heard.textContent = `Heard: "${alts[0] || ''}"`;
+        reveal();
+      };
+      rec.onerror = () => { heard.textContent = "Couldn't hear that. Try again, or just reveal."; };
+      rec.onend = () => { mic.disabled = false; mic.textContent = '🎤 Say it'; };
+      try{ rec.start(); }catch(err){ rec.onerror(); rec.onend(); }
+    };
+  }
 }
 
 const MODE_PANELS = {
