@@ -833,7 +833,7 @@ const DECK = [
   {cat:"Adjectives", front:"la ragazza grossa (plural)", back:"le ragazze grosse", note:"", added:"2026-09-02"},
 
   {cat:"Possessives", front:"your parents (with article)", back:"i tuoi genitori", note:"article + possessive + noun — possessive agrees like an adjective", added:"2026-09-02"},
-  {cat:"Possessives", front:"il tuo cane (why 'tuo' not 'tuoi'?)", back:"cane is masc. singular", note:"tuo/tuoi/tua/tue agree with the noun, not with 'you'", added:"2026-09-02"},
+  {cat:"Possessives", front:"il tuo cane (why 'tuo' not 'tuoi'?)", back:"cane is masc. singular", kind:"rule", wrong:["cane is fem. singular", "cane is masc. plural", "tuo never changes"], note:"tuo/tuoi/tua/tue agree with the noun, not with 'you'", added:"2026-09-02"},
 
   {cat:"Phrases", front:"Where are you from?", back:"Di dove sei?", note:"not just 'dove sei' — that means 'where are you (right now)'", added:"2026-09-02"},
   {cat:"Phrases", front:"What do you do for work?", back:"Che lavoro fai?", note:"", added:"2026-09-02"},
@@ -910,7 +910,7 @@ const DECK = [
   {cat:"Combined", front:"I'm still there, but much less.", back:"Ci sono ancora, ma molto meno.", note:"ancora + ma + molto together", added:"2026-09-02"},
   {cat:"Combined", front:"I've also had a difficult year.", back:"Anche io ho avuto un anno difficile.", note:"anche + avere past tense", added:"2026-09-02"},
   {cat:"Combined", front:"It's tough when too many hard things pile up one after another.", back:"È brutto quando si sommano troppe cose difficili una dopo l'altra.", note:"impersonal si + sequencing", added:"2026-09-02"},
-  {cat:"Combined", front:"I'm still going, just a lot less, exactly because of these difficulties.", back:"Ci sono ancora, ma molto meno, proprio perché ho avuto queste difficoltà.", note:"stacking three connectors: ancora, molto, proprio perché", added:"2026-09-02"},
+  {cat:"Combined", front:"I'm still going, just a lot less, exactly because of these difficulties.", back:"Ci sono ancora, ma molto meno, proprio perché ho avuto queste difficoltà.", wrong:["Ci vado ancora, ma molto di più, proprio perché ho avuto queste difficoltà.", "Ci sono ancora, ma molto meno, perché non ho avuto nessuna difficoltà.", "Non ci vado più da molto tempo, proprio perché ho avuto queste difficoltà."], note:"stacking three connectors: ancora, molto, proprio perché", added:"2026-09-02"},
   {cat:"Combined", front:"I can do 10, but I need to check work first.", back:"Posso alle dieci, ma devo controllare il lavoro prima.", note:"potere + ma + dovere + prima", added:"2026-09-02"},
   {cat:"Combined", front:"Great, let's do ten, and if you can't, tell me later.", back:"Ottimo, facciamo dieci, e se non puoi, mi dici dopo.", note:"fare + e + se (if) + dire", added:"2026-09-02"},
   {cat:"Combined", front:"I'm also studying Italian and I'm doing well.", back:"Anche io studio italiano e sto bene.", note:"anche + e connector", added:"2026-09-02"},
@@ -964,10 +964,10 @@ const DECK = [
   {cat:"-ere verbs", front:"noi ___ (prendere)", back:"prendiamo", note:"we take — same as -are", added:"2026-09-08"},
   {cat:"-ere verbs", front:"voi ___ (prendere)", back:"prendete", note:"you guys take — -ete, not -ate", added:"2026-09-08"},
   {cat:"-ere verbs", front:"loro ___ (prendere)", back:"prendono", note:"they take — -ono, not -ano", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"prendere", back:"to take", note:"prendo l'autobus — I take the bus", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"leggere", back:"to read", note:"", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"chiudere", back:"to close", note:"", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"vedere", back:"to see", note:"", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"prendere", back:"to take", note:"prendo l'autobus — I take the bus", it:"front", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"leggere", back:"to read", note:"", it:"front", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"chiudere", back:"to close", note:"", it:"front", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"vedere", back:"to see", note:"", it:"front", added:"2026-09-08"},
   {cat:"-ire verbs", front:"io ___ (dormire)", back:"dormo", note:"I sleep — the -o ending", added:"2026-09-03"},
   {cat:"-ire verbs", front:"tu ___ (dormire)", back:"dormi", note:"you sleep — the -i ending", added:"2026-09-03"},
   {cat:"-ire verbs", front:"lui/lei ___ (dormire)", back:"dorme", note:"he/she sleeps — the -e ending", added:"2026-09-03"},
@@ -975,9 +975,9 @@ const DECK = [
   {cat:"-ire verbs", front:"voi ___ (dormire)", back:"dormite", note:"you guys sleep — the -ite ending", added:"2026-09-03"},
   {cat:"-ire verbs", front:"loro ___ (dormire)", back:"dormono", note:"they sleep — the -ono ending", added:"2026-09-03"},
   {cat:"-ire verbs", front:"dormire", back:"to sleep", note:"", it:"front", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"aprire", back:"to open", note:"", added:"2026-09-08"},
-  {cat:"-ire verbs", front:"partire", back:"to leave / depart", note:"", added:"2026-09-08"},
-  {cat:"-ire verbs", front:"sentire", back:"to hear / feel", note:"", added:"2026-09-08"},
+  {cat:"-ire verbs", front:"aprire", back:"to open", note:"", it:"front", added:"2026-09-08"},
+  {cat:"-ire verbs", front:"partire", back:"to leave / depart", note:"", it:"front", added:"2026-09-08"},
+  {cat:"-ire verbs", front:"sentire", back:"to hear / feel", note:"", it:"front", added:"2026-09-08"},
   {cat:"Phrases", front:"Is she Italian?", back:"Lei è italiana?", note:"è with accent = is (verb) — different from e (and)", added:"2026-09-03"},
   {cat:"Phrases", front:"Where in Italy (are you from)?", back:"Di dove in Italia?", note:"natural follow-up to 'Di dove sei?'", added:"2026-09-03"},
   {cat:"Phrases", front:"How old is she?", back:"Quanti anni ha?", note:"3rd person version of 'Quanti anni hai?' — uses ha, not hai", added:"2026-09-03"},
@@ -1090,7 +1090,7 @@ const DECK = [
   {cat:"-ere verbs", front:"tu ___ (bere)", back:"bevi", note:"you drink", added:"2026-10-24"},
   {cat:"-ere verbs", front:"lui/lei ___ (bere)", back:"beve", note:"he/she drinks", added:"2026-10-24"},
 
-  {cat:"Possessives", front:"Article with singular family members (tuo padre)?", back:"No article", note:"tuo padre, mia madre. Plural family needs it: i tuoi genitori", added:"2026-10-24"},
+  {cat:"Possessives", front:"Article with singular family members (tuo padre)?", back:"No article", kind:"rule", wrong:["Use il / la", "Use the plural article", "Only with mio"], note:"tuo padre, mia madre. Plural family needs it: i tuoi genitori", added:"2026-10-24"},
   {cat:"Possessives", front:"Where does your father live?", back:"Dove abita tuo padre?", note:"", added:"2026-10-24"},
   {cat:"Possessives", front:"My father lives in Torino.", back:"Mio padre abita a Torino.", note:"", added:"2026-10-24"},
 
@@ -1371,41 +1371,41 @@ const DECK = [
   {cat:"Articles", front:"plural of la (and feminine l')", back:"le", note:"la doccia, le docce; l'amica, le amiche", added:"2026-12-16"},
 
   // ---- il / i ----
-  {cat:"Articles", front:"___ libro", back:"il libro", note:"the book", added:"2026-12-16"},
-  {cat:"Articles", front:"___ libri", back:"i libri", note:"il goes to i in the plural", added:"2026-12-16"},
-  {cat:"Articles", front:"___ formaggio", back:"il formaggio", note:"the cheese", added:"2026-12-16"},
-  {cat:"Articles", front:"___ formaggi", back:"i formaggi", note:"", added:"2026-12-16"},
-  {cat:"Articles", front:"___ naso grosso", back:"il naso grosso", note:"the big nose", added:"2026-12-16"},
-  {cat:"Articles", front:"___ professore", back:"il professore", note:"-e words can be masculine or feminine", added:"2026-12-16"},
-  {cat:"Articles", front:"___ cinema", back:"il cinema", note:"masculine even though it ends in -a", added:"2026-12-16"},
+  {cat:"Articles", front:"___ libro", back:"il libro", wrong:["lo libro", "l'libro", "la libro"], note:"the book", added:"2026-12-16"},
+  {cat:"Articles", front:"___ libri", back:"i libri", wrong:["gli libri", "le libri", "il libri"], note:"il goes to i in the plural", added:"2026-12-16"},
+  {cat:"Articles", front:"___ formaggio", back:"il formaggio", wrong:["lo formaggio", "l'formaggio", "la formaggio"], note:"the cheese", added:"2026-12-16"},
+  {cat:"Articles", front:"___ formaggi", back:"i formaggi", wrong:["gli formaggi", "le formaggi", "il formaggi"], note:"", added:"2026-12-16"},
+  {cat:"Articles", front:"___ naso grosso", back:"il naso grosso", wrong:["lo naso grosso", "l'naso grosso", "la naso grosso"], note:"the big nose", added:"2026-12-16"},
+  {cat:"Articles", front:"___ professore", back:"il professore", wrong:["lo professore", "l'professore", "la professore"], note:"-e words can be masculine or feminine", added:"2026-12-16"},
+  {cat:"Articles", front:"___ cinema", back:"il cinema", wrong:["lo cinema", "l'cinema", "la cinema"], note:"masculine even though it ends in -a", added:"2026-12-16"},
 
   // ---- lo / gli ----
-  {cat:"Articles", front:"___ studente", back:"lo studente", note:"s + consonant takes lo", added:"2026-12-16"},
-  {cat:"Articles", front:"___ studenti", back:"gli studenti", note:"lo goes to gli", added:"2026-12-16"},
-  {cat:"Articles", front:"___ zaino", back:"lo zaino", note:"the backpack; z takes lo", added:"2026-12-16"},
-  {cat:"Articles", front:"___ zaini", back:"gli zaini", note:"", added:"2026-12-16"},
-  {cat:"Articles", front:"___ zoo", back:"lo zoo", note:"", added:"2026-12-16"},
-  {cat:"Articles", front:"___ gnomo", back:"lo gnomo", note:"gn takes lo", added:"2026-12-16"},
-  {cat:"Articles", front:"___ xilofono", back:"lo xilofono", note:"x takes lo", added:"2026-12-16"},
-  {cat:"Articles", front:"___ straniero", back:"lo straniero", note:"the foreigner", added:"2026-12-16"},
-  {cat:"Articles", front:"___ stipendio", back:"lo stipendio", note:"the salary", added:"2026-12-16"},
+  {cat:"Articles", front:"___ studente", back:"lo studente", wrong:["il studente", "l'studente", "la studente"], note:"s + consonant takes lo", added:"2026-12-16"},
+  {cat:"Articles", front:"___ studenti", back:"gli studenti", wrong:["i studenti", "le studenti", "il studenti"], note:"lo goes to gli", added:"2026-12-16"},
+  {cat:"Articles", front:"___ zaino", back:"lo zaino", wrong:["il zaino", "l'zaino", "la zaino"], note:"the backpack; z takes lo", added:"2026-12-16"},
+  {cat:"Articles", front:"___ zaini", back:"gli zaini", wrong:["i zaini", "le zaini", "il zaini"], note:"", added:"2026-12-16"},
+  {cat:"Articles", front:"___ zoo", back:"lo zoo", wrong:["il zoo", "l'zoo", "la zoo"], note:"", added:"2026-12-16"},
+  {cat:"Articles", front:"___ gnomo", back:"lo gnomo", wrong:["il gnomo", "l'gnomo", "la gnomo"], note:"gn takes lo", added:"2026-12-16"},
+  {cat:"Articles", front:"___ xilofono", back:"lo xilofono", wrong:["il xilofono", "l'xilofono", "la xilofono"], note:"x takes lo", added:"2026-12-16"},
+  {cat:"Articles", front:"___ straniero", back:"lo straniero", wrong:["il straniero", "l'straniero", "la straniero"], note:"the foreigner", added:"2026-12-16"},
+  {cat:"Articles", front:"___ stipendio", back:"lo stipendio", wrong:["il stipendio", "l'stipendio", "la stipendio"], note:"the salary", added:"2026-12-16"},
 
   // ---- l' / gli / le ----
-  {cat:"Articles", front:"___ amico", back:"l'amico", note:"vowel: l'", added:"2026-12-16"},
-  {cat:"Articles", front:"___ amici", back:"gli amici", note:"masculine plural with a vowel: gli", added:"2026-12-16"},
-  {cat:"Articles", front:"___ amica", back:"l'amica", note:"vowel: l', even for feminine", added:"2026-12-16"},
-  {cat:"Articles", front:"___ amiche", back:"le amiche", note:"feminine plural: always le", added:"2026-12-16"},
-  {cat:"Articles", front:"___ ora", back:"l'ora", note:"the hour", added:"2026-12-16"},
-  {cat:"Articles", front:"___ ore", back:"le ore", note:"", added:"2026-12-16"},
-  {cat:"Articles", front:"___ amore", back:"l'amore", note:"love; fare l'amore = to make love", added:"2026-12-16"},
+  {cat:"Articles", front:"___ amico", back:"l'amico", wrong:["il amico", "lo amico", "la amico"], note:"vowel: l'", added:"2026-12-16"},
+  {cat:"Articles", front:"___ amici", back:"gli amici", wrong:["i amici", "le amici", "il amici"], note:"masculine plural with a vowel: gli", added:"2026-12-16"},
+  {cat:"Articles", front:"___ amica", back:"l'amica", wrong:["il amica", "lo amica", "la amica"], note:"vowel: l', even for feminine", added:"2026-12-16"},
+  {cat:"Articles", front:"___ amiche", back:"le amiche", wrong:["i amiche", "gli amiche", "il amiche"], note:"feminine plural: always le", added:"2026-12-16"},
+  {cat:"Articles", front:"___ ora", back:"l'ora", wrong:["il ora", "lo ora", "la ora"], note:"the hour", added:"2026-12-16"},
+  {cat:"Articles", front:"___ ore", back:"le ore", wrong:["i ore", "gli ore", "il ore"], note:"", added:"2026-12-16"},
+  {cat:"Articles", front:"___ amore", back:"l'amore", wrong:["il amore", "lo amore", "la amore"], note:"love; fare l'amore = to make love", added:"2026-12-16"},
 
   // ---- la / le ----
-  {cat:"Articles", front:"___ doccia", back:"la doccia", note:"the shower", added:"2026-12-16"},
-  {cat:"Articles", front:"___ cena", back:"la cena", note:"the dinner; but il pranzo", added:"2026-12-16"},
-  {cat:"Articles", front:"___ chiave", back:"la chiave", note:"the key; plural le chiavi", added:"2026-12-16"},
-  {cat:"Articles", front:"___ notte", back:"la notte", note:"the night", added:"2026-12-16"},
-  {cat:"Articles", front:"___ foto", back:"la foto", note:"feminine even though it ends in -o (short for fotografia)", added:"2026-12-16"},
-  {cat:"Articles", front:"___ crisi", back:"la crisi", note:"the crisis", added:"2026-12-16"},
+  {cat:"Articles", front:"___ doccia", back:"la doccia", wrong:["il doccia", "lo doccia", "l'doccia"], note:"the shower", added:"2026-12-16"},
+  {cat:"Articles", front:"___ cena", back:"la cena", wrong:["il cena", "lo cena", "l'cena"], note:"the dinner; but il pranzo", added:"2026-12-16"},
+  {cat:"Articles", front:"___ chiave", back:"la chiave", wrong:["il chiave", "lo chiave", "l'chiave"], note:"the key; plural le chiavi", added:"2026-12-16"},
+  {cat:"Articles", front:"___ notte", back:"la notte", wrong:["il notte", "lo notte", "l'notte"], note:"the night", added:"2026-12-16"},
+  {cat:"Articles", front:"___ foto", back:"la foto", wrong:["il foto", "lo foto", "l'foto"], note:"feminine even though it ends in -o (short for fotografia)", added:"2026-12-16"},
+  {cat:"Articles", front:"___ crisi", back:"la crisi", wrong:["il crisi", "lo crisi", "l'crisi"], note:"the crisis", added:"2026-12-16"},
   {cat:"Texting", front:"Everything OK?", back:"Tutto bene?", note:"the classic check-in", added:"2026-12-16"},
   {cat:"Texting", front:"All good, you?", back:"Tutto ok, e tu?", note:"", added:"2026-12-16"},
   {cat:"Texting", front:"What are you doing tonight?", back:"Che fai stasera?", note:"che fai = cosa fai, more casual", added:"2026-12-16"},
@@ -1439,10 +1439,10 @@ const DECK = [
   {cat:"Texting", front:"Good night!", back:"Buona notte!", note:"also written buonanotte", added:"2026-12-16"},
   {cat:"Texting", front:"Love you (friends / family).", back:"Ti voglio bene.", note:"not romantic; ti amo is romantic", added:"2026-12-16"},
   {cat:"Texting", front:"A hug (sign-off)", back:"Un abbraccio", note:"friendly way to end a message", added:"2026-12-16"},
-  {cat:"Texting", front:"tvb", back:"ti voglio bene", note:"texting shorthand", it:"front", added:"2026-12-16"},
-  {cat:"Texting", front:"cmq", back:"comunque (anyway)", note:"texting shorthand", it:"front", added:"2026-12-16"},
-  {cat:"Texting", front:"nn", back:"non", note:"texting shorthand", it:"front", added:"2026-12-16"},
-  {cat:"Texting", front:"xché", back:"perché", note:"x = per in texting", it:"front", added:"2026-12-16"},
+  {cat:"Texting", front:"tvb", back:"ti voglio bene", note:"texting shorthand", added:"2026-12-16"},
+  {cat:"Texting", front:"cmq", back:"comunque (anyway)", note:"texting shorthand", added:"2026-12-16"},
+  {cat:"Texting", front:"nn", back:"non", note:"texting shorthand", added:"2026-12-16"},
+  {cat:"Texting", front:"xché", back:"perché", note:"x = per in texting", added:"2026-12-16"},
 ];
 
 /* ---------- FILL-IN-THE-BLANK SENTENCES ---------- */
@@ -1998,6 +1998,7 @@ let learnMastery = {};    // idx -> {streak:0, seenOnce:false}
 let learnQueue = [];      // shuffled queue of idx to ask this round
 let learnCurrentIdx = null;
 let learnCurrentType = "mc"; // "mc" or "type"
+let learnCurrentOptions = null; // the 4 MC options, or null for typed recall
 let learnAnswered = false;
 let learnMasteredSet = new Set();
 let learnSeenOnceSet = new Set(); // answered right once, needs one more (persisted)
@@ -2045,32 +2046,51 @@ function buildLearnQueue(){
   }
 }
 
-function makeMCOptions(correctIdx){
-  const correctItem = DECK[correctIdx];
-  const sameCatPool = DECK.map((c,i)=>i).filter(i => i !== correctIdx && DECK[i].cat === correctItem.cat);
-  const otherPool = DECK.map((c,i)=>i).filter(i => i !== correctIdx && DECK[i].cat !== correctItem.cat && DECK[i].cat !== "Texting");
-  let distractorIdxs = [];
-  // Skip distractors whose answer text matches the correct answer or another
-  // option (e.g. io/loro both "sono"), so no two buttons look identical.
-  const seen = new Set([normalize(correctItem.back)]);
-  const pick = (pool) => {
-    while(distractorIdxs.length < 3 && pool.length > 0){
-      const r = Math.floor(Math.random() * pool.length);
-      const idx = pool.splice(r,1)[0];
-      const key = normalize(DECK[idx].back);
-      if(seen.has(key)) continue;
+// What kind of text a card's back is: "rule" (an English explanation),
+// "en" (it:"front" cards, Italian on the front) or "it" (everything else).
+function backKind(c){
+  return c.kind === "rule" ? "rule" : c.it === "front" ? "en" : "it";
+}
+function wordCount(s){
+  return s.trim().split(/\s+/).length;
+}
+// Lower-cased words between single spaces, for whole-word "appears in" checks.
+function plainWords(s){
+  return ' ' + normalize(s).replace(/[^a-z0-9']+/g, ' ').trim() + ' ';
+}
+// Picks up to 3 wrong options shaped like `answer`: same kind of text, within
+// 2 words of its length, never a repeat, never text that appears in `hint`
+// (the card's front and note, which would give the answer away). `pools` are
+// tried in order, closest length first within each. Returns the 4 options
+// shuffled, or null when fewer than 3 sensible distractors exist.
+function pickOptions(answer, hint, pools){
+  const len = wordCount(answer);
+  const hintWords = plainWords(hint);
+  const seen = new Set([normalize(answer)]);
+  const picked = [];
+  const gap = text => Math.abs(wordCount(text) - len);
+  for(const pool of pools){
+    for(const text of [...pool].sort((a, b) => gap(a) - gap(b))){
+      if(picked.length === 3) break;
+      const key = normalize(text);
+      if(seen.has(key) || gap(text) > 2) continue;
+      if(hintWords.includes(plainWords(text))) continue;
       seen.add(key);
-      distractorIdxs.push(idx);
+      picked.push(text);
     }
-  };
-  pick([...sameCatPool]);
-  pick([...otherPool]);
-  const options = [correctIdx, ...distractorIdxs].map(i => DECK[i].back);
-  for(let i = options.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i+1));
-    [options[i], options[j]] = [options[j], options[i]];
   }
-  return options;
+  return picked.length === 3 ? shuffle([answer, ...picked]) : null;
+}
+function makeMCOptions(correctIdx){
+  const item = DECK[correctIdx];
+  const kind = backKind(item);
+  const others = DECK.map((c,i)=>i).filter(i => i !== correctIdx && backKind(DECK[i]) === kind);
+  const sameCat = shuffle(others.filter(i => DECK[i].cat === item.cat)).map(i => DECK[i].back);
+  // Texting answers only show up as options on Texting cards.
+  const anyCat = shuffle(others.filter(i => DECK[i].cat !== item.cat && DECK[i].cat !== "Texting")).map(i => DECK[i].back);
+  // A card's own `wrong` list goes first: it is written to be confusable
+  // (rule cards need it; "___ cena" offers "lo cena", not "il libro").
+  return pickOptions(item.back, item.front + ' ' + (item.note || ''), [item.wrong || [], sameCat, anyCat]);
 }
 
 function updateLearnStats(){
@@ -2108,9 +2128,13 @@ function nextLearnCard(){
   }
 
   learnCurrentIdx = learnQueue[0];
+  const item = DECK[learnCurrentIdx];
   const streak = learnMastery[learnCurrentIdx]?.streak || 0;
-  const answerWordCount = DECK[learnCurrentIdx].back.trim().split(/\s+/).length;
-  learnCurrentType = (streak === 0 || answerWordCount > 3) ? "mc" : "type";
+  // Rule cards are always multiple choice: typing an English rule back is no test.
+  const wantMC = streak === 0 || wordCount(item.back) > 3 || item.kind === "rule";
+  learnCurrentOptions = wantMC ? makeMCOptions(learnCurrentIdx) : null;
+  // No 3 sensible options: straight to typed recall.
+  learnCurrentType = learnCurrentOptions ? "mc" : "type";
   renderLearnCard();
 }
 
@@ -2119,7 +2143,7 @@ function renderLearnCard(){
   const wrap = document.getElementById('learnCardWrap');
 
   if(learnCurrentType === "mc"){
-    const options = makeMCOptions(learnCurrentIdx);
+    const options = learnCurrentOptions;
     wrap.innerHTML = `
       <div class="learn-card">
         <div class="learn-tag">${item.cat}</div>
