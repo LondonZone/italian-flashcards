@@ -507,6 +507,18 @@
   .seg button.active{background:var(--ochre); color:var(--paper); font-weight:700;}
   .listen-row{display:flex; gap:8px; margin-bottom:16px;}
   .listen-row .ctrl-btn{flex:0 0 auto; padding:10px 14px; font-size:12px;}
+  .build-line{
+    display:flex; flex-wrap:wrap; gap:6px; min-height:52px; padding:6px 0 10px; margin-bottom:12px;
+    border-bottom:2px dashed var(--line);
+  }
+  .build-line.right .tile{border-color:var(--sage); background:#eef4ea;}
+  .build-line.wrong .tile{border-color:var(--rust); background:#fbeae6;}
+  .build-bank{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+  .tile{
+    font-family:'Space Mono', monospace; font-size:15px; padding:8px 11px; min-height:40px;
+    border:1.5px solid var(--navy); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer;
+  }
+  .tile.used{visibility:hidden;}
   .feedback.neutral{background:var(--card-back); color:var(--ink);}
   .mic-btn{display:block; width:100%; margin-bottom:10px;}
   .heard{font-size:12px; color:#4a5b68; margin-bottom:10px; min-height:1em;}
@@ -3129,7 +3141,7 @@ const PRACTICE_ITEMS = (() => {
   return items;
 })();
 
-const PRACTICE_TABS = [["listen", "Listen"], ["speak", "Speak"]];
+const PRACTICE_TABS = [["listen", "Listen"], ["speak", "Speak"], ["build", "Build"]];
 let practiceTab = "listen";
 let practiceCat = "New";
 let practiceOrder = [];
@@ -3140,9 +3152,11 @@ let practiceAnswered = false;
 let practiceInitialized = false;
 let listenKind = "dictation"; // "dictation" | "meaning"
 
-// Items the current tab can use.
+// Items the current tab can use: Build takes sentences of 3 to 10 words.
 function inPracticeTab(item){
-  return true;
+  if(practiceTab !== "build") return true;
+  const n = buildTokens(item.it).length;
+  return n >= 3 && n <= 10;
 }
 function practiceIndices(cat){
   return PRACTICE_ITEMS.map((x,i)=>i).filter(i => {
@@ -3208,6 +3222,7 @@ function renderPractice(){
   const item = PRACTICE_ITEMS[practiceOrder[practicePos]];
   if(practiceTab === "listen") renderListen(item);
   else if(practiceTab === "speak") renderSpeak(item);
+  else renderBuild(item);
 }
 function nextPractice(){
   if(practiceOrder.length === 0) return;
@@ -3437,6 +3452,83 @@ function renderSpeak(item){
       try{ rec.start(); }catch(err){ rec.onerror(); rec.onend(); }
     };
   }
+}
+
+/* BUILD: tap the shuffled Italian words back into order. */
+// One tile per word. Elisions (l'amico, dov'è) have no space, so they stay
+// one tile; punctuation at the ends of a word is dropped, so a final "?" or
+// a comma never decides the answer.
+function buildTokens(text){
+  return text.split(/\s+/).map(w => w.replace(/^[¿¡"“«(]+|[.,!?;:"”»)]+$/g, '')).filter(Boolean);
+}
+function renderBuild(item){
+  const target = buildTokens(item.it);
+  const key = w => normalize(w);
+  const tiles = target.map(w => ({w, used: false}));
+  // Shuffle until the tiles are not already in order (when that is possible).
+  for(let tries = 0; tries < 10; tries++){
+    shuffle(tiles);
+    if(tiles.some((t, k) => key(t.w) !== key(target[k]))) break;
+  }
+  const placed = [];
+  const body = `
+    <div class="learn-qtype">Tap the words into order</div>
+    <div class="learn-prompt">${escapeHTML(item.en)}</div>
+    <div class="build-line" id="buildLine"></div>
+    <div class="build-bank" id="buildBank"></div>
+    <div class="feedback" id="practiceFeedback"></div>`;
+  practiceCard(item, body, `<button class="ctrl-btn secondary" id="buildClearBtn">Clear</button>
+    <button class="ctrl-btn" id="practiceNextBtn" disabled>Check</button>`);
+  const line = document.getElementById('buildLine');
+  const bank = document.getElementById('buildBank');
+  const nextBtn = document.getElementById('practiceNextBtn');
+  const feedback = document.getElementById('practiceFeedback');
+
+  const tileBtn = (tile, onTap) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.textContent = tile.w;
+    b.onclick = () => { if(!practiceAnswered) onTap(); };
+    return b;
+  };
+  const draw = () => {
+    line.innerHTML = '';
+    placed.forEach((tile, k) => line.appendChild(tileBtn(tile, () => {
+      placed.splice(k, 1); tile.used = false; draw();
+    })));
+    bank.innerHTML = '';
+    tiles.forEach(tile => {
+      const b = tileBtn(tile, () => { tile.used = true; placed.push(tile); draw(); });
+      // A used tile keeps its place, so the bank doesn't jump around.
+      if(tile.used){ b.classList.add('used'); b.disabled = true; }
+      bank.appendChild(b);
+    });
+    if(!practiceAnswered) nextBtn.disabled = placed.length !== tiles.length;
+  };
+  const check = () => {
+    const built = placed.map(t => t.w);
+    const right = built.map(key).join(' ') === target.map(key).join(' ');
+    practiceResult(item, right);
+    line.classList.add(right ? 'right' : 'wrong');
+    feedback.classList.add('show', right ? 'correct' : 'incorrect');
+    // Correct order, with each word that was in the wrong place marked.
+    const marked = target.map((w, k) => key(w) === key(built[k] || '') ? escapeHTML(w) : `<mark>${escapeHTML(w)}</mark>`).join(' ');
+    feedback.innerHTML = `<div class="verdict">${right ? 'Correct!' : 'Not quite. The right order, misplaced words marked:'}</div>` +
+      revealHTML(item, right ? '' : marked);
+    attachRevealSpeaker(feedback, item);
+    speakItalian(item.it);
+    document.getElementById('buildClearBtn').disabled = true;
+    nextBtn.innerHTML = 'Next &rarr;';
+    nextBtn.disabled = false;
+    nextBtn.focus();
+  };
+  nextBtn.onclick = () => { practiceAnswered ? nextPractice() : check(); };
+  document.getElementById('buildClearBtn').onclick = () => {
+    if(practiceAnswered) return;
+    placed.length = 0; tiles.forEach(t => { t.used = false; }); draw();
+  };
+  draw();
 }
 
 const MODE_PANELS = {
