@@ -87,6 +87,9 @@
     color:rgba(246,241,228,0.72);
     margin-bottom:6px;
   }
+  .goal-right{display:flex; align-items:baseline; gap:10px; white-space:nowrap;}
+  .goal-streak{font-size:11px; color:var(--gold); font-weight:700; letter-spacing:0;}
+  .goal-streak.cold{opacity:0.55;}
   .goal-count{font-family:'Fraunces', serif; font-size:16px; color:var(--paper); letter-spacing:0;}
   .goal-track{display:block; height:7px; border-radius:4px; background:rgba(246,241,228,0.18); overflow:hidden;}
   .goal-fill{display:block; height:100%; width:0%; border-radius:4px; background:var(--gold); transition:width 0.3s ease;}
@@ -604,8 +607,8 @@
     <div class="eyebrow">Lezioni 1&ndash;14 &middot; A1</div>
     <h1>Italiano con David</h1>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
-    <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today. Tap to change the target.">
-      <span class="goal-lbl"><span>OGGI &middot; correct today</span><span class="goal-count" id="goalCount">0 / 20</span></span>
+    <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today and your streak of days the goal was met. Tap to change the target.">
+      <span class="goal-lbl"><span>OGGI &middot; correct today</span><span class="goal-right"><span class="goal-streak" id="goalStreak">🔥 0 giorni</span><span class="goal-count" id="goalCount">0 / 20</span></span></span>
       <span class="goal-track"><span class="goal-fill" id="goalFill"></span></span>
     </button>
   </div>
@@ -1951,30 +1954,58 @@ function refreshMasteryBars(){
   refreshSpecialChips();
 }
 
-/* ---------- DAILY GOAL ---------- */
-// One per correct answer (Fill in, Learn, Verbs; "I was right" counts).
-// Flashcard flips have no right or wrong, so they do not count. Stored on the
-// device, and, once Learn progress has loaded for a signed-in account, in the
-// same Firestore doc.
+/* ---------- DAILY GOAL + STREAK ---------- */
+// One per correct answer in Learn, Fill in, Verbs and Practice ("I was right"
+// counts); a saved Diary entry counts as 3. Flashcard flips have no right or
+// wrong, so they do not count. A day the goal is met extends the streak.
+// Stored on the device, and, once Learn progress has loaded for a signed-in
+// account, in the same Firestore doc.
 const GOAL_KEY = 'italian-daily-goal';
 const GOAL_TARGETS = [10, 20, 30, 50];
 let progressLoaded = false;   // cloud writes wait for this: never sync an empty mastery set
-function todayStr(){
-  const d = new Date();
+function localDateStr(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-// Any stored goal, made safe and rolled over to today (an older date counts as 0).
+function todayStr(){
+  return localDateStr(new Date());
+}
+function yesterdayStr(){
+  const d = new Date();
+  return localDateStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+}
+// Any stored goal, made safe and rolled over to today (an older date counts
+// as 0). Meeting the target today extends the streak, once per day; a streak
+// whose last met day is before yesterday has been broken and reads 0.
 function normalizeGoal(g){
+  const today = todayStr();
   const target = g && GOAL_TARGETS.includes(g.target) ? g.target : 20;
   const targetSetAt = g && Number(g.targetSetAt) > 0 ? Number(g.targetSetAt) : 0;
-  const count = g && g.date === todayStr() && Number(g.count) > 0 ? Math.floor(Number(g.count)) : 0;
-  return { date: todayStr(), count, target, targetSetAt };
+  const count = g && g.date === today && Number(g.count) > 0 ? Math.floor(Number(g.count)) : 0;
+  let lastMetDate = g && /^\d{4}-\d\d-\d\d$/.test(g.lastMetDate) ? g.lastMetDate : '';
+  let streak = g && Number(g.streak) > 0 ? Math.floor(Number(g.streak)) : 0;
+  if(lastMetDate !== today && lastMetDate !== yesterdayStr()) streak = 0;
+  if(count >= target && lastMetDate !== today){
+    streak = (lastMetDate === yesterdayStr() ? streak : 0) + 1;
+    lastMetDate = today;
+  }
+  return { date: today, count, target, targetSetAt, streak, lastMetDate };
 }
-// Device + account: the higher count today wins; the later-set target wins.
+function dayBefore(dateStr){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return localDateStr(new Date(y, m - 1, d - 1));
+}
+// Device + account: the higher count today wins; the later-set target wins;
+// the later last met day wins with its streak (same day: the longer streak).
+// If the other copy's run ended the day before, it continues: 6 days through
+// yesterday on one device + met today on another = 7.
 function mergeGoals(a, b){
   const x = normalizeGoal(a), y = normalizeGoal(b);
   const t = y.targetSetAt > x.targetSetAt ? y : x;
-  return { date: todayStr(), count: Math.max(x.count, y.count), target: t.target, targetSetAt: t.targetSetAt };
+  const [late, early] = y.lastMetDate > x.lastMetDate || (y.lastMetDate === x.lastMetDate && y.streak > x.streak) ? [y, x] : [x, y];
+  const streak = late.lastMetDate && early.lastMetDate === dayBefore(late.lastMetDate)
+    ? Math.max(late.streak, early.streak + 1) : late.streak;
+  return normalizeGoal({ date: todayStr(), count: Math.max(x.count, y.count), target: t.target, targetSetAt: t.targetSetAt,
+    streak, lastMetDate: late.lastMetDate });
 }
 function readLocalGoal(){
   try{ const raw = localStorage.getItem(GOAL_KEY); return normalizeGoal(raw ? JSON.parse(raw) : null); }
@@ -1992,8 +2023,13 @@ function renderGoal(){
     ? `✓ fatto · ${dailyGoal.count} / ${dailyGoal.target}`
     : `${dailyGoal.count} / ${dailyGoal.target}`;
   document.getElementById('goalFill').style.width = `${Math.min(100, (dailyGoal.count / dailyGoal.target) * 100)}%`;
+  const n = dailyGoal.streak;
+  const streakEl = document.getElementById('goalStreak');
+  streakEl.textContent = `🔥 ${n} ${n === 1 ? 'giorno' : 'giorni'}`;
+  streakEl.classList.toggle('cold', n === 0);
 }
 function saveGoal(){
+  dailyGoal = normalizeGoal(dailyGoal);
   storeLocalGoal();
   renderGoal();
   if(progressLoaded) saveLearnProgress();
