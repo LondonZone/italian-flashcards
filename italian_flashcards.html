@@ -519,6 +519,31 @@
     border:1.5px solid var(--navy); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer;
   }
   .tile.used{visibility:hidden;}
+  /* DIARY */
+  .diary-prompt{margin-bottom:4px;}
+  .diary-label{display:block; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:#5a6b78; margin:16px 0 6px;}
+  .diary-text{
+    display:block; width:100%; resize:vertical; min-height:120px;
+    font-family:'Space Mono', monospace; font-size:16px; /* under 16px, iOS zooms on focus */
+    line-height:1.5; padding:10px 12px; margin-bottom:12px;
+    border:2px solid var(--line); border-radius:4px; background:#fff; color:var(--ink);
+  }
+  .diary-text:focus{outline:none; border-color:var(--ochre);}
+  .diary-cancel{margin:10px 0 0; color:#5a6b78;}
+  .diary-past-title{font-family:'Fraunces', serif; font-size:18px; color:var(--navy); margin:28px 0 10px;}
+  .diary-entry{border:1.5px solid var(--chip-line); border-radius:8px; background:var(--chip); margin-bottom:8px;}
+  .diary-entry > button.diary-head{
+    display:flex; gap:10px; width:100%; padding:12px; text-align:left; cursor:pointer;
+    background:none; border:none; font-family:'Space Mono', monospace; color:var(--ink);
+  }
+  .diary-head .d-date{font-size:11px; color:var(--rust); font-weight:700; flex-shrink:0; padding-top:1px;}
+  .diary-head .d-text{font-size:13px; line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
+  .diary-entry.open .d-text{white-space:pre-wrap;}
+  .diary-body{display:none; padding:0 12px 12px;}
+  .diary-entry.open .diary-body{display:block;}
+  .diary-body .reveal-en{margin:0 0 10px;}
+  .diary-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .diary-actions .override-btn{margin:0;}
   .feedback.neutral{background:var(--card-back); color:var(--ink);}
   .mic-btn{display:block; width:100%; margin-bottom:10px;}
   .heard{font-size:12px; color:#4a5b68; margin-bottom:10px; min-height:1em;}
@@ -593,6 +618,7 @@
     <button class="mode-btn" id="modeLearnBtn">Learn</button>
     <button class="mode-btn" id="modeMixerBtn">Verbs</button>
     <button class="mode-btn" id="modePracticeBtn">Practice</button>
+    <button class="mode-btn" id="modeDiaryBtn">Diary</button>
   </nav>
 
   <!-- FLASHCARD MODE -->
@@ -710,6 +736,25 @@
       <span id="practiceScore">0 / 0</span>
     </div>
     <div id="practiceWrap"></div>
+  </div>
+
+  <!-- DIARY MODE -->
+  <div id="diaryMode" style="display:none;">
+    <div class="learn-card">
+      <div class="learn-tag" id="diaryDate">Diario</div>
+      <div class="learn-prompt diary-prompt" id="diaryPrompt"></div>
+      <div class="reveal-en" id="diaryPromptEn"></div>
+      <label class="diary-label" for="diaryText" id="diaryLabel">Write 3 sentences</label>
+      <textarea class="diary-text" id="diaryText" rows="5" placeholder="Oggi ho..." autocapitalize="sentences" spellcheck="false"></textarea>
+      <div class="feedback" id="diaryFeedback"></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn secondary" id="diaryCopyBtn">Copy for correction</button>
+      <button class="ctrl-btn" id="diarySaveBtn">Save</button>
+    </div>
+    <button type="button" class="override-btn diary-cancel" id="diaryCancelBtn" hidden>Cancel editing</button>
+    <h2 class="diary-past-title">Past entries</h2>
+    <div id="diaryList"></div>
   </div>
 
 </div>
@@ -1953,9 +1998,9 @@ function saveGoal(){
   renderGoal();
   if(progressLoaded) saveLearnProgress();
 }
-function bumpGoal(){
+function bumpGoal(by = 1){
   dailyGoal = normalizeGoal(dailyGoal);
-  dailyGoal.count++;
+  dailyGoal.count += by;
   saveGoal();
 }
 document.getElementById('goalBtn').addEventListener('click', () => {
@@ -2576,12 +2621,22 @@ function hasArtifactStorage(){
 }
 
 let firestoreSaveTimer = null;
+// Fields synced beside mastery: merged into what this session already has.
+function absorbSyncedExtras(d){
+  cardStats = mergeCardStats(cardStats, d && d.cardStats);
+  diary = mergeDiary(diary, d && d.diary);
+}
+function clearSyncedExtras(){
+  cardStats = {};
+  diary = [];
+}
 function learnProgressPayload(){
   return {
     masteredIds: Array.from(learnMasteredSet).map(cardId),
     learningIds: Array.from(learnSeenOnceSet).map(cardId),
     dailyGoal: normalizeGoal(dailyGoal),
     cardStats,
+    diary,
   };
 }
 
@@ -2635,7 +2690,7 @@ async function loadLearnProgress(){
       const result = await window.storage.get('learn-progress', false);
       if(result && result.value) data = JSON.parse(result.value);
       if(data && data.dailyGoal) dailyGoal = mergeGoals(dailyGoal, data.dailyGoal);
-      if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
+      if(data) absorbSyncedExtras(data);
     } else if(hasFirebaseUser()){
       const raw = localStorage.getItem('italian-learn-progress');
       const localData = raw ? JSON.parse(raw) : null;
@@ -2660,7 +2715,7 @@ async function loadLearnProgress(){
         // Firestore unreachable (offline/transient) — fall back to whatever
         // is on this device rather than wiping in-memory progress.
         data = localData;
-        if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
+        if(data) absorbSyncedExtras(data);
       } else if(cloudDoc){
         // Merge cloud + local so a locally-mastered card is never lost just
         // because the cloud doc hadn't caught up yet.
@@ -2677,11 +2732,11 @@ async function loadLearnProgress(){
         dailyGoal = sameAccountAsLastSync
           ? mergeGoals(dailyGoal, cloudDoc.dailyGoal)
           : normalizeGoal(cloudDoc.dailyGoal);
-        // Trouble stats: same rule, this device's count only for this account.
-        cardStats = sameAccountAsLastSync
-          ? mergeCardStats(mergeCardStats(cardStats, localData && localData.cardStats), cloudDoc.cardStats)
-          : cleanCardStats(cloudDoc.cardStats);
-        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal, cardStats };
+        // Trouble stats and diary: same rule, this device's only for this account.
+        if(sameAccountAsLastSync) absorbSyncedExtras(localData);
+        else clearSyncedExtras();
+        absorbSyncedExtras(cloudDoc);
+        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal, cardStats, diary };
         localStorage.setItem('italian-learn-progress', JSON.stringify(data));
         localStorage.setItem('italian-learn-progress-uid', currentUser.uid);
       } else {
@@ -2690,10 +2745,10 @@ async function loadLearnProgress(){
         // device has never synced) — never leak a different user's progress.
         data = sameAccountAsLastSync ? localData : null;
         // A goal left by a different, previously synced account starts over.
-        if(!sameAccountAsLastSync){ dailyGoal = normalizeGoal(null); cardStats = {}; }
+        if(!sameAccountAsLastSync){ dailyGoal = normalizeGoal(null); clearSyncedExtras(); }
         if(data){
-          cardStats = mergeCardStats(cardStats, data.cardStats);
-          data = { ...data, dailyGoal: normalizeGoal(dailyGoal), cardStats };
+          absorbSyncedExtras(data);
+          data = { ...data, dailyGoal: normalizeGoal(dailyGoal), cardStats, diary };
         }
         if(data){
           try{ await db.collection('progress').doc(currentUser.uid).set(data); }
@@ -2711,7 +2766,7 @@ async function loadLearnProgress(){
     } else {
       const raw = localStorage.getItem('italian-learn-progress');
       if(raw) data = JSON.parse(raw);
-      if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
+      if(data) absorbSyncedExtras(data);
     }
     if(data){
       const idSet = new Set(data.masteredIds || []);
@@ -2729,8 +2784,10 @@ async function loadLearnProgress(){
     console.error('Could not load progress:', err);
   }
   storeLocalGoal();
+  storeDiaryLocally(); // after an account switch, the device copy follows the new account
   renderGoal();
   refreshMasteryBars();
+  if(mode === 'diary') renderDiary();
   progressLoaded = true;
 }
 
@@ -2742,8 +2799,8 @@ async function resetLearnProgress(){
   learnMasteredSet = new Set();
   learnSeenOnceSet = new Set();
   try{
-    // Clear mastery only; today's goal and trouble stats survive a Learn reset.
-    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal), cardStats };
+    // Clear mastery only; today's goal, trouble stats and diary survive a Learn reset.
+    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal), cardStats, diary };
     if(hasArtifactStorage()){
       await window.storage.set('learn-progress', JSON.stringify(goalOnly), false);
     } else {
@@ -3537,6 +3594,7 @@ const MODE_PANELS = {
   learn: ['modeLearnBtn', 'learnMode'],
   mixer: ['modeMixerBtn', 'mixerMode'],
   practice: ['modePracticeBtn', 'practiceMode'],
+  diary: ['modeDiaryBtn', 'diaryMode'],
 };
 function setMode(newMode){
   mode = newMode;
@@ -3569,6 +3627,191 @@ document.getElementById('modeLearnBtn').addEventListener('click', async () => {
     initLearnRound();
     learnInitialized = true;
   }
+});
+
+/* ---------- DIARY ---------- */
+// A daily prompt, three sentences, saved as {id, date, prompt, en, text,
+// updatedAt}. Synced in the progress doc as `diary` (newest first, at most
+// 200). A delete keeps a small {deleted:true} record so another device's
+// older copy can't bring the entry back.
+const DIARY_PROMPTS = [
+  ["Cosa hai fatto oggi?", "What did you do today?"],
+  ["Cosa fai domani?", "What are you doing tomorrow?"],
+  ["Cosa hai mangiato oggi?", "What did you eat today?"],
+  ["Dove sei andato oggi?", "Where did you go today?"],
+  ["Come stai oggi? Perché?", "How are you today? Why?"],
+  ["Cosa ti piace fare nel weekend?", "What do you like doing on the weekend?"],
+  ["Cosa devi fare questa settimana?", "What do you have to do this week?"],
+  ["Cosa vuoi fare stasera?", "What do you want to do tonight?"],
+  ["Con chi hai parlato oggi?", "Who did you talk to today?"],
+  ["Com'è il tempo oggi?", "What's the weather like today?"],
+  ["Cosa hai comprato questa settimana?", "What did you buy this week?"],
+  ["Cosa stai facendo adesso?", "What are you doing right now?"],
+  ["Cosa ti piace mangiare?", "What do you like to eat?"],
+  ["Hai fatto sport oggi?", "Did you exercise today?"],
+];
+const DIARY_MAX = 200;
+const DIARY_GOAL_CREDIT = 3; // a saved entry counts as 3 toward today's goal, one per sentence
+let diary = [];
+let diaryEditingId = null;
+let diaryInitialized = false;
+
+function cleanDiary(raw){
+  if(!Array.isArray(raw)) return [];
+  return raw.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.date))
+    .map(e => e.deleted
+      ? {id: e.id, date: e.date, deleted: true, updatedAt: Number(e.updatedAt) || 0}
+      : {id: e.id, date: e.date, prompt: String(e.prompt || ''), en: String(e.en || ''), text: String(e.text || ''), updatedAt: Number(e.updatedAt) || 0});
+}
+// Device + account: one copy per entry, the later edit wins; newest date first.
+function mergeDiary(a, b){
+  const byId = new Map();
+  [...cleanDiary(a), ...cleanDiary(b)].forEach(e => {
+    const t = byId.get(e.id);
+    if(!t || e.updatedAt > t.updatedAt) byId.set(e.id, e);
+  });
+  return [...byId.values()]
+    .sort((x, y) => y.date.localeCompare(x.date) || y.updatedAt - x.updatedAt)
+    .slice(0, DIARY_MAX);
+}
+function todaysPrompt(){
+  const [y, m, d] = todayStr().split('-').map(Number);
+  const day = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  return DIARY_PROMPTS[day % DIARY_PROMPTS.length];
+}
+function diaryFeedback(text, kind){
+  const fb = document.getElementById('diaryFeedback');
+  fb.className = `feedback show ${kind || 'neutral'}`;
+  fb.textContent = text;
+}
+function saveDiary(){
+  storeDiaryLocally();
+  if(progressLoaded) saveLearnProgress();
+}
+// Before Learn progress has loaded there is no safe full payload to write,
+// so keep the diary in its own key too; it is merged in on load.
+const DIARY_KEY = 'italian-diary';
+function storeDiaryLocally(){
+  try{ localStorage.setItem(DIARY_KEY, JSON.stringify(diary)); }catch(err){ /* still in memory */ }
+}
+function readLocalDiary(){
+  try{ return cleanDiary(JSON.parse(localStorage.getItem(DIARY_KEY))); }catch(err){ return []; }
+}
+diary = readLocalDiary();
+
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  // Older Safari / http: the hidden-textarea route.
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy') ? resolve() : reject(); }catch(err){ reject(err); }
+    ta.remove();
+  });
+}
+function correctionText(prompt, text){
+  return `Correct my Italian and explain my mistakes briefly:\n${prompt}\n${text}`;
+}
+
+function renderDiary(){
+  const editing = diaryEditingId && diary.find(e => e.id === diaryEditingId);
+  const [prompt, en] = editing ? [editing.prompt, editing.en] : todaysPrompt();
+  document.getElementById('diaryDate').textContent = editing ? `Diario · editing ${editing.date}` : `Diario · ${todayStr()}`;
+  document.getElementById('diaryPrompt').textContent = prompt;
+  document.getElementById('diaryPromptEn').textContent = en;
+  document.getElementById('diarySaveBtn').textContent = editing ? 'Save changes' : 'Save';
+  document.getElementById('diaryCancelBtn').hidden = !editing;
+  renderDiaryList();
+}
+function renderDiaryList(){
+  const list = document.getElementById('diaryList');
+  list.innerHTML = '';
+  const entries = diary.filter(e => !e.deleted);
+  if(entries.length === 0){
+    list.innerHTML = '<div class="empty">No entries yet. Your saved entries show up here.</div>';
+    return;
+  }
+  entries.forEach(e => {
+    const box = document.createElement('div');
+    box.className = 'diary-entry';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'diary-head';
+    const date = document.createElement('span'); date.className = 'd-date'; date.textContent = e.date.slice(5);
+    const text = document.createElement('span'); text.className = 'd-text'; text.textContent = e.text;
+    head.append(date, text);
+    head.onclick = () => box.classList.toggle('open');
+    const body = document.createElement('div');
+    body.className = 'diary-body';
+    const p = document.createElement('div'); p.className = 'reveal-en'; p.textContent = `${e.prompt} (${e.en})`;
+    const actions = document.createElement('div'); actions.className = 'diary-actions';
+    const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'override-btn'; b.textContent = label; b.onclick = fn; return b; };
+    const edit = mk('Edit', () => {
+      diaryEditingId = e.id;
+      document.getElementById('diaryText').value = e.text;
+      document.getElementById('diaryFeedback').className = 'feedback';
+      renderDiary();
+      document.getElementById('diaryText').focus();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    const copy = mk('Copy for correction', () => copyText(correctionText(e.prompt, e.text))
+      .then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy failed'; }));
+    // Two taps to delete (no confirm() dialog, which iPhone home-screen apps handle badly).
+    const del = mk('Delete', () => {
+      if(del.dataset.armed !== '1'){ del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; return; }
+      const i = diary.findIndex(x => x.id === e.id);
+      diary[i] = {id: e.id, date: e.date, deleted: true, updatedAt: Date.now()};
+      if(diaryEditingId === e.id){ diaryEditingId = null; document.getElementById('diaryText').value = ''; }
+      saveDiary();
+      renderDiary();
+    });
+    actions.append(edit, copy, del);
+    body.append(p, actions);
+    box.append(head, body);
+    list.appendChild(box);
+  });
+}
+document.getElementById('diarySaveBtn').addEventListener('click', () => {
+  const ta = document.getElementById('diaryText');
+  const text = ta.value.trim();
+  if(!text){ diaryFeedback('Write something first.', 'incorrect'); return; }
+  if(diaryEditingId){
+    const e = diary.find(x => x.id === diaryEditingId);
+    if(e){ e.text = text; e.updatedAt = Date.now(); }
+    diaryEditingId = null;
+    diaryFeedback('Changes saved.', 'correct');
+  } else {
+    const [prompt, en] = todaysPrompt();
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    diary.unshift({id, date: todayStr(), prompt, en, text, updatedAt: Date.now()});
+    bumpGoal(DIARY_GOAL_CREDIT);
+    diaryFeedback(`Salvato! That counts as ${DIARY_GOAL_CREDIT} toward today's goal.`, 'correct');
+  }
+  diary = mergeDiary(diary, []);
+  ta.value = '';
+  saveDiary();
+  renderDiary();
+});
+document.getElementById('diaryCancelBtn').addEventListener('click', () => {
+  diaryEditingId = null;
+  document.getElementById('diaryText').value = '';
+  document.getElementById('diaryFeedback').className = 'feedback';
+  renderDiary();
+});
+document.getElementById('diaryCopyBtn').addEventListener('click', () => {
+  const text = document.getElementById('diaryText').value.trim();
+  if(!text){ diaryFeedback('Write something first, then copy it.', 'incorrect'); return; }
+  const prompt = document.getElementById('diaryPrompt').textContent;
+  copyText(correctionText(prompt, text)).then(
+    () => diaryFeedback('Copied. Paste it to Claude or send it to Pablo.', 'correct'),
+    () => diaryFeedback('Could not copy on this browser. Select the text and copy it by hand.', 'incorrect'));
+});
+document.getElementById('modeDiaryBtn').addEventListener('click', () => {
+  setMode('diary');
+  renderDiary();
 });
 
 /* INIT */
