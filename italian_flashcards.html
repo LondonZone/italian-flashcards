@@ -568,6 +568,8 @@
     .band-in{--stamp-room:56px;}
     h1{font-size:25px;}
     .stamp{width:40px; height:48px; right:2px;}
+    /* Room for the streak and the count on one line */
+    .goal-lbl-long{display:none;}
 
     /* Short tabs on one line, full-width tap targets */
     .mode-toggle{gap:0; margin-top:14px; overflow-x:auto; scrollbar-width:none;}
@@ -608,7 +610,7 @@
     <h1>Italiano con David</h1>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
     <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today and your streak of days the goal was met. Tap to change the target.">
-      <span class="goal-lbl"><span>OGGI &middot; correct today</span><span class="goal-right"><span class="goal-streak" id="goalStreak">🔥 0 giorni</span><span class="goal-count" id="goalCount">0 / 20</span></span></span>
+      <span class="goal-lbl"><span>OGGI<span class="goal-lbl-long"> &middot; correct today</span></span><span class="goal-right"><span class="goal-streak" id="goalStreak">🔥 0 giorni</span><span class="goal-count" id="goalCount">0 / 20</span></span></span>
       <span class="goal-track"><span class="goal-fill" id="goalFill"></span></span>
     </button>
   </div>
@@ -3341,10 +3343,11 @@ function practiceCard(item, bodyHTML, buttonsHTML){
     <div class="controls">${buttonsHTML}</div>
   `;
 }
-// The Italian (with any missed words marked), a speaker button and the English.
-function revealHTML(item, itHTML){
-  return `<div class="speak-row"><div class="reveal-it">${itHTML || escapeHTML(item.it)}</div><span class="reveal-speak"></span></div>
-    <div class="reveal-en">${escapeHTML(item.en)}</div>`;
+// The Italian (with any missed words marked), a speaker button and, where
+// the English isn't already on screen as the prompt, the English.
+function revealHTML(item, itHTML, withEnglish = true){
+  return `<div class="speak-row"><div class="reveal-it">${itHTML || escapeHTML(item.it)}</div><span class="reveal-speak"></span></div>` +
+    (withEnglish ? `<div class="reveal-en">${escapeHTML(item.en)}</div>` : '');
 }
 function attachRevealSpeaker(scope, item){
   const slot = scope.querySelector('.reveal-speak');
@@ -3511,7 +3514,7 @@ function renderSpeak(item){
     if(revealed) return;
     revealed = true;
     feedback.classList.add('show', 'neutral');
-    feedback.innerHTML = revealHTML(item);
+    feedback.innerHTML = revealHTML(item, '', false);
     attachRevealSpeaker(feedback, item);
     speakItalian(item.it);
     const controls = document.querySelector('#practiceWrap .controls');
@@ -3608,7 +3611,7 @@ function renderBuild(item){
     // Correct order, with each word that was in the wrong place marked.
     const marked = target.map((w, k) => key(w) === key(built[k] || '') ? escapeHTML(w) : `<mark>${escapeHTML(w)}</mark>`).join(' ');
     feedback.innerHTML = `<div class="verdict">${right ? 'Correct!' : 'Not quite. The right order, misplaced words marked:'}</div>` +
-      revealHTML(item, right ? '' : marked);
+      revealHTML(item, right ? '' : marked, false);
     attachRevealSpeaker(feedback, item);
     speakItalian(item.it);
     document.getElementById('buildClearBtn').disabled = true;
