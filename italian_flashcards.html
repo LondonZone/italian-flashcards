@@ -1317,6 +1317,50 @@ const DECK = [
   {cat:"Connectors", front:"once a year", back:"una volta all'anno", note:"also: una volta l'anno"},
   {cat:"Food", front:"una grigliata", back:"a barbecue / grill-up", note:"una bella grigliata = a nice barbecue", it:"front"},
   {cat:"Food", front:"una bistecca di manzo", back:"a beef steak", note:"", it:"front"},
+  // ---- Potere (new category) ----
+  {cat:"Potere", front:"potere", back:"can / to be able to", note:"posso, puoi, può, possiamo, potete, possono; + infinitive: posso andare", it:"front"},
+  {cat:"Potere", front:"io ___ (potere)", back:"posso", note:"I can"},
+  {cat:"Potere", front:"tu ___ (potere)", back:"puoi", note:"you can"},
+  {cat:"Potere", front:"lui/lei ___ (potere)", back:"può", note:"he/she can"},
+  {cat:"Potere", front:"noi ___ (potere)", back:"possiamo", note:"we can"},
+  {cat:"Potere", front:"voi ___ (potere)", back:"potete", note:"you guys can"},
+  {cat:"Potere", front:"loro ___ (potere)", back:"possono", note:"they can"},
+  {cat:"Potere", front:"I can't.", back:"Non posso.", note:""},
+  {cat:"Potere", front:"You can play.", back:"Tu puoi giocare.", note:"second verb stays infinitive"},
+  {cat:"Potere", front:"But we can be friends.", back:"Ma possiamo essere amici.", note:""},
+  {cat:"Potere", front:"I can clean my house, but I don't want to.", back:"Posso pulire la mia casa, ma non voglio.", note:"potere + volere in one sentence"},
+  {cat:"Potere", front:"Could you help me?", back:"Mi potresti aiutare?", note:"potresti = could you (polite)"},
+
+  // ---- Volere ----
+  {cat:"Volere", front:"I want a coffee, please.", back:"Voglio un caffè, per favore.", note:"direct; vorrei is more polite"},
+  {cat:"Volere", front:"I'd like a coffee, please.", back:"Vorrei un caffè, per favore.", note:"vorrei = I would like: the polite way to order"},
+  {cat:"Volere", front:"Do you want to eat pizza?", back:"Vuoi mangiare la pizza?", note:"vuoi + infinitive"},
+  {cat:"Volere", front:"I don't want to work!", back:"Non voglio lavorare!", note:""},
+  {cat:"Volere", front:"I want to go to the beach!", back:"Voglio andare in spiaggia!", note:"also: voglio andare al mare"},
+  {cat:"Volere", front:"Do you want to play cards?", back:"Vuoi giocare a carte?", note:"giocare a + game"},
+  {cat:"Volere", front:"Do you guys want to play soccer?", back:"Volete giocare a calcio?", note:""},
+  {cat:"Volere", front:"Yes, we want to go to the gym.", back:"Sì, vogliamo andare in palestra.", note:""},
+
+  // ---- Dovere ----
+  {cat:"Dovere", front:"You guys have to go to the gym.", back:"Voi dovete andare in palestra.", note:""},
+  {cat:"Dovere", front:"I have to pay Pablo.", back:"Devo pagare Pablo.", note:""},
+  {cat:"Dovere", front:"I have to go to the gym but I don't want to.", back:"Devo andare in palestra ma non voglio.", note:"dovere + volere"},
+  {cat:"Dovere", front:"I have to sleep, go to bed.", back:"Devo dormire, andare a letto.", note:"andare a letto = to go to bed"},
+  {cat:"Dovere", front:"I have to clean my house tomorrow.", back:"Devo pulire la mia casa domani.", note:""},
+  {cat:"Passato Prossimo", front:"I had to study.", back:"Ho dovuto studiare.", note:"and I did; dovere takes avere here"},
+
+  // ---- -ire verbs: pulire (-isc) ----
+  {cat:"-ire verbs", front:"pulire", back:"to clean", note:"-isc verb: pulisco, pulisci, pulisce, puliamo, pulite, puliscono", it:"front"},
+  {cat:"-ire verbs", front:"io ___ (pulire)", back:"pulisco", note:"-isc- added in io, tu, lui/lei, loro"},
+  {cat:"-ire verbs", front:"tu ___ (pulire)", back:"pulisci", note:""},
+  {cat:"-ire verbs", front:"lui/lei ___ (pulire)", back:"pulisce", note:""},
+  {cat:"-ire verbs", front:"noi ___ (pulire)", back:"puliamo", note:"no -isc- for noi"},
+  {cat:"-ire verbs", front:"voi ___ (pulire)", back:"pulite", note:"no -isc- for voi"},
+  {cat:"-ire verbs", front:"loro ___ (pulire)", back:"puliscono", note:""},
+
+  // ---- Small words ----
+  {cat:"Connectors", front:"pronto", back:"ready", note:"also what Italians say when answering the phone; presto = soon", it:"front"},
+  {cat:"Avere", front:"I need.", back:"Ho bisogno.", note:"ho bisogno di + noun or infinitive"},
 ];
 
 /* ---------- FILL-IN-THE-BLANK SENTENCES ---------- */
@@ -1530,6 +1574,23 @@ const SENTENCES = [
   {cat:"Passato Prossimo", text:"Voi avete ___ una macchina.", translation:"You guys bought a car. (comprare)", answer:["comprato"]},
   {cat:"Prepositions", text:"Ieri avete parlato ___ telefono?", translation:"Did you guys talk on the phone yesterday? (a + il)", answer:["al"]},
   {cat:"Dovere", text:"___ lavorare il giorno dopo.", translation:"I have to work the next day. (dovere)", answer:["devo"]},
+  {cat:"Potere", text:"Io non ___ venire.", translation:"I can't come. (potere)", answer:["posso"]},
+  {cat:"Potere", text:"Tu ___ giocare.", translation:"You can play. (potere)", answer:["puoi"]},
+  {cat:"Potere", text:"Lei ___ pagare.", translation:"She can pay. (potere)", answer:["può","puo"]},
+  {cat:"Potere", text:"Noi ___ essere amici.", translation:"We can be friends. (potere)", answer:["possiamo"]},
+  {cat:"Potere", text:"Voi ___ andare in palestra.", translation:"You guys can go to the gym. (potere)", answer:["potete"]},
+  {cat:"Potere", text:"Loro ___ uscire.", translation:"They can go out. (potere)", answer:["possono"]},
+  {cat:"Volere", text:"Tu ___ mangiare la pizza?", translation:"Do you want to eat pizza? (volere)", answer:["vuoi"]},
+  {cat:"Volere", text:"Lei ___ un caffè?", translation:"Does she want a coffee? (volere)", answer:["vuole"]},
+  {cat:"Volere", text:"Voi ___ giocare a calcio?", translation:"Do you guys want to play soccer? (volere)", answer:["volete"]},
+  {cat:"Volere", text:"Loro ___ andare al mare.", translation:"They want to go to the sea. (volere)", answer:["vogliono"]},
+  {cat:"Volere", text:"___ un caffè, per favore.", translation:"I'd like a coffee, please. (polite)", answer:["vorrei"]},
+  {cat:"Volere", text:"Voglio ___ in spiaggia.", translation:"I want to go to the beach. (andare: second verb stays infinitive)", answer:["andare"]},
+  {cat:"Dovere", text:"Voi ___ andare in palestra.", translation:"You guys have to go to the gym. (dovere)", answer:["dovete"]},
+  {cat:"Dovere", text:"Tu ___ pagare.", translation:"You have to pay. (dovere)", answer:["devi"]},
+  {cat:"Dovere", text:"Io devo ___ la mia casa.", translation:"I have to clean my house. (pulire: second verb stays infinitive)", answer:["pulire"]},
+  {cat:"-ire verbs", text:"Io ___ la casa ogni sabato.", translation:"I clean the house every Saturday. (pulire)", answer:["pulisco"]},
+  {cat:"-ire verbs", text:"Loro ___ la cucina.", translation:"They clean the kitchen. (pulire)", answer:["puliscono"]},
 ];
 
 /* ---------- SHARED STATE ---------- */
@@ -2388,6 +2449,8 @@ const MIXER_IRREGULAR = [
   {inf:"dovere", en:"to have to", forms:["devo", "devi", "deve", "dobbiamo", "dovete", "devono"]},
   {inf:"volere", en:"to want", forms:["voglio", "vuoi", "vuole", "vogliamo", "volete", "vogliono"]},
   {inf:"bere", en:"to drink", forms:["bevo", "bevi", "beve", "beviamo", "bevete", "bevono"]},
+  {inf:"potere", en:"can / to be able to", forms:["posso", "puoi", "può", "possiamo", "potete", "possono"]},
+  {inf:"pulire", en:"to clean", forms:["pulisco", "pulisci", "pulisce", "puliamo", "pulite", "puliscono"]},
 ];
 
 // Passato prossimo = avere/essere (present) + past participle.
