@@ -534,7 +534,7 @@
 <body>
 <header class="band">
   <div class="band-in">
-    <div class="eyebrow">Lezioni 1&ndash;12 &middot; A1</div>
+    <div class="eyebrow">Lezioni 1&ndash;14 &middot; A1</div>
     <h1>Italiano con David</h1>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
     <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today. Tap to change the target.">
@@ -1361,6 +1361,51 @@ const DECK = [
   // ---- Small words ----
   {cat:"Connectors", front:"pronto", back:"ready", note:"also what Italians say when answering the phone; presto = soon", it:"front"},
   {cat:"Avere", front:"I need.", back:"Ho bisogno.", note:"ho bisogno di + noun or infinitive"},
+  // ---- Articles (new category): the rules ----
+  {cat:"Articles", front:"'the' for a normal masculine word (libro)", back:"il", note:"il libro, il formaggio; plural i"},
+  {cat:"Articles", front:"'the' for masculine words starting with s+consonant, z, x, y, gn, ps", back:"lo", note:"lo studente, lo zaino, lo gnomo; plural gli"},
+  {cat:"Articles", front:"'the' for any singular word starting with a vowel", back:"l'", note:"l'amico, l'amica, l'ora"},
+  {cat:"Articles", front:"'the' for a feminine word (casa)", back:"la", note:"la doccia, la cena; plural le"},
+  {cat:"Articles", front:"plural of il", back:"i", note:"il libro, i libri"},
+  {cat:"Articles", front:"plural of lo (and masculine l')", back:"gli", note:"lo studente, gli studenti; l'amico, gli amici"},
+  {cat:"Articles", front:"plural of la (and feminine l')", back:"le", note:"la doccia, le docce; l'amica, le amiche"},
+
+  // ---- il / i ----
+  {cat:"Articles", front:"___ libro", back:"il libro", note:"the book"},
+  {cat:"Articles", front:"___ libri", back:"i libri", note:"il goes to i in the plural"},
+  {cat:"Articles", front:"___ formaggio", back:"il formaggio", note:"the cheese"},
+  {cat:"Articles", front:"___ formaggi", back:"i formaggi", note:""},
+  {cat:"Articles", front:"___ naso grosso", back:"il naso grosso", note:"the big nose"},
+  {cat:"Articles", front:"___ professore", back:"il professore", note:"-e words can be masculine or feminine"},
+  {cat:"Articles", front:"___ cinema", back:"il cinema", note:"masculine even though it ends in -a"},
+
+  // ---- lo / gli ----
+  {cat:"Articles", front:"___ studente", back:"lo studente", note:"s + consonant takes lo"},
+  {cat:"Articles", front:"___ studenti", back:"gli studenti", note:"lo goes to gli"},
+  {cat:"Articles", front:"___ zaino", back:"lo zaino", note:"the backpack; z takes lo"},
+  {cat:"Articles", front:"___ zaini", back:"gli zaini", note:""},
+  {cat:"Articles", front:"___ zoo", back:"lo zoo", note:""},
+  {cat:"Articles", front:"___ gnomo", back:"lo gnomo", note:"gn takes lo"},
+  {cat:"Articles", front:"___ xilofono", back:"lo xilofono", note:"x takes lo"},
+  {cat:"Articles", front:"___ straniero", back:"lo straniero", note:"the foreigner"},
+  {cat:"Articles", front:"___ stipendio", back:"lo stipendio", note:"the salary"},
+
+  // ---- l' / gli / le ----
+  {cat:"Articles", front:"___ amico", back:"l'amico", note:"vowel: l'"},
+  {cat:"Articles", front:"___ amici", back:"gli amici", note:"masculine plural with a vowel: gli"},
+  {cat:"Articles", front:"___ amica", back:"l'amica", note:"vowel: l', even for feminine"},
+  {cat:"Articles", front:"___ amiche", back:"le amiche", note:"feminine plural: always le"},
+  {cat:"Articles", front:"___ ora", back:"l'ora", note:"the hour"},
+  {cat:"Articles", front:"___ ore", back:"le ore", note:""},
+  {cat:"Articles", front:"___ amore", back:"l'amore", note:"love; fare l'amore = to make love"},
+
+  // ---- la / le ----
+  {cat:"Articles", front:"___ doccia", back:"la doccia", note:"the shower"},
+  {cat:"Articles", front:"___ cena", back:"la cena", note:"the dinner; but il pranzo"},
+  {cat:"Articles", front:"___ chiave", back:"la chiave", note:"the key; plural le chiavi"},
+  {cat:"Articles", front:"___ notte", back:"la notte", note:"the night"},
+  {cat:"Articles", front:"___ foto", back:"la foto", note:"feminine even though it ends in -o (short for fotografia)"},
+  {cat:"Articles", front:"___ crisi", back:"la crisi", note:"the crisis"},
 ];
 
 /* ---------- FILL-IN-THE-BLANK SENTENCES ---------- */
@@ -1591,6 +1636,16 @@ const SENTENCES = [
   {cat:"Dovere", text:"Io devo ___ la mia casa.", translation:"I have to clean my house. (pulire: second verb stays infinitive)", answer:["pulire"]},
   {cat:"-ire verbs", text:"Io ___ la casa ogni sabato.", translation:"I clean the house every Saturday. (pulire)", answer:["pulisco"]},
   {cat:"-ire verbs", text:"Loro ___ la cucina.", translation:"They clean the kitchen. (pulire)", answer:["puliscono"]},
+  {cat:"Articles", text:"Mi piace ___ formaggio.", translation:"I like (the) cheese.", answer:["il"]},
+  {cat:"Articles", text:"Dov'è ___ zaino?", translation:"Where is the backpack?", answer:["lo"]},
+  {cat:"Articles", text:"___ studenti studiano molto.", translation:"The students study a lot.", answer:["gli"]},
+  {cat:"Articles", text:"Ho fatto ___ doccia.", translation:"I took a shower.", answer:["la"]},
+  {cat:"Articles", text:"___ amiche di Marco sono simpatiche.", translation:"Marco's friends (female) are nice.", answer:["le"]},
+  {cat:"Articles", text:"___ amici di Marco sono simpatici.", translation:"Marco's friends are nice.", answer:["gli"]},
+  {cat:"Articles", text:"Ho perso ___ chiavi.", translation:"I lost the keys.", answer:["le"]},
+  {cat:"Articles", text:"___ amico di Pablo è italiano.", translation:"Pablo's friend is Italian.", answer:["l'","l"]},
+  {cat:"Articles", text:"___ foto è bella.", translation:"The photo is beautiful.", answer:["la"]},
+  {cat:"Articles", text:"Stasera vado ___ cinema.", translation:"Tonight I'm going to the cinema. (a + il)", answer:["al"]},
 ];
 
 /* ---------- SHARED STATE ---------- */
