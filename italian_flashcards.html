@@ -134,6 +134,7 @@
     cursor:pointer;
     letter-spacing:0.02em;
   }
+  .filter-btn[hidden]{display:none;}
   .filter-btn.active{
     border-color:var(--navy);
     box-shadow:inset 0 0 0 1px var(--navy);
@@ -445,6 +446,8 @@
     font-size:24px;
     margin-bottom:8px;
   }
+  .trouble-offer{margin-top:18px; padding-top:16px; border-top:1.5px dashed var(--line);}
+  .trouble-offer .ctrl-btn{width:100%;}
   .round-complete p{
     font-size:13px;
     color:#5a6b78;
@@ -1714,22 +1717,89 @@ function newDates(arr){
 }
 const DECK_NEW_DATES = newDates(DECK);
 const SENTENCE_NEW_DATES = newDates(SENTENCES);
-// Indices behind a filter chip. All Grammar leaves Texting out; New keeps it.
+// Indices behind a filter chip. All Grammar leaves Texting out; New and
+// Trouble keep it.
 function deckIndices(cat){
   return DECK.map((c,i)=>i).filter(i =>
     cat === "New" ? DECK_NEW_DATES.has(DECK[i].added) :
+    cat === "Trouble" ? isTrouble(cardId(i)) :
     cat === "All Grammar" ? DECK[i].cat !== "Texting" :
     DECK[i].cat === cat);
 }
 function sentenceIndices(cat){
   return SENTENCES.map((s,i)=>i).filter(i =>
     cat === "New" ? SENTENCE_NEW_DATES.has(SENTENCES[i].added) :
+    cat === "Trouble" ? isTrouble(sentenceId(i)) :
     cat === "All Grammar" ? SENTENCES[i].cat !== "Texting" :
     SENTENCES[i].cat === cat);
 }
-// Chip text: "New (36)" for the New chip, the category name otherwise.
+// Chip text: "New (36)" / "Trouble (4)", the category name otherwise.
 function chipLabel(cat, count){
-  return cat === "New" ? `New (${count})` : cat;
+  return cat === "New" || cat === "Trouble" ? `${cat} (${count})` : cat;
+}
+
+/* ---------- TROUBLE CARDS ---------- */
+// Per card or sentence: total misses and the last 5 results (1 right,
+// 0 wrong), from Learn, Fill in and Practice. Keyed by cardId() for DECK
+// cards and sentenceId() for SENTENCES. Synced in the progress doc.
+let cardStats = {};
+function sentenceId(i){
+  return "S::" + SENTENCES[i].cat + "::" + SENTENCES[i].text;
+}
+// Returns an undo function, for "I was right".
+function recordResult(id, right){
+  const prev = cardStats[id];
+  const s = prev ? {miss: prev.miss, last: [...prev.last]} : {miss: 0, last: []};
+  if(!right) s.miss++;
+  s.last = [...s.last, right ? 1 : 0].slice(-5);
+  cardStats[id] = s;
+  if(progressLoaded) saveLearnProgress();
+  refreshSpecialChips();
+  return () => {
+    if(prev) cardStats[id] = prev; else delete cardStats[id];
+    refreshSpecialChips();
+  };
+}
+// Trouble: 2+ misses, and not yet right 3 times in a row since the last miss.
+function isTrouble(id){
+  const s = cardStats[id];
+  if(!s || s.miss < 2) return false;
+  let run = 0;
+  for(let k = s.last.length - 1; k >= 0 && s.last[k] === 1; k--) run++;
+  return run < 3;
+}
+function cleanCardStats(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object') return out;
+  Object.entries(raw).forEach(([id, s]) => {
+    if(!s || typeof s !== 'object') return;
+    const miss = Math.max(0, Math.floor(Number(s.miss) || 0));
+    const last = (Array.isArray(s.last) ? s.last : []).map(v => v ? 1 : 0).slice(-5);
+    out[id] = {miss, last};
+  });
+  return out;
+}
+// Device + account: the higher miss count wins, and the longer history.
+function mergeCardStats(a, b){
+  const x = cleanCardStats(a), y = cleanCardStats(b);
+  const out = {...x};
+  Object.entries(y).forEach(([id, s]) => {
+    const t = out[id];
+    out[id] = t ? {miss: Math.max(t.miss, s.miss), last: s.last.length > t.last.length ? s.last : t.last} : s;
+  });
+  return out;
+}
+// Chip rows and the items each one counts. Practice adds its row later.
+const CHIP_ROWS = {filters: deckIndices, learnFilters: deckIndices, quizFilters: sentenceIndices};
+// Updates the New / Trouble counts in place; Trouble hides at 0.
+function refreshSpecialChips(){
+  Object.entries(CHIP_ROWS).forEach(([rowId, indicesFor]) => {
+    document.querySelectorAll(`#${rowId} .filter-btn[data-cat="New"], #${rowId} .filter-btn[data-cat="Trouble"]`).forEach(btn => {
+      const n = indicesFor(btn.dataset.cat).length;
+      (btn.querySelector('.fb-top > span') || btn).textContent = chipLabel(btn.dataset.cat, n);
+      btn.hidden = btn.dataset.cat === "Trouble" && n === 0;
+    });
+  });
 }
 
 /* FLASHCARD STATE */
@@ -1737,7 +1807,7 @@ let current = 0;
 let flipped = false;
 let activeCat = "All Grammar";
 let order = [];
-const categories = ["New", "All Grammar", ...new Set(DECK.map(c => c.cat))];
+const categories = ["New", "Trouble", "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
 /* ---------- CATEGORY MASTERY BARS ---------- */
 // Share of a category's cards mastered in Learn mode (learnMasteredSet holds
@@ -1762,6 +1832,7 @@ function applyMastery(btn, cat){
   const bar = document.createElement('span'); bar.className = 'fb-bar';
   bar.appendChild(document.createElement('span'));
   btn.append(top, bar);
+  btn.hidden = cat === "Trouble" && deckIndices(cat).length === 0;
   updateMastery(btn);
 }
 function updateMastery(btn){
@@ -1774,6 +1845,7 @@ function updateMastery(btn){
 // Updates the bars in place, so a swiped-along category row keeps its scroll.
 function refreshMasteryBars(){
   document.querySelectorAll('.filter-btn.with-mastery').forEach(updateMastery);
+  refreshSpecialChips();
 }
 
 /* ---------- DAILY GOAL ---------- */
@@ -1903,7 +1975,7 @@ let qOrder = [];
 let qScore = 0;
 let qAttempted = 0;
 let qChecked = false;
-const qCategories = ["New", "All Grammar", ...new Set(SENTENCES.map(s => s.cat))];
+const qCategories = ["New", "Trouble", "All Grammar", ...new Set(SENTENCES.map(s => s.cat))];
 
 function buildQuizFilters(){
   const el = document.getElementById('quizFilters');
@@ -1911,7 +1983,9 @@ function buildQuizFilters(){
   qCategories.forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn' + (cat === qActiveCat ? ' active' : '');
+    btn.dataset.cat = cat;
     btn.textContent = chipLabel(cat, sentenceIndices(cat).length);
+    btn.hidden = cat === "Trouble" && sentenceIndices(cat).length === 0;
     btn.onclick = () => { qActiveCat = cat; resetQuizOrder(); renderQuiz(); buildQuizFilters(); };
     el.appendChild(btn);
   });
@@ -1962,6 +2036,7 @@ function checkAnswer(){
     qChecked = true;
     document.getElementById('scoreBadge').textContent = `${qScore} / ${qAttempted}`;
     if(isCorrect) bumpGoal();
+    recordResult(sentenceId(qOrder[qCurrent]), isCorrect);
   }
 
   input.classList.remove('correct','incorrect');
@@ -2004,7 +2079,7 @@ let learnMasteredSet = new Set();
 let learnSeenOnceSet = new Set(); // answered right once, needs one more (persisted)
 let learnInitialized = false; // true once Learn mode has been entered at least once
 
-const learnCategories = ["New", "All Grammar", ...new Set(DECK.map(c => c.cat))];
+const learnCategories = ["New", "Trouble", "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
 // Learn opens on New while any New card is still unmastered, else All Grammar.
 function defaultLearnCat(){
@@ -2024,7 +2099,8 @@ function buildLearnFilters(){
 }
 
 function initLearnRound(){
-  learnPool = deckIndices(learnActiveCat).filter(i => !learnMasteredSet.has(i));
+  // Trouble drills its cards even if they were mastered before.
+  learnPool = deckIndices(learnActiveCat).filter(i => learnActiveCat === "Trouble" || !learnMasteredSet.has(i));
   learnMastery = {};
   learnPool.forEach(i => { learnMastery[i] = {streak: learnSeenOnceSet.has(i) ? 1 : 0}; });
   buildLearnQueue();
@@ -2115,7 +2191,7 @@ function nextLearnCard(){
   }
   if(learnQueue.length === 0){
     // round finished — check if anything still not mastered (streak < 2)
-    const stillLearning = learnPool.filter(i => (learnMastery[i]?.streak || 0) < 2);
+    const stillLearning = learnPool.filter(i => !learnCardDone(i));
     if(stillLearning.length === 0){
       stillLearning.forEach(i => learnMasteredSet.add(i));
       learnPool.forEach(i => learnMasteredSet.add(i));
@@ -2206,6 +2282,7 @@ function handleLearnMC(chosen, btn, optWrap){
   const item = DECK[learnCurrentIdx];
   const isCorrect = normalize(chosen) === normalize(item.back);
   if(isCorrect) bumpGoal();
+  recordResult(cardId(learnCurrentIdx), isCorrect);
   Array.from(optWrap.children).forEach(b => {
     b.disabled = true;
     if(normalize(b.textContent) === normalize(item.back)){
@@ -2238,6 +2315,7 @@ function handleLearnType(){
   const isCorrect = normalize(input.value) === normalize(item.back);
   learnAnswered = true;
   if(isCorrect) bumpGoal();
+  const undoResult = recordResult(cardId(learnCurrentIdx), isCorrect);
   input.classList.add(isCorrect ? 'correct' : 'incorrect');
   const feedback = document.getElementById('learnFeedback');
   feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
@@ -2264,6 +2342,8 @@ function handleLearnType(){
       learnQueue = before.queue;
       learnPool = before.pool;
       learnMastery[learnCurrentIdx] = before.mastery;
+      undoResult();
+      recordResult(cardId(learnCurrentIdx), true);
       registerLearnResult(true);
       bumpGoal();
       input.classList.replace('incorrect', 'correct');
@@ -2279,6 +2359,12 @@ function handleLearnType(){
   nextBtn.focus();
 }
 
+// Out of rotation for this round: 2 right in a row, or in the Trouble drill,
+// once the card has left Trouble (3 right in a row since its last miss).
+function learnCardDone(i){
+  return learnActiveCat === "Trouble" ? !isTrouble(cardId(i)) : (learnMastery[i]?.streak || 0) >= 2;
+}
+
 function registerLearnResult(isCorrect){
   const m = learnMastery[learnCurrentIdx] || {streak:0};
   if(isCorrect){
@@ -2291,10 +2377,10 @@ function registerLearnResult(isCorrect){
   // remove current from front of queue
   learnQueue.shift();
 
+  if(learnCardDone(learnCurrentIdx)) learnPool = learnPool.filter(i => i !== learnCurrentIdx);
   if(m.streak >= 2){
     learnMasteredSet.add(learnCurrentIdx);
     learnSeenOnceSet.delete(learnCurrentIdx);
-    learnPool = learnPool.filter(i => i !== learnCurrentIdx);
   } else if(isCorrect){
     // Right once: don't re-ask this round. The end-of-round rebuild in
     // nextLearnCard brings it back for the second (typed) check.
@@ -2327,10 +2413,43 @@ function renderRoundComplete(fullyDone){
     await resetLearnProgress();
     initLearnRound();
   });
+  offerTroubleDrill(wrap);
+}
+
+// End of a round: point at the trouble cards, with a button to drill them.
+function offerTroubleDrill(wrap){
+  const n = deckIndices("Trouble").length;
+  if(n === 0 || learnActiveCat === "Trouble") return;
+  const box = document.createElement('div');
+  box.className = 'trouble-offer';
+  const msg = document.createElement('p');
+  msg.textContent = `You have ${n} trouble card${n === 1 ? '' : 's'}.`;
+  const btn = document.createElement('button');
+  btn.className = 'ctrl-btn secondary';
+  btn.id = 'drillTroubleBtn';
+  btn.textContent = 'Drill trouble cards';
+  btn.addEventListener('click', () => { learnActiveCat = "Trouble"; buildLearnFilters(); initLearnRound(); });
+  box.append(msg, btn);
+  wrap.querySelector('.round-complete').appendChild(box);
 }
 
 function renderLearnAllMastered(){
   const wrap = document.getElementById('learnCardWrap');
+  if(learnActiveCat === "Trouble"){
+    wrap.innerHTML = `
+      <div class="learn-card round-complete">
+        <h2>Trouble cleared! 💪</h2>
+        <p>Every trouble card has been answered right 3 times in a row.</p>
+        <div class="controls">
+          <button class="ctrl-btn" id="leaveTroubleBtn">Back to learning</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('leaveTroubleBtn').addEventListener('click', () => {
+      learnActiveCat = defaultLearnCat(); buildLearnFilters(); initLearnRound();
+    });
+    return;
+  }
   wrap.innerHTML = `
     <div class="learn-card round-complete">
       <h2>All mastered! 🏆</h2>
@@ -2344,6 +2463,7 @@ function renderLearnAllMastered(){
     await resetLearnProgress();
     initLearnRound();
   });
+  offerTroubleDrill(wrap);
 }
 
 let currentUser = null;
@@ -2403,6 +2523,7 @@ function learnProgressPayload(){
     masteredIds: Array.from(learnMasteredSet).map(cardId),
     learningIds: Array.from(learnSeenOnceSet).map(cardId),
     dailyGoal: normalizeGoal(dailyGoal),
+    cardStats,
   };
 }
 
@@ -2456,6 +2577,7 @@ async function loadLearnProgress(){
       const result = await window.storage.get('learn-progress', false);
       if(result && result.value) data = JSON.parse(result.value);
       if(data && data.dailyGoal) dailyGoal = mergeGoals(dailyGoal, data.dailyGoal);
+      if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
     } else if(hasFirebaseUser()){
       const raw = localStorage.getItem('italian-learn-progress');
       const localData = raw ? JSON.parse(raw) : null;
@@ -2480,6 +2602,7 @@ async function loadLearnProgress(){
         // Firestore unreachable (offline/transient) — fall back to whatever
         // is on this device rather than wiping in-memory progress.
         data = localData;
+        if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
       } else if(cloudDoc){
         // Merge cloud + local so a locally-mastered card is never lost just
         // because the cloud doc hadn't caught up yet.
@@ -2496,7 +2619,11 @@ async function loadLearnProgress(){
         dailyGoal = sameAccountAsLastSync
           ? mergeGoals(dailyGoal, cloudDoc.dailyGoal)
           : normalizeGoal(cloudDoc.dailyGoal);
-        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal };
+        // Trouble stats: same rule, this device's count only for this account.
+        cardStats = sameAccountAsLastSync
+          ? mergeCardStats(mergeCardStats(cardStats, localData && localData.cardStats), cloudDoc.cardStats)
+          : cleanCardStats(cloudDoc.cardStats);
+        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal, cardStats };
         localStorage.setItem('italian-learn-progress', JSON.stringify(data));
         localStorage.setItem('italian-learn-progress-uid', currentUser.uid);
       } else {
@@ -2505,8 +2632,11 @@ async function loadLearnProgress(){
         // device has never synced) — never leak a different user's progress.
         data = sameAccountAsLastSync ? localData : null;
         // A goal left by a different, previously synced account starts over.
-        if(!sameAccountAsLastSync) dailyGoal = normalizeGoal(null);
-        if(data) data = { ...data, dailyGoal: normalizeGoal(dailyGoal) };
+        if(!sameAccountAsLastSync){ dailyGoal = normalizeGoal(null); cardStats = {}; }
+        if(data){
+          cardStats = mergeCardStats(cardStats, data.cardStats);
+          data = { ...data, dailyGoal: normalizeGoal(dailyGoal), cardStats };
+        }
         if(data){
           try{ await db.collection('progress').doc(currentUser.uid).set(data); }
           catch(err){ console.error('Could not seed cloud progress:', err); }
@@ -2523,6 +2653,7 @@ async function loadLearnProgress(){
     } else {
       const raw = localStorage.getItem('italian-learn-progress');
       if(raw) data = JSON.parse(raw);
+      if(data) cardStats = mergeCardStats(cardStats, data.cardStats);
     }
     if(data){
       const idSet = new Set(data.masteredIds || []);
@@ -2553,12 +2684,12 @@ async function resetLearnProgress(){
   learnMasteredSet = new Set();
   learnSeenOnceSet = new Set();
   try{
-    // Clear mastery only; today's goal survives a Learn reset.
-    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal) };
+    // Clear mastery only; today's goal and trouble stats survive a Learn reset.
+    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal), cardStats };
     if(hasArtifactStorage()){
       await window.storage.set('learn-progress', JSON.stringify(goalOnly), false);
     } else {
-      localStorage.removeItem('italian-learn-progress');
+      localStorage.setItem('italian-learn-progress', JSON.stringify(goalOnly));
       if(hasFirebaseUser()){
         await db.collection('progress').doc(currentUser.uid).set(goalOnly);
       }
