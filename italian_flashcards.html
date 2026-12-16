@@ -694,7 +694,7 @@
       <div class="learn-stat"><div class="num" id="remainingCount">0</div><div class="lbl">Left this round</div></div>
     </div>
     <div class="learn-sync">
-      <span id="syncStatus" class="sync-status">Not signed in — progress saved on this device only.</span>
+      <span id="syncStatus" class="sync-status">Not signed in. Progress saved on this device only.</span>
       <button class="ctrl-btn" id="signInBtn">Sign in with Google</button>
       <button class="ctrl-btn" id="signOutBtn" style="display:none;">Sign out</button>
     </div>
@@ -781,7 +781,7 @@ if(firebaseReady){
   auth = firebase.auth();
   db = firebase.firestore();
 } else {
-  console.warn('Firebase SDK failed to load — cross-device sync disabled, falling back to on-device progress only.');
+  console.warn('Firebase SDK failed to load. Cross-device sync disabled, falling back to on-device progress only.');
   const syncEl = document.querySelector('.learn-sync');
   if(syncEl) syncEl.style.display = 'none';
 }
@@ -903,21 +903,21 @@ const DECK = [
   {cat:"Essere", front:"lui/lei ___ (essere)", back:"è", note:"he/she is", added:"2026-09-02"},
   {cat:"Essere", front:"noi ___ (essere)", back:"siamo", note:"we are", added:"2026-09-02"},
   {cat:"Essere", front:"voi ___ (essere)", back:"siete", note:"you guys are", added:"2026-09-02"},
-  {cat:"Essere", front:"loro ___ (essere)", back:"sono", note:"they are — same as io", added:"2026-09-02"},
+  {cat:"Essere", front:"loro ___ (essere)", back:"sono", note:"they are: same as io", added:"2026-09-02"},
 
-  {cat:"Avere", front:"io ___ (avere)", back:"ho", note:"I have — silent h", added:"2026-09-02"},
+  {cat:"Avere", front:"io ___ (avere)", back:"ho", note:"I have: silent h", added:"2026-09-02"},
   {cat:"Avere", front:"tu ___ (avere)", back:"hai", note:"you have", added:"2026-09-02"},
-  {cat:"Avere", front:"lui/lei ___ (avere)", back:"ha", note:"he/she has — your most common mix-up with 'hai'", added:"2026-09-02"},
+  {cat:"Avere", front:"lui/lei ___ (avere)", back:"ha", note:"he/she has: your most common mix-up with 'hai'", added:"2026-09-02"},
   {cat:"Avere", front:"noi ___ (avere)", back:"abbiamo", note:"we have", added:"2026-09-02"},
   {cat:"Avere", front:"voi ___ (avere)", back:"avete", note:"you guys have", added:"2026-09-02"},
   {cat:"Avere", front:"loro ___ (avere)", back:"hanno", note:"they have", added:"2026-09-02"},
 
-  {cat:"-are verbs", front:"io ___ (lavorare)", back:"lavoro", note:"I work — the -o ending", added:"2026-09-02"},
-  {cat:"-are verbs", front:"tu ___ (lavorare)", back:"lavori", note:"you work — the -i ending", added:"2026-09-02"},
-  {cat:"-are verbs", front:"lui/lei ___ (lavorare)", back:"lavora", note:"he/she works — the -a ending", added:"2026-09-02"},
-  {cat:"-are verbs", front:"noi ___ (lavorare)", back:"lavoriamo", note:"we work — the -iamo ending", added:"2026-09-02"},
-  {cat:"-are verbs", front:"voi ___ (lavorare)", back:"lavorate", note:"you guys work — the -ate ending", added:"2026-09-02"},
-  {cat:"-are verbs", front:"loro ___ (lavorare)", back:"lavorano", note:"they work — the -ano ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"io ___ (lavorare)", back:"lavoro", note:"I work: the -o ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"tu ___ (lavorare)", back:"lavori", note:"you work: the -i ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"lui/lei ___ (lavorare)", back:"lavora", note:"he/she works: the -a ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"noi ___ (lavorare)", back:"lavoriamo", note:"we work: the -iamo ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"voi ___ (lavorare)", back:"lavorate", note:"you guys work: the -ate ending", added:"2026-09-02"},
+  {cat:"-are verbs", front:"loro ___ (lavorare)", back:"lavorano", note:"they work: the -ano ending", added:"2026-09-02"},
   {cat:"-are verbs", front:"abitare", back:"to live", note:"io abito a Toronto", it:"front", added:"2026-09-02"},
   {cat:"-are verbs", front:"parlare", back:"to speak", note:"noi parliamo italiano", it:"front", added:"2026-09-02"},
   {cat:"-are verbs", front:"studiare", back:"to study", note:"voi studiate a Torino", it:"front", added:"2026-09-02"},
@@ -941,14 +941,14 @@ const DECK = [
   {cat:"Adjectives", front:"il problema grosso (plural)", back:"i problemi grossi", note:"", added:"2026-09-02"},
   {cat:"Adjectives", front:"la ragazza grossa (plural)", back:"le ragazze grosse", note:"", added:"2026-09-02"},
 
-  {cat:"Possessives", front:"your parents (with article)", back:"i tuoi genitori", note:"article + possessive + noun — possessive agrees like an adjective", added:"2026-09-02"},
+  {cat:"Possessives", front:"your parents (with article)", back:"i tuoi genitori", note:"article + possessive + noun: possessive agrees like an adjective", added:"2026-09-02"},
   {cat:"Possessives", front:"il tuo cane (why 'tuo' not 'tuoi'?)", back:"cane is masc. singular", kind:"rule", wrong:["cane is fem. singular", "cane is masc. plural", "tuo never changes"], note:"tuo/tuoi/tua/tue agree with the noun, not with 'you'", added:"2026-09-02"},
 
-  {cat:"Phrases", front:"Where are you from?", back:"Di dove sei?", note:"not just 'dove sei' — that means 'where are you (right now)'", added:"2026-09-02"},
+  {cat:"Phrases", front:"Where are you from?", back:"Di dove sei?", note:"not just 'dove sei': that means 'where are you (right now)'", added:"2026-09-02"},
   {cat:"Phrases", front:"What do you do for work?", back:"Che lavoro fai?", note:"", added:"2026-09-02"},
   {cat:"Phrases", front:"Do you have kids?", back:"Hai figli?", note:"", added:"2026-09-02"},
   {cat:"Phrases", front:"I don't have kids.", back:"Non ho figli.", note:"figli alone = plural, no 'un' needed", added:"2026-09-02"},
-  {cat:"Phrases", front:"I like the big... (mi piace or mi piacciono?)", back:"mi piacciono", note:"piacere agrees with the thing liked, not with 'I' — plural thing = piacciono", added:"2026-09-02"},
+  {cat:"Phrases", front:"I like the big... (mi piace or mi piacciono?)", back:"mi piacciono", note:"piacere agrees with the thing liked, not with 'I': plural thing = piacciono", added:"2026-09-02"},
   {cat:"Phrases", front:"What's your name?", back:"Come ti chiami?", note:"reflexive verb chiamarsi, previewed", added:"2026-09-02"},
   {cat:"Phrases", front:"What's her name?", back:"Come si chiama?", note:"", added:"2026-09-02"},
   {cat:"Phrases", front:"Her name is Giulia.", back:"Si chiama Giulia.", note:"", added:"2026-09-02"},
@@ -959,7 +959,7 @@ const DECK = [
   {cat:"Numbers", front:"3", back:"tre", note:"", added:"2026-09-02"},
   {cat:"Numbers", front:"4", back:"quattro", note:"", added:"2026-09-02"},
   {cat:"Numbers", front:"5", back:"cinque", note:"", added:"2026-09-02"},
-  {cat:"Numbers", front:"6", back:"sei", note:"same spelling as 'tu sei' — context tells them apart", added:"2026-09-02"},
+  {cat:"Numbers", front:"6", back:"sei", note:"same spelling as 'tu sei': context tells them apart", added:"2026-09-02"},
   {cat:"Numbers", front:"7", back:"sette", note:"", added:"2026-09-02"},
   {cat:"Numbers", front:"8", back:"otto", note:"", added:"2026-09-02"},
   {cat:"Numbers", front:"9", back:"nove", note:"", added:"2026-09-02"},
@@ -990,8 +990,8 @@ const DECK = [
   {cat:"Numbers", front:"How many?", back:"Quanti? / Quante?", note:"quanti = masc., quante = fem., agrees with the noun counted", added:"2026-09-02"},
   {cat:"Numbers", front:"How many people?", back:"Quante persone?", note:"persone is feminine", added:"2026-09-02"},
   {cat:"Numbers", front:"We are 5-8 people.", back:"Siamo 5-8 persone.", note:"siamo = we are, from essere", added:"2026-09-02"},
-  {cat:"Numbers", front:"How old are you?", back:"Quanti anni hai?", note:"literally 'how many years do you have' — uses avere, not essere", added:"2026-09-02"},
-  {cat:"Numbers", front:"I am 30 years old.", back:"Ho trent'anni.", note:"ho + number + anni — trenta drops the final -a before anni", added:"2026-09-02"},
+  {cat:"Numbers", front:"How old are you?", back:"Quanti anni hai?", note:"literally 'how many years do you have': uses avere, not essere", added:"2026-09-02"},
+  {cat:"Numbers", front:"I am 30 years old.", back:"Ho trent'anni.", note:"ho + number + anni: trenta drops the final -a before anni", added:"2026-09-02"},
 
   {cat:"Connectors", front:"e", back:"and", note:"basic connector", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"ma", back:"but", note:"", it:"front", added:"2026-09-02"},
@@ -1000,7 +1000,7 @@ const DECK = [
   {cat:"Connectors", front:"un po'", back:"a little / a bit", note:"un po' stanco = a bit tired", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"però", back:"however / but", note:"a bit stronger contrast than 'ma'", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"quindi", back:"so / therefore", note:"", it:"front", added:"2026-09-02"},
-  {cat:"Connectors", front:"perché", back:"because / why", note:"same word for both — context tells them apart", it:"front", added:"2026-09-02"},
+  {cat:"Connectors", front:"perché", back:"because / why", note:"same word for both: context tells them apart", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"sempre", back:"always", note:"", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"ancora", back:"still / again / yet", note:"ci sono ancora = I'm still here", it:"front", added:"2026-09-02"},
   {cat:"Connectors", front:"già", back:"already", note:"", it:"front", added:"2026-09-02"},
@@ -1033,7 +1033,7 @@ const DECK = [
   {cat:"Texting", front:"How's it going?", back:"Come va?", note:"very common casual greeting", added:"2026-09-02"},
   {cat:"Texting", front:"What are you up to?", back:"Cosa fai?", note:"", added:"2026-09-02"},
   {cat:"Texting", front:"I'm heading to Othership.", back:"Sto andando a Othership.", note:"stare + andare, present progressive", added:"2026-09-02"},
-  {cat:"Texting", front:"I hope you feel better soon.", back:"Spero che tu stia meglio presto.", note:"subjunctive preview — usable as a fixed phrase", added:"2026-09-02"},
+  {cat:"Texting", front:"I hope you feel better soon.", back:"Spero che tu stia meglio presto.", note:"subjunctive preview: usable as a fixed phrase", added:"2026-09-02"},
   {cat:"Texting", front:"I haven't seen you on social media in a couple of years.", back:"Non ti vedo sui social da qualche anno.", note:"", added:"2026-09-02"},
   {cat:"Texting", front:"Are you still going to the gym?", back:"Vai ancora in palestra?", note:"", added:"2026-09-02"},
   {cat:"Texting", front:"I worked all day.", back:"Ho lavorato tutto il giorno.", note:"avere + past participle", added:"2026-09-02"},
@@ -1054,58 +1054,58 @@ const DECK = [
   {cat:"Texting", front:"Thanks a million!", back:"Grazie mille!", note:"stronger than plain grazie", added:"2026-09-02"},
   {cat:"Texting", front:"So, let's confirm September 12th.", back:"Allora confermiamo il 12 settembre.", note:"confermiamo = noi form (-iamo ending); dates use il + number + month, no ordinal", added:"2026-09-02"},
   {cat:"Texting", front:"Around 5:30 or 6, does that work for you?", back:"Verso le cinque e mezza o le sei, va bene per te?", note:"verso = around (time); e mezza = and a half; times take le", added:"2026-09-02"},
-  {cat:"Texting", front:"Does that work for you?", back:"Va bene per te?", note:"reusable — great for proposing any plan", added:"2026-09-02"},
+  {cat:"Texting", front:"Does that work for you?", back:"Va bene per te?", note:"reusable: great for proposing any plan", added:"2026-09-02"},
   {cat:"Texting", front:"They can fit comfortably.", back:"Ci riescono a stare tranquilli.", note:"riuscire a + infinitive = 'to manage to do something', very common pattern", added:"2026-09-02"},
-  {cat:"Texting", front:"Let me know.", back:"Fammi sapere.", note:"imperative — 'make me know'; very common command form", added:"2026-09-02"},
+  {cat:"Texting", front:"Let me know.", back:"Fammi sapere.", note:"imperative: 'make me know'; very common command form", added:"2026-09-02"},
   {cat:"Texting", front:"I'll reserve it for you.", back:"Te la riservo.", note:"te = for you, la = it (the table/spot)", added:"2026-09-02"},
-  {cat:"-ere verbs", front:"io ___ (vivere)", back:"vivo", note:"I live — the -o ending, same as -are verbs", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"tu ___ (vivere)", back:"vivi", note:"you live — the -i ending", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"lui/lei ___ (vivere)", back:"vive", note:"he/she lives — the -e ending (not -a like -are verbs)", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"noi ___ (vivere)", back:"viviamo", note:"we live — the -iamo ending", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"voi ___ (vivere)", back:"vivete", note:"you guys live — the -ete ending", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"loro ___ (vivere)", back:"vivono", note:"they live — the -ono ending", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"io ___ (vivere)", back:"vivo", note:"I live: the -o ending, same as -are verbs", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"tu ___ (vivere)", back:"vivi", note:"you live: the -i ending", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"lui/lei ___ (vivere)", back:"vive", note:"he/she lives: the -e ending (not -a like -are verbs)", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"noi ___ (vivere)", back:"viviamo", note:"we live: the -iamo ending", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"voi ___ (vivere)", back:"vivete", note:"you guys live: the -ete ending", added:"2026-09-03"},
+  {cat:"-ere verbs", front:"loro ___ (vivere)", back:"vivono", note:"they live: the -ono ending", added:"2026-09-03"},
   {cat:"-ere verbs", front:"correre", back:"to run", note:"", it:"front", added:"2026-09-03"},
   {cat:"-ere verbs", front:"vivere", back:"to live", note:"io vivo a Toronto", it:"front", added:"2026-09-03"},
   {cat:"-ere verbs", front:"scrivere", back:"to write", note:"voi scrivete = you guys write", it:"front", added:"2026-09-03"},
-  {cat:"-ere verbs", front:"io ___ (prendere)", back:"prendo", note:"I take — the -o ending, same as -are", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"tu ___ (prendere)", back:"prendi", note:"you take — the -i ending, same as -are", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"lui/lei ___ (prendere)", back:"prende", note:"he/she takes — note: -e, not -a like -are verbs", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"noi ___ (prendere)", back:"prendiamo", note:"we take — same as -are", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"voi ___ (prendere)", back:"prendete", note:"you guys take — -ete, not -ate", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"loro ___ (prendere)", back:"prendono", note:"they take — -ono, not -ano", added:"2026-09-08"},
-  {cat:"-ere verbs", front:"prendere", back:"to take", note:"prendo l'autobus — I take the bus", it:"front", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"io ___ (prendere)", back:"prendo", note:"I take: the -o ending, same as -are", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"tu ___ (prendere)", back:"prendi", note:"you take: the -i ending, same as -are", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"lui/lei ___ (prendere)", back:"prende", note:"he/she takes: note: -e, not -a like -are verbs", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"noi ___ (prendere)", back:"prendiamo", note:"we take: same as -are", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"voi ___ (prendere)", back:"prendete", note:"you guys take: -ete, not -ate", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"loro ___ (prendere)", back:"prendono", note:"they take: -ono, not -ano", added:"2026-09-08"},
+  {cat:"-ere verbs", front:"prendere", back:"to take", note:"prendo l'autobus: I take the bus", it:"front", added:"2026-09-08"},
   {cat:"-ere verbs", front:"leggere", back:"to read", note:"", it:"front", added:"2026-09-08"},
   {cat:"-ere verbs", front:"chiudere", back:"to close", note:"", it:"front", added:"2026-09-08"},
   {cat:"-ere verbs", front:"vedere", back:"to see", note:"", it:"front", added:"2026-09-08"},
-  {cat:"-ire verbs", front:"io ___ (dormire)", back:"dormo", note:"I sleep — the -o ending", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"tu ___ (dormire)", back:"dormi", note:"you sleep — the -i ending", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"lui/lei ___ (dormire)", back:"dorme", note:"he/she sleeps — the -e ending", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"noi ___ (dormire)", back:"dormiamo", note:"we sleep — the -iamo ending", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"voi ___ (dormire)", back:"dormite", note:"you guys sleep — the -ite ending", added:"2026-09-03"},
-  {cat:"-ire verbs", front:"loro ___ (dormire)", back:"dormono", note:"they sleep — the -ono ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"io ___ (dormire)", back:"dormo", note:"I sleep: the -o ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"tu ___ (dormire)", back:"dormi", note:"you sleep: the -i ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"lui/lei ___ (dormire)", back:"dorme", note:"he/she sleeps: the -e ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"noi ___ (dormire)", back:"dormiamo", note:"we sleep: the -iamo ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"voi ___ (dormire)", back:"dormite", note:"you guys sleep: the -ite ending", added:"2026-09-03"},
+  {cat:"-ire verbs", front:"loro ___ (dormire)", back:"dormono", note:"they sleep: the -ono ending", added:"2026-09-03"},
   {cat:"-ire verbs", front:"dormire", back:"to sleep", note:"", it:"front", added:"2026-09-03"},
   {cat:"-ire verbs", front:"aprire", back:"to open", note:"", it:"front", added:"2026-09-08"},
   {cat:"-ire verbs", front:"partire", back:"to leave / depart", note:"", it:"front", added:"2026-09-08"},
   {cat:"-ire verbs", front:"sentire", back:"to hear / feel", note:"", it:"front", added:"2026-09-08"},
-  {cat:"Phrases", front:"Is she Italian?", back:"Lei è italiana?", note:"è with accent = is (verb) — different from e (and)", added:"2026-09-03"},
+  {cat:"Phrases", front:"Is she Italian?", back:"Lei è italiana?", note:"è with accent = is (verb): different from e (and)", added:"2026-09-03"},
   {cat:"Phrases", front:"Where in Italy (are you from)?", back:"Di dove in Italia?", note:"natural follow-up to 'Di dove sei?'", added:"2026-09-03"},
-  {cat:"Phrases", front:"How old is she?", back:"Quanti anni ha?", note:"3rd person version of 'Quanti anni hai?' — uses ha, not hai", added:"2026-09-03"},
+  {cat:"Phrases", front:"How old is she?", back:"Quanti anni ha?", note:"3rd person version of 'Quanti anni hai?': uses ha, not hai", added:"2026-09-03"},
   {cat:"Phrases", front:"She is 29 years old.", back:"Ha ventinove anni.", note:"same pattern as 'Ho trent'anni' but 3rd person", added:"2026-09-03"},
-  {cat:"Question Words", front:"Chi?", back:"Who?", note:"Chi sei? — who are you?", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Chi?", back:"Who?", note:"Chi sei? = who are you?", it:"front", added:"2026-10-09"},
   {cat:"Question Words", front:"Che? / Cosa? / Che cosa?", back:"What?", note:"all three mean the same thing, used interchangeably", it:"front", added:"2026-10-09"},
-  {cat:"Question Words", front:"Dove?", back:"Where?", note:"Dove abiti? — where do you live?", it:"front", added:"2026-10-09"},
-  {cat:"Question Words", front:"Quando?", back:"When?", note:"Quando vai in Italia? — when are you going to Italy?", it:"front", added:"2026-10-09"},
-  {cat:"Question Words", front:"Perché?", back:"Why?", note:"same word also means 'because' — context tells them apart", it:"front", added:"2026-10-09"},
-  {cat:"Question Words", front:"Come?", back:"How?", note:"Come stai? — how are you?", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Dove?", back:"Where?", note:"Dove abiti? = where do you live?", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Quando?", back:"When?", note:"Quando vai in Italia? = when are you going to Italy?", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Perché?", back:"Why?", note:"same word also means 'because': context tells them apart", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Come?", back:"How?", note:"Come stai? = how are you?", it:"front", added:"2026-10-09"},
   {cat:"Question Words", front:"Quanto? / Quanta? / Quanti? / Quante?", back:"How much? / How many?", note:"changes with the gender and number of the noun", it:"front", added:"2026-10-09"},
-  {cat:"Question Words", front:"Quale? / Quali?", back:"Which? / What?", note:"Qual è — no apostrophe, even though it looks like it should have one", it:"front", added:"2026-10-09"},
+  {cat:"Question Words", front:"Quale? / Quali?", back:"Which? / What?", note:"Qual è: no apostrophe, even though it looks like it should have one", it:"front", added:"2026-10-09"},
 
   {cat:"Question Words", front:"Who is it?", back:"Chi è?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"Who speaks English?", back:"Chi parla inglese?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"What do you study?", back:"Che cosa studi?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"What do you do in your free time?", back:"Cosa fai nel tempo libero?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"Where is the bathroom?", back:"Dov'è il bagno?", note:"Dov'è = Dove + è", added:"2026-10-09"},
-  {cat:"Question Words", front:"Where were you born?", back:"Dove sei nato?", note:"essere + nato — a preview of past tense", added:"2026-10-09"},
+  {cat:"Question Words", front:"Where were you born?", back:"Dove sei nato?", note:"essere + nato: a preview of past tense", added:"2026-10-09"},
   {cat:"Question Words", front:"When is your birthday?", back:"Quando è il tuo compleanno?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"When does the lesson start?", back:"Quando comincia la lezione?", note:"", added:"2026-10-09"},
   {cat:"Question Words", front:"Why do you study Italian?", back:"Perché studi l'italiano?", note:"", added:"2026-10-09"},
@@ -1648,14 +1648,14 @@ const SENTENCES = [
   {cat:"-ere verbs", text:"Lei ___ una lettera.", translation:"She writes a letter. (scrivere)", answer:["scrive"], added:"2026-09-08"},
   {cat:"-ere verbs", text:"Noi ___ la porta.", translation:"We close the door. (chiudere)", answer:["chiudiamo"], added:"2026-09-08"},
   {cat:"-ere verbs", text:"Voi ___ il mare da qui?", translation:"Can you guys see the sea from here? (vedere)", answer:["vedete"], added:"2026-09-08"},
-  {cat:"-ere verbs", text:"Mario ___ dieci ore al giorno.", translation:"Mario sleeps ten hours a day. (dormire — trick: check the verb family!)", answer:["dorme"], added:"2026-09-08"},
+  {cat:"-ere verbs", text:"Mario ___ dieci ore al giorno.", translation:"Mario sleeps ten hours a day. (dormire, trick: check the verb family!)", answer:["dorme"], added:"2026-09-08"},
   {cat:"-ire verbs", text:"Io ___ otto ore.", translation:"I sleep eight hours. (dormire)", answer:["dormo"], added:"2026-09-03"},
   {cat:"-ire verbs", text:"Noi ___ presto.", translation:"We sleep early. (dormire)", answer:["dormiamo"], added:"2026-09-03"},
   {cat:"-ire verbs", text:"Io ___ molto bene.", translation:"I sleep very well. (dormire)", answer:["dormo"], added:"2026-09-08"},
   {cat:"-ire verbs", text:"Tu ___ la finestra?", translation:"Are you opening the window? (aprire)", answer:["apri"], added:"2026-09-08"},
   {cat:"-ire verbs", text:"Lui ___ domani.", translation:"He's leaving tomorrow. (partire)", answer:["parte"], added:"2026-09-08"},
   {cat:"-ire verbs", text:"Noi non ___ niente.", translation:"We don't hear anything. (sentire)", answer:["sentiamo"], added:"2026-09-08"},
-  {cat:"-ire verbs", text:"Voi ___ solo due giorni alla settimana.", translation:"You guys work only two days a week. (lavorare — mixed review)", answer:["lavorate"], added:"2026-09-08"},
+  {cat:"-ire verbs", text:"Voi ___ solo due giorni alla settimana.", translation:"You guys work only two days a week. (lavorare, mixed review)", answer:["lavorate"], added:"2026-09-08"},
   {cat:"-ire verbs", text:"I miei amici ___ oggi per le vacanze.", translation:"My friends leave today for vacation. (partire)", answer:["partono"], added:"2026-09-08"},
   {cat:"Phrases", text:"Lei è ___?", translation:"Is she Italian?", answer:["italiana"], added:"2026-09-03"},
   {cat:"Phrases", text:"___ anni ha?", translation:"How old is she?", answer:["quanti"], added:"2026-09-03"},
@@ -2184,7 +2184,7 @@ function checkAnswer(){
   feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
   feedback.innerHTML = isCorrect
     ? "Correct! Well done."
-    : `Not quite — correct answer: <span class="correct-answer">${item.answer[0]}</span>`;
+    : `Not quite. Correct answer: <span class="correct-answer">${item.answer[0]}</span>`;
   const speakSlot = document.createElement('span');
   speakSlot.style.marginLeft = '8px';
   speakSlot.appendChild(speakerButton(item.answer[0], 'small'));
@@ -2460,7 +2460,7 @@ function handleLearnType(){
   feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
   feedback.innerHTML = isCorrect
     ? (item.note ? `Correct! <span style="opacity:0.8">${item.note}</span>` : "Correct!")
-    : `Not quite — answer: <span class="correct-answer">${item.back}</span>${item.note ? ' — '+item.note : ''}`;
+    : `Not quite. Answer: <span class="correct-answer">${item.back}</span>${item.note ? ' ('+item.note+')' : ''}`;
   const speakSlot2 = document.createElement('span');
   speakSlot2.style.marginLeft = '8px';
   speakSlot2.appendChild(speakerButton(item.it === "front" ? item.front : item.back, 'small'));
@@ -2488,7 +2488,7 @@ function handleLearnType(){
       input.classList.replace('incorrect', 'correct');
       feedback.classList.replace('incorrect', 'correct');
       override.remove();
-      feedback.firstChild.textContent = 'Counted as correct — answer: ';
+      feedback.firstChild.textContent = 'Counted as correct. Answer: ';
       document.getElementById('learnNextBtn').focus();
     });
     feedback.appendChild(override);
@@ -2618,11 +2618,11 @@ if(firebaseReady){
     const signInBtn = document.getElementById('signInBtn');
     const signOutBtn = document.getElementById('signOutBtn');
     if(user){
-      statusEl.textContent = `Signed in as ${user.email} — progress synced across devices.`;
+      statusEl.textContent = `Signed in as ${user.email}. Progress synced across devices.`;
       signInBtn.style.display = 'none';
       signOutBtn.style.display = 'inline-block';
     } else {
-      statusEl.textContent = 'Not signed in — progress saved on this device only.';
+      statusEl.textContent = 'Not signed in. Progress saved on this device only.';
       signInBtn.style.display = 'inline-block';
       signOutBtn.style.display = 'none';
       // No user to write for anymore — drop any pending debounced cloud write
