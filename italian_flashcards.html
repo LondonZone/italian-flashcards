@@ -490,6 +490,27 @@
   .mixer-stats{font-size:11px; color:#5a6b78; margin-bottom:16px; line-height:1.7;}
   .mixer-stats .weak{color:var(--rust); font-weight:700;}
 
+  /* PRACTICE */
+  .sub-tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .sub-tab{
+    flex:1; font-family:'Space Mono', monospace; font-size:12px; font-weight:700;
+    padding:9px 6px; min-height:40px; border-radius:8px; cursor:pointer;
+    border:1.5px solid var(--navy); background:transparent; color:var(--navy);
+  }
+  .sub-tab.active{background:var(--navy); color:var(--paper);}
+  .seg{display:inline-flex; border:1.5px solid var(--chip-line); border-radius:8px; overflow:hidden; margin-bottom:14px;}
+  .seg button{
+    font-family:'Space Mono', monospace; font-size:11px; padding:7px 12px; min-height:34px;
+    border:none; background:var(--chip); color:#4a5b68; cursor:pointer;
+  }
+  .seg button + button{border-left:1.5px solid var(--chip-line);}
+  .seg button.active{background:var(--ochre); color:var(--paper); font-weight:700;}
+  .listen-row{display:flex; gap:8px; margin-bottom:16px;}
+  .listen-row .ctrl-btn{flex:0 0 auto; padding:10px 14px; font-size:12px;}
+  .reveal-it{font-family:'Fraunces', serif; font-size:19px; font-weight:600; color:var(--rust); line-height:1.4;}
+  .reveal-en{font-size:12px; color:#4a5b68; margin-top:4px;}
+  .reveal-it mark{background:#f3c9bd; color:#8a3a28; border-radius:2px; padding:0 2px;}
+
   @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
 
   /* PHONES */
@@ -503,9 +524,10 @@
     h1{font-size:25px;}
     .stamp{width:40px; height:48px; right:2px;}
 
-    /* Four short tabs on one line, full-width tap targets */
-    .mode-toggle{gap:0; margin-top:14px;}
-    .mode-btn{flex:1; font-size:12px; min-height:44px; padding:12px 0 10px;}
+    /* Short tabs on one line, full-width tap targets */
+    .mode-toggle{gap:0; margin-top:14px; overflow-x:auto; scrollbar-width:none;}
+    .mode-toggle::-webkit-scrollbar{display:none;}
+    .mode-btn{flex:1 0 auto; font-size:12px; min-height:44px; padding:12px 7px 10px;}
 
     /* One row that scrolls sideways, so the card stays above the fold */
     .filters{
@@ -553,6 +575,7 @@
     <button class="mode-btn" id="modeQuizBtn">Fill in</button>
     <button class="mode-btn" id="modeLearnBtn">Learn</button>
     <button class="mode-btn" id="modeMixerBtn">Verbs</button>
+    <button class="mode-btn" id="modePracticeBtn">Practice</button>
   </nav>
 
   <!-- FLASHCARD MODE -->
@@ -661,6 +684,17 @@
     </div>
   </div>
 
+  <!-- PRACTICE MODE: Listen / Speak / Build -->
+  <div id="practiceMode" style="display:none;">
+    <div class="sub-tabs" id="practiceTabs"></div>
+    <div class="filters" id="practiceFilters"></div>
+    <div class="deck-status">
+      <span id="practiceLabel">0 of 0</span>
+      <span id="practiceScore">0 / 0</span>
+    </div>
+    <div id="practiceWrap"></div>
+  </div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -717,12 +751,12 @@ if('speechSynthesis' in window){
     if(s.speaking && !s.paused) s.resume();
   }, 5000);
 }
-function speakUtterance(clean){
+function speakUtterance(clean, rate = 0.9){
   const synth = window.speechSynthesis;
   const utter = new SpeechSynthesisUtterance(clean);
   utter.lang = 'it-IT';
   if(italianVoice) utter.voice = italianVoice;
-  utter.rate = 0.9;
+  utter.rate = rate;
   let started = false;
   utter.onstart = () => { started = true; };
   synth.speak(utter);
@@ -733,13 +767,13 @@ function speakUtterance(clean){
       const retry = new SpeechSynthesisUtterance(clean);
       retry.lang = 'it-IT';
       if(italianVoice) retry.voice = italianVoice;
-      retry.rate = 0.9;
+      retry.rate = rate;
       synth.speak(retry);
       synth.resume();
     }
   }, 350);
 }
-function speakWithBrowserVoice(clean){
+function speakWithBrowserVoice(clean, rate){
   if(!('speechSynthesis' in window)){
     alert("Your browser doesn't support text-to-speech.");
     return;
@@ -749,15 +783,22 @@ function speakWithBrowserVoice(clean){
   // cancel() + speak() on the same tick makes Chrome drop the new utterance; defer it.
   if(synth.speaking || synth.pending){
     synth.cancel();
-    setTimeout(() => speakUtterance(clean), 140);
+    setTimeout(() => speakUtterance(clean, rate), 140);
   } else {
-    speakUtterance(clean);
+    speakUtterance(clean, rate);
   }
 }
+// strip parenthetical hints and slashes for cleaner pronunciation, e.g. "adesso / ora" -> speak "adesso"
+function cleanForSpeech(text){
+  return (text || '').split('/')[0].replace(/\([^)]*\)/g, '').trim();
+}
+// Slow playback: the TTS Worker has no speed setting, so use the browser voice.
+function speakItalianSlow(text){
+  const clean = cleanForSpeech(text);
+  if(clean) speakWithBrowserVoice(clean, 0.7);
+}
 function speakItalian(text){
-  if(!text) return;
-  // strip parenthetical hints and slashes for cleaner pronunciation, e.g. "adesso / ora" -> speak "adesso"
-  const clean = text.split('/')[0].replace(/\([^)]*\)/g, '').trim();
+  const clean = cleanForSpeech(text);
   if(!clean) return;
 
   // Google Translate voice is capped at 200 chars; longer strings only work in the browser voice.
@@ -3048,17 +3089,315 @@ document.getElementById('mixerInput').addEventListener('keydown', (e) => {
   }
 });
 
+/* ---------- PRACTICE: LISTEN / SPEAK / BUILD ---------- */
+// One pool of Italian sentences with their English meaning: Fill in
+// sentences with the blank filled in, plus DECK cards whose back is an
+// Italian sentence and whose front is its English.
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+}
+function stripHints(s){
+  return s.replace(/\s*\([^)]*\)/g, '').trim();
+}
+const PRACTICE_ITEMS = (() => {
+  const items = [], seen = new Set();
+  const add = item => {
+    const key = normalize(item.it);
+    if(!item.it || !item.en || seen.has(key)) return;
+    seen.add(key);
+    items.push(item);
+  };
+  SENTENCES.forEach((s, i) => add({
+    id: sentenceId(i), cat: s.cat, isNew: SENTENCE_NEW_DATES.has(s.added),
+    it: s.text.replace('___', s.answer[0]), en: stripHints(s.translation),
+  }));
+  DECK.forEach((c, i) => {
+    // Plurals / Adjectives cards have Italian on the front too.
+    if(backKind(c) !== "it" || c.front.includes('___') || /→|\(plural\)/.test(c.front)) return;
+    const itParts = c.back.split(' / '), enParts = c.front.split(' / ');
+    const it = stripHints(itParts[0]);
+    if(wordCount(it) < 2) return;
+    // "OK! / Agreed." pairs with "Va bene! / D'accordo.": take the first of each.
+    const en = stripHints(itParts.length === enParts.length ? enParts[0] : c.front);
+    add({id: cardId(i), cat: c.cat, isNew: DECK_NEW_DATES.has(c.added), it, en});
+  });
+  return items;
+})();
+
+const PRACTICE_TABS = [["listen", "Listen"]];
+let practiceTab = "listen";
+let practiceCat = "New";
+let practiceOrder = [];
+let practicePos = 0;
+let practiceScore = 0;
+let practiceAttempted = 0;
+let practiceAnswered = false;
+let practiceInitialized = false;
+let listenKind = "dictation"; // "dictation" | "meaning"
+
+// Items the current tab can use.
+function inPracticeTab(item){
+  return true;
+}
+function practiceIndices(cat){
+  return PRACTICE_ITEMS.map((x,i)=>i).filter(i => {
+    const x = PRACTICE_ITEMS[i];
+    if(!inPracticeTab(x)) return false;
+    return cat === "New" ? x.isNew :
+      cat === "Trouble" ? isTrouble(x.id) :
+      cat === "All Grammar" ? x.cat !== "Texting" :
+      x.cat === cat;
+  });
+}
+CHIP_ROWS.practiceFilters = practiceIndices;
+const practiceCategories = ["New", "Trouble", "All Grammar",
+  ...new Set([...DECK.map(c => c.cat), ...SENTENCES.map(s => s.cat)])];
+
+function buildPracticeTabs(){
+  const el = document.getElementById('practiceTabs');
+  el.innerHTML = "";
+  PRACTICE_TABS.forEach(([key, label]) => {
+    const btn = document.createElement('button');
+    btn.className = 'sub-tab' + (key === practiceTab ? ' active' : '');
+    btn.textContent = label;
+    btn.onclick = () => {
+      practiceTab = key;
+      buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
+    };
+    el.appendChild(btn);
+  });
+}
+function buildPracticeFilters(){
+  const el = document.getElementById('practiceFilters');
+  el.innerHTML = "";
+  practiceCategories.forEach(cat => {
+    const n = practiceIndices(cat).length;
+    // A category this tab has nothing for gets no chip (New always shows).
+    if(n === 0 && cat !== "New" && cat !== "Trouble") return;
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (cat === practiceCat ? ' active' : '');
+    btn.dataset.cat = cat;
+    btn.textContent = chipLabel(cat, n);
+    btn.hidden = cat === "Trouble" && n === 0;
+    btn.onclick = () => { practiceCat = cat; buildPracticeFilters(); resetPracticeOrder(); renderPractice(); };
+    el.appendChild(btn);
+  });
+}
+function resetPracticeOrder(){
+  practiceOrder = shuffle(practiceIndices(practiceCat));
+  practicePos = 0; practiceScore = 0; practiceAttempted = 0;
+}
+function updatePracticeStatus(){
+  document.getElementById('practiceLabel').textContent = practiceOrder.length
+    ? `${practicePos + 1} of ${practiceOrder.length}` : '0 of 0';
+  document.getElementById('practiceScore').textContent = `${practiceScore} / ${practiceAttempted}`;
+}
+function renderPractice(){
+  practiceAnswered = false;
+  updatePracticeStatus();
+  const wrap = document.getElementById('practiceWrap');
+  if(practiceOrder.length === 0){
+    wrap.innerHTML = '<div class="empty">Nothing to practice here yet. Pick another category above.</div>';
+    return;
+  }
+  const item = PRACTICE_ITEMS[practiceOrder[practicePos]];
+  if(practiceTab === "listen") renderListen(item);
+}
+function nextPractice(){
+  if(practiceOrder.length === 0) return;
+  practicePos = (practicePos + 1) % practiceOrder.length;
+  renderPractice();
+}
+// Score, daily goal and trouble stats for one answer. Returns an undo for
+// the trouble stats, used by "I was right".
+function practiceResult(item, right){
+  practiceAnswered = true;
+  practiceAttempted++;
+  if(right){ practiceScore++; bumpGoal(); }
+  updatePracticeStatus();
+  return recordResult(item.id, right);
+}
+// The card shell every Practice tab uses: category tag, then the tab's body.
+function practiceCard(item, bodyHTML, buttonsHTML){
+  document.getElementById('practiceWrap').innerHTML = `
+    <div class="learn-card">
+      <div class="learn-tag">${escapeHTML(item.cat)}</div>
+      ${bodyHTML}
+    </div>
+    <div class="controls">${buttonsHTML}</div>
+  `;
+}
+// The Italian (with any missed words marked), a speaker button and the English.
+function revealHTML(item, itHTML){
+  return `<div class="speak-row"><div class="reveal-it">${itHTML || escapeHTML(item.it)}</div><span class="reveal-speak"></span></div>
+    <div class="reveal-en">${escapeHTML(item.en)}</div>`;
+}
+function attachRevealSpeaker(scope, item){
+  const slot = scope.querySelector('.reveal-speak');
+  if(slot) slot.appendChild(speakerButton(item.it, 'small'));
+}
+
+// Words compared loosely: normalize(), then letters, digits and apostrophes only.
+function wordKeys(text){
+  return text.split(/\s+/).map(w => normalize(w).replace(/[^a-z0-9']/g, '')).filter(Boolean);
+}
+// The expected sentence with each word that is missing or wrong in `typed`
+// wrapped in <mark> (longest common subsequence of the two word lists).
+function markMissedWords(expected, typed){
+  const words = expected.split(/\s+/);
+  const a = words.map(w => normalize(w).replace(/[^a-z0-9']/g, ''));
+  const b = wordKeys(typed);
+  const L = Array.from({length: a.length + 1}, () => new Array(b.length + 1).fill(0));
+  for(let i = a.length - 1; i >= 0; i--){
+    for(let j = b.length - 1; j >= 0; j--){
+      L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+    }
+  }
+  const hit = new Set();
+  let i = 0, j = 0;
+  while(i < a.length && j < b.length){
+    if(a[i] === b[j]){ hit.add(i); i++; j++; }
+    else if(L[i+1][j] >= L[i][j+1]) i++;
+    else j++;
+  }
+  return words.map((w, k) => hit.has(k) || !a[k] ? escapeHTML(w) : `<mark>${escapeHTML(w)}</mark>`).join(' ');
+}
+
+/* LISTEN: hear the Italian, then type it (Dictation) or pick its meaning. */
+// Near-identical meanings ("We can be friends." / "But we can be friends.")
+// would make two options right: at least 60% shared words is too close.
+function tooSimilar(a, b){
+  const x = new Set(wordKeys(a)), y = new Set(wordKeys(b));
+  const shared = [...x].filter(w => y.has(w)).length;
+  return shared / Math.min(x.size, y.size) >= 0.6;
+}
+function listenOptions(item){
+  const others = PRACTICE_ITEMS.filter(x => x !== item && !tooSimilar(x.en, item.en));
+  const sameCat = shuffle(others.filter(x => x.cat === item.cat).map(x => x.en));
+  const anyCat = shuffle(others.filter(x => x.cat !== item.cat && x.cat !== "Texting").map(x => x.en));
+  return pickOptions(item.en, '', [sameCat, anyCat]);
+}
+function renderListen(item){
+  const options = listenKind === "meaning" ? listenOptions(item) : null;
+  const kind = options ? "meaning" : "dictation";
+  const body = `
+    <div class="seg" role="group" aria-label="Listen mode">
+      <button type="button" data-k="dictation" class="${listenKind === 'dictation' ? 'active' : ''}">Dictation</button>
+      <button type="button" data-k="meaning" class="${listenKind === 'meaning' ? 'active' : ''}">Meaning</button>
+    </div>
+    <div class="listen-row">
+      <button type="button" class="ctrl-btn secondary" id="replayBtn">🔊 Replay</button>
+      <button type="button" class="ctrl-btn secondary" id="slowBtn">🐢 Slow</button>
+    </div>
+    ${kind === "dictation"
+      ? `<input type="text" class="blank-input" id="dictationInput" placeholder="type what you hear..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`
+      : `<div class="learn-qtype">What does it mean?</div><div class="mc-options" id="meaningOptions"></div>`}
+    <div class="feedback" id="practiceFeedback"></div>`;
+  practiceCard(item, body, kind === "dictation"
+    ? `<button class="ctrl-btn" id="practiceNextBtn">Check</button>`
+    : `<button class="ctrl-btn" id="practiceNextBtn" disabled>Next &rarr;</button>`);
+
+  document.querySelectorAll('#practiceWrap .seg button').forEach(b => {
+    // Switching after answering moves on, so one sentence never counts twice.
+    b.onclick = () => {
+      if(listenKind === b.dataset.k) return;
+      listenKind = b.dataset.k;
+      practiceAnswered ? nextPractice() : renderListen(item);
+    };
+  });
+  document.getElementById('replayBtn').onclick = () => speakItalian(item.it);
+  document.getElementById('slowBtn').onclick = () => speakItalianSlow(item.it);
+  const nextBtn = document.getElementById('practiceNextBtn');
+  const feedback = document.getElementById('practiceFeedback');
+
+  if(kind === "dictation"){
+    const input = document.getElementById('dictationInput');
+    const check = () => {
+      if(!input.value.trim()) return;
+      const right = wordKeys(input.value).join(' ') === wordKeys(item.it).join(' ');
+      const undo = practiceResult(item, right);
+      input.classList.add(right ? 'correct' : 'incorrect');
+      feedback.classList.add('show', right ? 'correct' : 'incorrect');
+      feedback.innerHTML = `<div class="verdict">${right ? 'Correct!' : 'Not quite. The missed words are marked:'}</div>` +
+        revealHTML(item, right ? '' : markMissedWords(item.it, input.value));
+      attachRevealSpeaker(feedback, item);
+      if(!right){
+        const override = document.createElement('button');
+        override.type = 'button';
+        override.className = 'override-btn';
+        override.textContent = 'I was right';
+        override.addEventListener('click', () => {
+          undo();
+          recordResult(item.id, true);
+          practiceScore++; bumpGoal(); updatePracticeStatus();
+          input.classList.replace('incorrect', 'correct');
+          feedback.classList.replace('incorrect', 'correct');
+          feedback.querySelector('.verdict').textContent = 'Counted as correct.';
+          override.remove();
+          nextBtn.focus();
+        });
+        feedback.appendChild(override);
+      }
+      nextBtn.innerHTML = 'Next &rarr;';
+      nextBtn.focus();
+    };
+    nextBtn.onclick = () => { practiceAnswered ? nextPractice() : check(); };
+    input.addEventListener('keydown', e => {
+      if(e.key !== 'Enter') return;
+      e.preventDefault();
+      practiceAnswered ? nextPractice() : check();
+    });
+    input.focus();
+  } else {
+    const optWrap = document.getElementById('meaningOptions');
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'mc-option';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if(practiceAnswered) return;
+        const right = opt === item.en;
+        practiceResult(item, right);
+        Array.from(optWrap.children).forEach(b => {
+          b.disabled = true;
+          if(b.textContent === item.en) b.classList.add('reveal-correct');
+        });
+        if(!right) btn.classList.add('selected-incorrect');
+        feedback.classList.add('show', right ? 'correct' : 'incorrect');
+        feedback.innerHTML = revealHTML(item);
+        attachRevealSpeaker(feedback, item);
+        nextBtn.disabled = false;
+        nextBtn.focus();
+      };
+      optWrap.appendChild(btn);
+    });
+    nextBtn.onclick = () => { if(practiceAnswered) nextPractice(); };
+  }
+  // Plays straight away; every render follows a tap, so iPhone Safari allows it.
+  speakItalian(item.it);
+}
+
+const MODE_PANELS = {
+  cards: ['modeCardsBtn', 'cardsMode'],
+  quiz: ['modeQuizBtn', 'quizMode'],
+  learn: ['modeLearnBtn', 'learnMode'],
+  mixer: ['modeMixerBtn', 'mixerMode'],
+  practice: ['modePracticeBtn', 'practiceMode'],
+};
 function setMode(newMode){
   mode = newMode;
-  document.getElementById('modeCardsBtn').classList.toggle('active', mode === 'cards');
-  document.getElementById('modeQuizBtn').classList.toggle('active', mode === 'quiz');
-  document.getElementById('modeLearnBtn').classList.toggle('active', mode === 'learn');
-  document.getElementById('modeMixerBtn').classList.toggle('active', mode === 'mixer');
-  document.getElementById('cardsMode').style.display = mode === 'cards' ? 'block' : 'none';
-  document.getElementById('quizMode').style.display = mode === 'quiz' ? 'block' : 'none';
-  document.getElementById('learnMode').style.display = mode === 'learn' ? 'block' : 'none';
-  document.getElementById('mixerMode').style.display = mode === 'mixer' ? 'block' : 'none';
+  Object.entries(MODE_PANELS).forEach(([key, [btnId, panelId]]) => {
+    document.getElementById(btnId).classList.toggle('active', mode === key);
+    document.getElementById(panelId).style.display = mode === key ? 'block' : 'none';
+  });
 }
+document.getElementById('modePracticeBtn').addEventListener('click', () => {
+  setMode('practice');
+  if(!practiceInitialized){
+    practiceInitialized = true;
+    buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
+  }
+});
 document.getElementById('modeMixerBtn').addEventListener('click', () => {
   setMode('mixer');
   document.getElementById('mixerInput').focus();
