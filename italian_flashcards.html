@@ -2074,14 +2074,18 @@ function cleanSrs(raw){
 // Which of two copies of a card's entry to keep (device + account).
 // A migrated entry against a plain box-3 one: the migrated one wins, since
 // that box 3 is the first migration's, from before entries were marked,
-// and the 60-day spread replaced it. A migrated entry against any other
-// plain one: the plain one wins, an answer given after migration.
+// and the 60-day spread replaced it. Migrated box 1 against plain box 1:
+// the later due date wins, so the first migration's "due today" loses to
+// the 7-day spread. A migrated entry against any other plain one: the
+// plain one wins, an answer given after migration.
 // Otherwise the later due date wins (same date: the higher box).
 function srsWinner(t, e){
   const tm = t.src === 'mig', em = e.src === 'mig';
   if(tm !== em){
     const [mig, plain] = tm ? [t, e] : [e, t];
-    return plain.box === SRS_MASTERED_BOX ? mig : plain;
+    if(plain.box === SRS_MASTERED_BOX) return mig;
+    if(plain.box === 1 && mig.box === 1) return plain.due > mig.due ? plain : mig;
+    return plain;
   }
   return e.due > t.due || (e.due === t.due && e.box > t.box) ? e : t;
 }
@@ -2095,13 +2099,18 @@ function mergeSrs(a, b){
 // Cards mastered or half-learned before boxes existed (or since, on an
 // older version of the app) get a box: mastered ones box 4, due dates
 // spread evenly over the next 60 days from tomorrow, so review stays a
-// few cards a day; half-learned ones box 1, due today.
+// few cards a day.
+// Half-learned ones go in box 1, due dates spread evenly over the next 7
+// days from tomorrow.
 // Once per account (srsSpread60, synced): the first migration put mastered
 // cards in box 3 over 14 days, too many a day. Those still untouched (box
 // 3, never answered since) join the same 60-day spread.
+// Once per account (srsSpread7, synced): it also put every half-learned
+// card in box 1, all due the same day. Those still untouched (box 1, due
+// today or earlier, unmarked) join the 7-day spread.
 // Returns true if anything changed.
-const SRS_MIGRATED_BOX = 4, SRS_SPREAD_DAYS = 60;
-let srsSpread60 = false;
+const SRS_MIGRATED_BOX = 4, SRS_SPREAD_DAYS = 60, SRS_LEARNING_SPREAD_DAYS = 7;
+let srsSpread60 = false, srsSpread7 = false;
 function migrateSrs(){
   const today = todayStr();
   const masteredIds = [...learnMasteredSet].map(cardId);
@@ -2109,13 +2118,19 @@ function migrateSrs(){
     .sort((a, b) => srs[a].due.localeCompare(srs[b].due));
   const fresh = masteredIds.filter(id => !srs[id]);
   const spread = [...firstRun, ...fresh];
-  const learning = [...learnSeenOnceSet].map(cardId).filter(id => !srs[id]);
+  const learningIds = [...learnSeenOnceSet].map(cardId);
+  const firstRunLearning = learningIds
+    .filter(id => srs[id] && srs[id].box === 1 && !srs[id].src && srs[id].due <= today && !srsSpread7)
+    .sort((a, b) => srs[a].due.localeCompare(srs[b].due));
+  const learning = [...firstRunLearning, ...learningIds.filter(id => !srs[id])];
   spread.forEach((id, k) => {
     srs[id] = {box: SRS_MIGRATED_BOX, due: addDays(today, 1 + Math.floor(k * SRS_SPREAD_DAYS / spread.length)), src: 'mig'};
   });
-  learning.forEach(id => { srs[id] = {box: 1, due: today}; });
-  const changed = spread.length + learning.length > 0 || !srsSpread60;
-  srsSpread60 = true;
+  learning.forEach((id, k) => {
+    srs[id] = {box: 1, due: addDays(today, 1 + Math.floor(k * SRS_LEARNING_SPREAD_DAYS / learning.length)), src: 'mig'};
+  });
+  const changed = spread.length + learning.length > 0 || !srsSpread60 || !srsSpread7;
+  srsSpread60 = srsSpread7 = true;
   return changed;
 }
 // Trouble: 2+ misses, and not yet right 3 times in a row since the last miss.
@@ -2920,6 +2935,7 @@ function absorbSyncedExtras(d){
   diary = mergeDiary(diary, d && d.diary);
   srs = mergeSrs(srs, d && d.srs);
   srsSpread60 = srsSpread60 || !!(d && d.srsSpread60);
+  srsSpread7 = srsSpread7 || !!(d && d.srsSpread7);
   checkpoints = mergeCheckpoints(checkpoints, d && d.checkpoints);
   // Current unit: the one picked most recently, on whichever device.
   if(d && Number(d.currentUnitSetAt) > currentUnitSetAt && UNIT_NUMBERS.includes(d.currentUnit)){
@@ -2932,12 +2948,13 @@ function clearSyncedExtras(){
   diary = [];
   srs = {};
   srsSpread60 = false;
+  srsSpread7 = false;
   checkpoints = {};
   currentUnit = DEFAULT_UNIT;
   currentUnitSetAt = 0;
 }
 function syncedExtras(){
-  return { cardStats, diary, srs, srsSpread60, currentUnit, currentUnitSetAt, checkpoints };
+  return { cardStats, diary, srs, srsSpread60, srsSpread7, currentUnit, currentUnitSetAt, checkpoints };
 }
 function learnProgressPayload(){
   return {
@@ -4511,7 +4528,7 @@ function renderOggiStart(wrap){
   const row = (step, what) => `<li><b>${step}</b><span>${what}</span></li>`;
   wrap.innerHTML = `
     <div class="learn-card oggi-start">
-      <div class="learn-tag">Il piano di oggi · ${light ? 'light day' : 'about 15 minutes'}</div>
+      <div class="learn-tag">Il piano di oggi · ${light ? 'light day' : 'about 10 minutes'}</div>
       <ul class="oggi-plan">
         ${row('Ripasso', due === 0 ? 'nothing due' : `${review} to review${due > review ? ` (${due} due, the rest come first tomorrow)` : ''}`)}
         ${row('Nuovo', fresh === 0 ? 'nothing new' : `${fresh} new card${fresh === 1 ? '' : 's'}`)}
