@@ -1854,19 +1854,79 @@ let cardStats = {};
 function sentenceId(i){
   return "S::" + SENTENCES[i].cat + "::" + SENTENCES[i].text;
 }
-// Returns an undo function, for "I was right".
+// Every graded answer (Learn, Fill in, Practice, Oggi) lands here: trouble
+// stats and the card's review box. Returns an undo function, for "I was right".
 function recordResult(id, right){
   const prev = cardStats[id];
+  const prevSrs = srs[id];
   const s = prev ? {miss: prev.miss, last: [...prev.last]} : {miss: 0, last: []};
   if(!right) s.miss++;
   s.last = [...s.last, right ? 1 : 0].slice(-5);
   cardStats[id] = s;
+  srsGrade(id, right);
   if(progressLoaded) saveLearnProgress();
   refreshSpecialChips();
   return () => {
     if(prev) cardStats[id] = prev; else delete cardStats[id];
+    if(prevSrs) srs[id] = prevSrs; else delete srs[id];
     refreshSpecialChips();
   };
+}
+
+/* ---------- SPACED REVIEW (Leitner boxes) ---------- */
+// Per card or sentence: {box, due}, due a local YYYY-MM-DD. Right moves a
+// card up one box and pushes its due date out by that box's interval;
+// wrong drops it to box 1, due tomorrow. Keyed like cardStats, synced in
+// the progress doc as `srs`. "Mastered" = box 3 or higher.
+const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60]; // index = box
+const SRS_MASTERED_BOX = 3;
+let srs = {};
+function addDays(dateStr, n){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return localDateStr(new Date(y, m - 1, d + n));
+}
+function srsGrade(id, right){
+  const box = right ? Math.min(6, (srs[id] ? srs[id].box : 0) + 1) : 1;
+  srs[id] = {box, due: addDays(todayStr(), SRS_DAYS[box])};
+}
+function srsBox(id){
+  return srs[id] ? srs[id].box : 0;
+}
+function isMastered(i){
+  return srsBox(cardId(i)) >= SRS_MASTERED_BOX;
+}
+function cleanSrs(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object') return out;
+  Object.entries(raw).forEach(([id, e]) => {
+    const box = Math.floor(Number(e && e.box));
+    if(box >= 1 && box <= 6 && /^\d{4}-\d\d-\d\d$/.test(e.due)) out[id] = {box, due: e.due};
+  });
+  return out;
+}
+// Device + account: per card, the entry with the later due date wins
+// (same date: the higher box).
+function mergeSrs(a, b){
+  const out = cleanSrs(a);
+  Object.entries(cleanSrs(b)).forEach(([id, e]) => {
+    const t = out[id];
+    if(!t || e.due > t.due || (e.due === t.due && e.box > t.box)) out[id] = e;
+  });
+  return out;
+}
+// Cards mastered or half-learned before boxes existed (or since, on an
+// older version of the app) get a box: mastered ones box 3, due dates
+// spread evenly over the next 14 days so they don't all land at once;
+// half-learned ones box 1, due today. Returns true if anything changed.
+function migrateSrs(){
+  const today = todayStr();
+  const mastered = [...learnMasteredSet].map(cardId).filter(id => !srs[id]);
+  const learning = [...learnSeenOnceSet].map(cardId).filter(id => !srs[id]);
+  mastered.forEach((id, k) => {
+    srs[id] = {box: SRS_MASTERED_BOX, due: addDays(today, 1 + Math.floor(k * 14 / mastered.length))};
+  });
+  learning.forEach(id => { srs[id] = {box: 1, due: today}; });
+  return mastered.length + learning.length > 0;
 }
 // Trouble: 2+ misses, and not yet right 3 times in a row since the last miss.
 function isTrouble(id){
@@ -1918,11 +1978,11 @@ let order = [];
 const categories = ["New", "Trouble", "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
 /* ---------- CATEGORY MASTERY BARS ---------- */
-// Share of a category's cards mastered in Learn mode (learnMasteredSet holds
-// DECK indices). "All Grammar" is every card in the deck.
+// Share of a category's cards mastered (review box 3 or higher).
+// "All Grammar" is every card in the deck.
 function masteryPct(cat){
   const idx = cat === "All Grammar" ? DECK.map((c,i)=>i) : deckIndices(cat);
-  const mastered = idx.filter(i => learnMasteredSet.has(i)).length;
+  const mastered = idx.filter(isMastered).length;
   return idx.length === 0 ? 0 : Math.round((mastered / idx.length) * 100);
 }
 function masteryColour(pct){
@@ -2311,7 +2371,7 @@ function makeMCOptions(correctIdx){
 }
 
 function updateLearnStats(){
-  document.getElementById('masteredCount').textContent = learnMasteredSet.size;
+  document.getElementById('masteredCount').textContent = DECK.filter((c, i) => isMastered(i)).length;
   const learningCount = Object.keys(learnMastery).filter(k => learnMastery[k].streak > 0).length;
   document.getElementById('learningCount').textContent = learningCount;
   document.getElementById('remainingCount').textContent = learnQueue.length;
@@ -2663,18 +2723,22 @@ let firestoreSaveTimer = null;
 function absorbSyncedExtras(d){
   cardStats = mergeCardStats(cardStats, d && d.cardStats);
   diary = mergeDiary(diary, d && d.diary);
+  srs = mergeSrs(srs, d && d.srs);
 }
 function clearSyncedExtras(){
   cardStats = {};
   diary = [];
+  srs = {};
+}
+function syncedExtras(){
+  return { cardStats, diary, srs };
 }
 function learnProgressPayload(){
   return {
     masteredIds: Array.from(learnMasteredSet).map(cardId),
     learningIds: Array.from(learnSeenOnceSet).map(cardId),
     dailyGoal: normalizeGoal(dailyGoal),
-    cardStats,
-    diary,
+    ...syncedExtras(),
   };
 }
 
@@ -2722,6 +2786,7 @@ async function saveLearnProgress(){
 }
 
 async function loadLearnProgress(){
+  let srsMigrated = false;
   try{
     let data = null;
     if(hasArtifactStorage()){
@@ -2770,11 +2835,11 @@ async function loadLearnProgress(){
         dailyGoal = sameAccountAsLastSync
           ? mergeGoals(dailyGoal, cloudDoc.dailyGoal)
           : normalizeGoal(cloudDoc.dailyGoal);
-        // Trouble stats and diary: same rule, this device's only for this account.
+        // Trouble stats, diary and review boxes: same rule, this device's only for this account.
         if(sameAccountAsLastSync) absorbSyncedExtras(localData);
         else clearSyncedExtras();
         absorbSyncedExtras(cloudDoc);
-        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal, cardStats, diary };
+        data = { masteredIds: mergedIds, learningIds: mergedLearningIds, dailyGoal, ...syncedExtras() };
         localStorage.setItem('italian-learn-progress', JSON.stringify(data));
         localStorage.setItem('italian-learn-progress-uid', currentUser.uid);
       } else {
@@ -2786,7 +2851,7 @@ async function loadLearnProgress(){
         if(!sameAccountAsLastSync){ dailyGoal = normalizeGoal(null); clearSyncedExtras(); }
         if(data){
           absorbSyncedExtras(data);
-          data = { ...data, dailyGoal: normalizeGoal(dailyGoal), cardStats, diary };
+          data = { ...data, dailyGoal: normalizeGoal(dailyGoal), ...syncedExtras() };
         }
         if(data){
           try{ await db.collection('progress').doc(currentUser.uid).set(data); }
@@ -2816,6 +2881,7 @@ async function loadLearnProgress(){
         DECK.map((c,i)=>i).filter(i => learningSet.has(cardId(i)) && !learnMasteredSet.has(i))
       );
     }
+    srsMigrated = migrateSrs();
   }catch(err){
     // Genuinely unexpected error (e.g. malformed JSON) — log it but don't
     // blank an already-populated in-memory mastered set.
@@ -2827,6 +2893,7 @@ async function loadLearnProgress(){
   refreshMasteryBars();
   if(mode === 'diary') renderDiary();
   progressLoaded = true;
+  if(srsMigrated) saveLearnProgress();
 }
 
 async function resetLearnProgress(){
@@ -2837,8 +2904,9 @@ async function resetLearnProgress(){
   learnMasteredSet = new Set();
   learnSeenOnceSet = new Set();
   try{
-    // Clear mastery only; today's goal, trouble stats and diary survive a Learn reset.
-    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal), cardStats, diary };
+    // Clear Learn's rounds only; today's goal, trouble stats, diary and
+    // review boxes survive a Learn reset.
+    const goalOnly = { dailyGoal: normalizeGoal(dailyGoal), ...syncedExtras() };
     if(hasArtifactStorage()){
       await window.storage.set('learn-progress', JSON.stringify(goalOnly), false);
     } else {
