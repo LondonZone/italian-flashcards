@@ -581,6 +581,13 @@
   .oggi-flash .answer{margin-top:4px;}
   .oggi-flash .note{margin-top:6px;}
   .oggi-done .learn-stats{margin:18px 0;}
+  .oggi-plan{list-style:none; margin:6px 0 0; padding:0;}
+  .oggi-plan li{display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.45;}
+  .oggi-plan li:last-child{border-bottom:none;}
+  .oggi-plan b{flex:0 0 72px; color:var(--navy);}
+  .light-toggle{display:flex; gap:12px; align-items:flex-start; margin-top:16px; padding:12px; border:1.5px solid var(--chip-line); border-radius:8px; background:var(--paper); font-size:12px; line-height:1.5; color:#4a5b68; cursor:pointer;}
+  .light-toggle b{color:var(--navy); font-size:13px;}
+  .light-toggle input{width:22px; height:22px; margin:1px 0 0; flex-shrink:0; accent-color:var(--rust);}
   .oggi-done .controls{flex-wrap:wrap;}
   /* Oggi picks Dictation or Meaning itself */
   #oggiMode .seg{display:none;}
@@ -2052,38 +2059,64 @@ function srsBox(id){
 function isMastered(i){
   return srsBox(cardId(i)) >= SRS_MASTERED_BOX;
 }
+// A card given a box by migration rather than an answer carries src:"mig"
+// until it is next answered (srsGrade writes a plain {box, due}).
 function cleanSrs(raw){
   const out = {};
   if(!raw || typeof raw !== 'object') return out;
   Object.entries(raw).forEach(([id, e]) => {
     const box = Math.floor(Number(e && e.box));
-    if(box >= 1 && box <= 6 && /^\d{4}-\d\d-\d\d$/.test(e.due)) out[id] = {box, due: e.due};
+    if(!(box >= 1 && box <= 6 && /^\d{4}-\d\d-\d\d$/.test(e.due))) return;
+    out[id] = e.src === 'mig' ? {box, due: e.due, src: 'mig'} : {box, due: e.due};
   });
   return out;
 }
-// Device + account: per card, the entry with the later due date wins
-// (same date: the higher box).
+// Which of two copies of a card's entry to keep (device + account).
+// A migrated entry against a plain box-3 one: the migrated one wins, since
+// that box 3 is the first migration's, from before entries were marked,
+// and the 60-day spread replaced it. A migrated entry against any other
+// plain one: the plain one wins, an answer given after migration.
+// Otherwise the later due date wins (same date: the higher box).
+function srsWinner(t, e){
+  const tm = t.src === 'mig', em = e.src === 'mig';
+  if(tm !== em){
+    const [mig, plain] = tm ? [t, e] : [e, t];
+    return plain.box === SRS_MASTERED_BOX ? mig : plain;
+  }
+  return e.due > t.due || (e.due === t.due && e.box > t.box) ? e : t;
+}
 function mergeSrs(a, b){
   const out = cleanSrs(a);
   Object.entries(cleanSrs(b)).forEach(([id, e]) => {
-    const t = out[id];
-    if(!t || e.due > t.due || (e.due === t.due && e.box > t.box)) out[id] = e;
+    out[id] = out[id] ? srsWinner(out[id], e) : e;
   });
   return out;
 }
 // Cards mastered or half-learned before boxes existed (or since, on an
-// older version of the app) get a box: mastered ones box 3, due dates
-// spread evenly over the next 14 days so they don't all land at once;
-// half-learned ones box 1, due today. Returns true if anything changed.
+// older version of the app) get a box: mastered ones box 4, due dates
+// spread evenly over the next 60 days from tomorrow, so review stays a
+// few cards a day; half-learned ones box 1, due today.
+// Once per account (srsSpread60, synced): the first migration put mastered
+// cards in box 3 over 14 days, too many a day. Those still untouched (box
+// 3, never answered since) join the same 60-day spread.
+// Returns true if anything changed.
+const SRS_MIGRATED_BOX = 4, SRS_SPREAD_DAYS = 60;
+let srsSpread60 = false;
 function migrateSrs(){
   const today = todayStr();
-  const mastered = [...learnMasteredSet].map(cardId).filter(id => !srs[id]);
+  const masteredIds = [...learnMasteredSet].map(cardId);
+  const firstRun = masteredIds.filter(id => srs[id] && srs[id].box === SRS_MASTERED_BOX && !srsSpread60)
+    .sort((a, b) => srs[a].due.localeCompare(srs[b].due));
+  const fresh = masteredIds.filter(id => !srs[id]);
+  const spread = [...firstRun, ...fresh];
   const learning = [...learnSeenOnceSet].map(cardId).filter(id => !srs[id]);
-  mastered.forEach((id, k) => {
-    srs[id] = {box: SRS_MASTERED_BOX, due: addDays(today, 1 + Math.floor(k * 14 / mastered.length))};
+  spread.forEach((id, k) => {
+    srs[id] = {box: SRS_MIGRATED_BOX, due: addDays(today, 1 + Math.floor(k * SRS_SPREAD_DAYS / spread.length)), src: 'mig'};
   });
   learning.forEach(id => { srs[id] = {box: 1, due: today}; });
-  return mastered.length + learning.length > 0;
+  const changed = spread.length + learning.length > 0 || !srsSpread60;
+  srsSpread60 = true;
+  return changed;
 }
 // Trouble: 2+ misses, and not yet right 3 times in a row since the last miss.
 function isTrouble(id){
@@ -2193,8 +2226,12 @@ function yesterdayStr(){
   return localDateStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
 }
 // Any stored goal, made safe and rolled over to today (an older date counts
-// as 0). Meeting the target today extends the streak, once per day; a streak
-// whose last met day is before yesterday has been broken and reads 0.
+// as 0). Meeting the target today, or finishing Oggi today (oggiDone, full
+// or light), extends the streak, once per day; a streak whose last met day
+// is before yesterday has been broken and reads 0.
+function goalMet(g){
+  return g.count >= g.target || g.oggiDone === todayStr();
+}
 function normalizeGoal(g){
   const today = todayStr();
   const target = g && GOAL_TARGETS.includes(g.target) ? g.target : 20;
@@ -2203,11 +2240,12 @@ function normalizeGoal(g){
   let lastMetDate = g && /^\d{4}-\d\d-\d\d$/.test(g.lastMetDate) ? g.lastMetDate : '';
   let streak = g && Number(g.streak) > 0 ? Math.floor(Number(g.streak)) : 0;
   if(lastMetDate !== today && lastMetDate !== yesterdayStr()) streak = 0;
-  if(count >= target && lastMetDate !== today){
+  const oggiDone = g && g.oggiDone === today ? today : '';
+  if((count >= target || oggiDone) && lastMetDate !== today){
     streak = (lastMetDate === yesterdayStr() ? streak : 0) + 1;
     lastMetDate = today;
   }
-  return { date: today, count, target, targetSetAt, streak, lastMetDate };
+  return { date: today, count, target, targetSetAt, streak, lastMetDate, oggiDone };
 }
 function dayBefore(dateStr){
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -2224,7 +2262,7 @@ function mergeGoals(a, b){
   const streak = late.lastMetDate && early.lastMetDate === dayBefore(late.lastMetDate)
     ? Math.max(late.streak, early.streak + 1) : late.streak;
   return normalizeGoal({ date: todayStr(), count: Math.max(x.count, y.count), target: t.target, targetSetAt: t.targetSetAt,
-    streak, lastMetDate: late.lastMetDate });
+    streak, lastMetDate: late.lastMetDate, oggiDone: x.oggiDone || y.oggiDone });
 }
 function readLocalGoal(){
   try{ const raw = localStorage.getItem(GOAL_KEY); return normalizeGoal(raw ? JSON.parse(raw) : null); }
@@ -2236,12 +2274,12 @@ function storeLocalGoal(){
 }
 function renderGoal(){
   dailyGoal = normalizeGoal(dailyGoal);
-  const met = dailyGoal.count >= dailyGoal.target;
+  const met = goalMet(dailyGoal);
   document.getElementById('goalBtn').classList.toggle('met', met);
   document.getElementById('goalCount').textContent = met
     ? `✓ fatto · ${dailyGoal.count} / ${dailyGoal.target}`
     : `${dailyGoal.count} / ${dailyGoal.target}`;
-  document.getElementById('goalFill').style.width = `${Math.min(100, (dailyGoal.count / dailyGoal.target) * 100)}%`;
+  document.getElementById('goalFill').style.width = `${met ? 100 : Math.min(100, (dailyGoal.count / dailyGoal.target) * 100)}%`;
   const n = dailyGoal.streak;
   const streakEl = document.getElementById('goalStreak');
   streakEl.textContent = `🔥 ${n} ${n === 1 ? 'giorno' : 'giorni'}`;
@@ -2881,6 +2919,7 @@ function absorbSyncedExtras(d){
   cardStats = mergeCardStats(cardStats, d && d.cardStats);
   diary = mergeDiary(diary, d && d.diary);
   srs = mergeSrs(srs, d && d.srs);
+  srsSpread60 = srsSpread60 || !!(d && d.srsSpread60);
   checkpoints = mergeCheckpoints(checkpoints, d && d.checkpoints);
   // Current unit: the one picked most recently, on whichever device.
   if(d && Number(d.currentUnitSetAt) > currentUnitSetAt && UNIT_NUMBERS.includes(d.currentUnit)){
@@ -2892,12 +2931,13 @@ function clearSyncedExtras(){
   cardStats = {};
   diary = [];
   srs = {};
+  srsSpread60 = false;
   checkpoints = {};
   currentUnit = DEFAULT_UNIT;
   currentUnitSetAt = 0;
 }
 function syncedExtras(){
-  return { cardStats, diary, srs, currentUnit, currentUnitSetAt, checkpoints };
+  return { cardStats, diary, srs, srsSpread60, currentUnit, currentUnitSetAt, checkpoints };
 }
 function learnProgressPayload(){
   return {
@@ -4119,10 +4159,11 @@ document.getElementById('modeDiaryBtn').addEventListener('click', () => {
 });
 
 /* ---------- OGGI: one daily session ---------- */
-// The same four steps every day, about 15 minutes: Ripasso (cards due for
-// review), Nuovo (6 unseen cards), Pratica (Listen and Build) and Dillo (a
-// diary entry). Today's session is kept on this device, so leaving and
-// coming back the same day resumes at the same step and card.
+// The same four steps every day, after a start screen with today's plan:
+// Ripasso (up to 10 cards due for review), Nuovo (4 unseen cards), Pratica
+// (3 Listen, 2 Build) and Dillo (a diary entry). A light day is 5, 2, no
+// Pratica and 1 sentence. Today's session is kept on this device, so
+// leaving and coming back the same day resumes at the same step and card.
 // The path, from docs/lesson-map.md: what each unit covers, its Learn
 // categories, the lessons that taught it, and Dillo's prompt for it.
 const UNITS = [null,
@@ -4172,23 +4213,41 @@ let currentUnitSetAt = 0; // ms; the later pick wins across devices
 
 const OGGI_KEY = 'italian-oggi';
 const OGGI_STEPS = ["Ripasso", "Nuovo", "Pratica", "Dillo"];
-const OGGI_REVIEW_CAP = 20, OGGI_NEW = 6, OGGI_NEW_CURRENT = 4, OGGI_LISTEN = 4, OGGI_BUILD = 3;
+// How much a session holds: a full day, or a light day ("Light day" on the
+// start screen, remembered on this device). freshCurrent of the new cards
+// come from the current unit, the rest are backfill.
+const OGGI_SIZES = {
+  full: {review: 10, fresh: 4, freshCurrent: 3, listen: 3, build: 2, sentences: 3},
+  light: {review: 5, fresh: 2, freshCurrent: 2, listen: 0, build: 0, sentences: 1},
+};
+const OGGI_LIGHT_KEY = 'italian-oggi-light';
+function lightPreferred(){
+  try{ return localStorage.getItem(OGGI_LIGHT_KEY) === '1'; }catch(err){ return false; }
+}
+function oggiSize(light = oggi && oggi.light){
+  return OGGI_SIZES[light ? 'light' : 'full'];
+}
 const DECK_BY_ID = new Map(DECK.map((c, i) => [cardId(i), i]));
 const PRACTICE_BY_ID = new Map(PRACTICE_ITEMS.map(x => [x.id, x]));
-// {date, step (0-3, 4 = finished), marks[step] ('done' | 'skipped' | 'empty'),
-//  items (this step's card ids, or {id, kind} in Pratica), pos, phase (Nuovo:
-//  'front' | 'back' | 'ask'), note, draft, diaryId, stats}
+// {date, started, light, step (0-3, 4 = finished), marks[step] ('done' |
+//  'skipped' | 'empty' | 'light'), items (this step's card ids, or {id, kind}
+//  in Pratica), pos, phase (Nuovo: 'front' | 'back' | 'ask'), note, draft,
+//  diaryId, stats}
 let oggi = null;
 let oggiWaiting = false; // showing "loading" until saved progress is in
 
 function freshOggi(){
-  return {date: todayStr(), step: 0, marks: [], items: null, pos: 0, phase: 'front', note: '', draft: '',
-    diaryId: null, stats: {reviewed: 0, fresh: 0, right: 0, total: 0}};
+  return {date: todayStr(), started: false, light: false, step: 0, marks: [], items: null, pos: 0, phase: 'front',
+    note: '', draft: '', diaryId: null, stats: {reviewed: 0, fresh: 0, right: 0, total: 0}};
 }
 function readOggi(){
   try{
     const o = JSON.parse(localStorage.getItem(OGGI_KEY));
-    if(o && o.date === todayStr() && o.stats && Array.isArray(o.marks)) return o;
+    if(o && o.date === todayStr() && o.stats && Array.isArray(o.marks)){
+      // A session saved before the start screen existed is already under way.
+      if(o.started === undefined) o.started = o.items !== null || o.step > 0;
+      return o;
+    }
   }catch(err){ /* start a fresh session */ }
   return freshOggi();
 }
@@ -4196,13 +4255,18 @@ function saveOggi(){
   try{ localStorage.setItem(OGGI_KEY, JSON.stringify(oggi)); }catch(err){ /* resumes within this visit only */ }
 }
 
-// Ripasso: every card due today or earlier, oldest due date first.
-function pickRipasso(){
+// Every card due today or earlier, oldest due date first. Ripasso takes
+// the first 10 (5 on a light day); the rest stay due and, being older,
+// come first tomorrow.
+function dueCards(){
   const today = todayStr();
   const due = i => srs[cardId(i)].due;
   return DECK.map((c, i) => i).filter(i => srs[cardId(i)] && due(i) <= today)
     .sort((a, b) => due(a).localeCompare(due(b)) || srsBox(cardId(a)) - srsBox(cardId(b)))
-    .slice(0, OGGI_REVIEW_CAP).map(cardId);
+    .map(cardId);
+}
+function pickRipasso(size){
+  return dueCards().slice(0, size.review);
 }
 // Never answered anywhere and not in a Learn round.
 function isUnseen(i){
@@ -4216,29 +4280,30 @@ function unseenIn(unit){
   return DECK.map((c, i) => i).filter(i => DECK[i].unit === unit && isUnseen(i))
     .sort((a, b) => lesson(a) - lesson(b) || a - b);
 }
-// Nuovo: 4 from the current unit and 2 from the earliest other unit with
-// unseen cards, so gaps in earlier units get closed. Short on either side,
-// the rest comes from whatever is unseen, lowest unit first.
-function pickNuovo(){
+// Nuovo: 3 from the current unit and 1 from the earliest other unit with
+// unseen cards, so gaps in earlier units get closed (light day: 2 from the
+// current unit). Short on either side, the rest comes from whatever is
+// unseen, lowest unit first.
+function pickNuovo(size){
   const current = unseenIn(currentUnit);
   const backfillUnit = UNIT_NUMBERS.find(u => u !== currentUnit && unseenIn(u).length);
   const backfill = backfillUnit ? unseenIn(backfillUnit) : [];
-  const picks = [...current.slice(0, OGGI_NEW_CURRENT), ...backfill.slice(0, OGGI_NEW - OGGI_NEW_CURRENT)];
+  const picks = [...current.slice(0, size.freshCurrent), ...backfill.slice(0, size.fresh - size.freshCurrent)];
   const rest = [...current, ...backfill, ...UNIT_NUMBERS.flatMap(unseenIn)];
   for(const i of rest){
-    if(picks.length >= OGGI_NEW) break;
+    if(picks.length >= size.fresh) break;
     if(!picks.includes(i)) picks.push(i);
   }
   return picks.map(cardId);
 }
-// Pratica: 4 Listen (Dictation, Meaning, Dictation, Meaning) and 3 Build,
-// from sentences in the current unit and the one before it.
-function pickPratica(){
+// Pratica: 3 Listen (Dictation, Meaning, Dictation) and 2 Build, from
+// sentences in the current unit and the one before it.
+function pickPratica(size){
   const units = [currentUnit, currentUnit - 1];
   const pool = shuffle(PRACTICE_ITEMS.filter(x => units.includes(x.unit)));
   const buildable = x => { const n = buildTokens(x.it).length; return n >= 3 && n <= 10; };
-  const build = pool.filter(buildable).slice(0, OGGI_BUILD);
-  const listen = pool.filter(x => !build.includes(x)).slice(0, OGGI_LISTEN);
+  const build = pool.filter(buildable).slice(0, size.build);
+  const listen = pool.filter(x => !build.includes(x)).slice(0, size.listen);
   return [...listen.map((x, k) => ({id: x.id, kind: k % 2 ? 'meaning' : 'dictation'})),
     ...build.map(x => ({id: x.id, kind: 'build'}))];
 }
@@ -4249,7 +4314,14 @@ const OGGI_EMPTY_NOTES = [
 ];
 function startOggiStep(step){
   oggi.step = step; oggi.pos = 0; oggi.phase = 'front';
-  oggi.items = step === 0 ? pickRipasso() : step === 1 ? pickNuovo() : step === 2 ? pickPratica() : [];
+  if(step === 2 && oggi.light){
+    oggi.marks[2] = 'light';
+    startOggiStep(3);
+    return;
+  }
+  const size = oggiSize();
+  oggi.items = step === 0 ? pickRipasso(size) : step === 1 ? pickNuovo(size) : step === 2 ? pickPratica(size) : [];
+  if(step === 4) creditOggi();
   if(step < 3 && oggi.items.length === 0){
     oggi.marks[step] = 'empty';
     oggi.note = (oggi.note ? oggi.note + ' ' : '') + OGGI_EMPTY_NOTES[step];
@@ -4257,6 +4329,14 @@ function startOggiStep(step){
     return;
   }
   saveOggi();
+}
+// Finishing every step (full or light; a step with nothing to do counts as
+// done) meets today's goal, so it extends the streak like a full session.
+function creditOggi(){
+  if(oggi.marks.includes('skipped')) return;
+  dailyGoal = normalizeGoal(dailyGoal);
+  dailyGoal.oggiDone = todayStr();
+  saveGoal();
 }
 function finishOggiStep(mark){
   oggi.marks[oggi.step] = mark;
@@ -4287,7 +4367,8 @@ function oggiAnswer(id, right, counter){
 function renderOggiSteps(){
   document.getElementById('oggiSteps').innerHTML = OGGI_STEPS.map((label, k) => {
     const mark = oggi && oggi.marks[k];
-    const cls = mark === 'skipped' ? 'skipped' : mark ? 'done' : (oggi && k === oggi.step ? 'current' : '');
+    const cls = mark === 'skipped' || mark === 'light' ? 'skipped'
+      : mark ? 'done' : (oggi && oggi.started && k === oggi.step ? 'current' : '');
     return `<li class="${cls}"><span class="oggi-dot"></span>${label}</li>`;
   }).join('');
 }
@@ -4315,6 +4396,7 @@ function renderOggi(){
   if(oggiView){ practiceHost = null; renderPercorsoView(wrap); return; }
   if(!oggi) oggi = readOggi();
   if(oggi.date !== todayStr()) oggi = freshOggi();
+  if(!oggi.started){ practiceHost = null; renderOggiSteps(); renderOggiStart(wrap); window.scrollTo(0, 0); return; }
   if(oggi.items === null) startOggiStep(oggi.step);
   practiceHost = null;
   // Cards removed from the deck since this session started are passed over.
@@ -4419,6 +4501,41 @@ function askCard(box, i, asMC, {answer, next, tag}){
   input.focus();
 }
 
+// The start screen: today's plan and the Light day switch.
+function renderOggiStart(wrap){
+  const light = lightPreferred();
+  const size = oggiSize(light);
+  const due = dueCards().length, review = Math.min(due, size.review);
+  const fresh = pickNuovo(size).length;
+  const practice = light ? 0 : pickPratica(size).length;
+  const row = (step, what) => `<li><b>${step}</b><span>${what}</span></li>`;
+  wrap.innerHTML = `
+    <div class="learn-card oggi-start">
+      <div class="learn-tag">Il piano di oggi · ${light ? 'light day' : 'about 15 minutes'}</div>
+      <ul class="oggi-plan">
+        ${row('Ripasso', due === 0 ? 'nothing due' : `${review} to review${due > review ? ` (${due} due, the rest come first tomorrow)` : ''}`)}
+        ${row('Nuovo', fresh === 0 ? 'nothing new' : `${fresh} new card${fresh === 1 ? '' : 's'}`)}
+        ${row('Pratica', light ? 'off on a light day' : practice === 0 ? 'nothing yet' : `${size.listen} Listen + ${size.build} Build`)}
+        ${row('Dillo', `${size.sentences === 1 ? '1 sentence' : `${size.sentences} sentences`} in your diary`)}
+      </ul>
+      <label class="light-toggle">
+        <input type="checkbox" id="oggiLightToggle" ${light ? 'checked' : ''}>
+        <span><b>Light day</b><br>5 reviews, 2 new, no Pratica, 1 sentence. Still counts for the streak.</span>
+      </label>
+    </div>
+    <div class="controls"><button class="ctrl-btn" id="oggiStartBtn">Inizia &rarr;</button></div>`;
+  document.getElementById('oggiLightToggle').onchange = e => {
+    try{ localStorage.setItem(OGGI_LIGHT_KEY, e.target.checked ? '1' : '0'); }catch(err){ /* this visit only */ }
+    renderOggiStart(wrap);
+  };
+  document.getElementById('oggiStartBtn').onclick = () => {
+    oggi.started = true;
+    oggi.light = lightPreferred();
+    startOggiStep(0);
+    renderOggi();
+  };
+}
+
 // 1. Ripasso: multiple choice until a card has been right once, typed after
 // (Learn's rule: long answers and rule cards stay multiple choice).
 function renderRipasso(wrap){
@@ -4478,18 +4595,20 @@ function renderPratica(wrap){
   listenKind = keep;
 }
 
-// 4. Dillo: three sentences on a prompt for the current unit's grammar,
-// saved into the Diary.
+// 4. Dillo: three sentences (one on a light day) on a prompt for the
+// current unit's grammar, saved into the Diary. Each sentence counts 1
+// toward today's goal.
 function renderDillo(wrap){
   const [prompt, en] = UNITS[currentUnit].prompt;
+  const n = oggiSize().sentences;
   const body = oggiShell(wrap, 'Dillo · say it in writing', `Unit ${currentUnit}`);
   body.innerHTML = `
     <div class="learn-card">
       <div class="learn-tag">Diario · ${todayStr()}</div>
       <div class="learn-prompt diary-prompt">${escapeHTML(prompt)}</div>
       <div class="reveal-en">${escapeHTML(en)}</div>
-      <label class="diary-label" for="oggiDiaryText">Write 3 sentences</label>
-      <textarea class="diary-text" id="oggiDiaryText" rows="5" placeholder="Ieri sono andato..." autocapitalize="sentences" spellcheck="false"></textarea>
+      <label class="diary-label" for="oggiDiaryText">Write ${n === 1 ? '1 sentence' : `${n} sentences`}</label>
+      <textarea class="diary-text" id="oggiDiaryText" rows="${n === 1 ? 2 : 5}" placeholder="Ieri sono andato..." autocapitalize="sentences" spellcheck="false"></textarea>
       <div class="feedback" id="oggiDiaryFeedback"></div>
     </div>
     <div class="controls">
@@ -4515,7 +4634,7 @@ function renderDillo(wrap){
     diary.unshift({id, date: todayStr(), prompt, en, text, updatedAt: Date.now()});
     diary = mergeDiary(diary, []);
     saveDiary();
-    bumpGoal(DIARY_GOAL_CREDIT);
+    bumpGoal(n);
     oggi.diaryId = id;
     oggi.draft = '';
     finishOggiStep('done');
@@ -4533,14 +4652,17 @@ function renderOggiDone(wrap){
   wrap.innerHTML = `
     <div class="learn-card round-complete oggi-done">
       <h2>Fatto per oggi 🎉</h2>
+      ${oggi.light ? '<div class="learn-qtype">Light day</div>' : ''}
       <div class="learn-stats">
         <div class="learn-stat"><div class="num">${s.reviewed}</div><div class="lbl">Reviewed</div></div>
         <div class="learn-stat"><div class="num">${s.fresh}</div><div class="lbl">New</div></div>
         <div class="learn-stat mastered"><div class="num">${accuracy}</div><div class="lbl">Accuracy</div></div>
       </div>
-      <p>Today's goal: ${dailyGoal.count} / ${dailyGoal.target} correct<br>
+      <p>${dailyGoal.count < dailyGoal.target && dailyGoal.oggiDone
+          ? `Today's goal: met by finishing Oggi (${dailyGoal.count} correct)`
+          : `Today's goal: ${dailyGoal.count} / ${dailyGoal.target} correct`}<br>
         🔥 ${dailyGoal.streak} ${dailyGoal.streak === 1 ? 'giorno' : 'giorni'} in a row<br>
-        ${skipped.length ? `Skipped today: ${skipped.join(', ')}.<br>` : ''}
+        ${skipped.length ? `Skipped today: ${skipped.join(', ')}. With a step skipped, only correct answers count toward the goal.<br>` : ''}
         Due for review tomorrow: ${dueTomorrow} card${dueTomorrow === 1 ? '' : 's'}.</p>
       <div class="controls">
         ${entry ? '<button class="ctrl-btn secondary" id="oggiDoneCopyBtn">Copy diary for correction</button>' : ''}
