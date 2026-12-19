@@ -584,6 +584,39 @@
   .oggi-done .controls{flex-wrap:wrap;}
   /* Oggi picks Dictation or Meaning itself */
   #oggiMode .seg{display:none;}
+  .oggi-top[hidden]{display:none;}
+  .oggi-link{
+    flex:0 0 auto; font-family:'Space Mono', monospace; font-size:11px; font-weight:700; letter-spacing:0.02em;
+    color:var(--navy); background:transparent; border:1.5px solid var(--navy); border-radius:16px;
+    padding:7px 12px; min-height:36px; cursor:pointer; white-space:nowrap;
+  }
+
+  /* IL PERCORSO */
+  .path-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
+  .path-head h2{font-family:'Fraunces', serif; font-size:22px; color:var(--navy); margin:0;}
+  .path-unit{
+    display:block; width:100%; text-align:left; cursor:pointer; margin-bottom:8px; padding:12px 14px;
+    border:1.5px solid var(--chip-line); border-radius:8px; background:var(--chip);
+    font-family:'Space Mono', monospace; color:var(--ink);
+  }
+  .path-unit.current{border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy);}
+  .path-row{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .path-num{font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--sage); font-weight:700;}
+  .path-state{font-size:9.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:3px 8px; border-radius:10px; white-space:nowrap;}
+  .path-state.done{background:#eef4ea; color:#3d5c3d;}
+  .path-state.current{background:var(--rust); color:var(--paper);}
+  .path-state.open{background:var(--card-back); color:#5a6b78;}
+  .path-name{display:block; font-family:'Fraunces', serif; font-size:18px; font-weight:600; color:var(--navy); margin-top:4px;}
+  .path-goal{display:block; font-size:12px; color:#4a5b68; line-height:1.45; margin:3px 0 9px;}
+  .path-bar{display:block; height:5px; border-radius:3px; background:#E6DDCA; overflow:hidden;}
+  .path-bar > span{display:block; height:100%; border-radius:3px; background:var(--ochre);}
+  .path-meta{display:flex; justify-content:space-between; gap:8px; font-size:10.5px; color:#5a6b78; margin-top:5px;}
+  .path-ready{color:var(--rust); font-weight:700;}
+  .unit-detail .learn-prompt{margin-bottom:6px;}
+  .unit-detail h3{font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--rust); margin:18px 0 4px;}
+  .unit-detail p, .unit-detail ul{font-size:12.5px; line-height:1.55; color:var(--ink); margin:0;}
+  .unit-detail ul{padding-left:18px;}
+  .unit-actions{display:flex; flex-direction:column; gap:8px;}
 
   @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
 
@@ -664,6 +697,7 @@
   <div id="oggiMode">
     <div class="oggi-top">
       <ol class="oggi-steps" id="oggiSteps" aria-label="Today's steps"></ol>
+      <button type="button" class="oggi-link" id="percorsoBtn">Percorso</button>
     </div>
     <div id="oggiWrap"></div>
   </div>
@@ -1867,12 +1901,19 @@ function newDates(arr){
 }
 const DECK_NEW_DATES = newDates(DECK);
 const SENTENCE_NEW_DATES = newDates(SENTENCES);
-// Indices behind a filter chip. All Grammar leaves Texting out; New and
-// Trouble keep it.
+// "Unit 1" ... "Unit 7" chips (Learn, Fill in, Practice) sit after New and Trouble.
+const UNIT_CHIPS = [1, 2, 3, 4, 5, 6, 7].map(u => `Unit ${u}`);
+function chipUnit(cat){
+  const m = /^Unit (\d)$/.exec(cat);
+  return m ? Number(m[1]) : 0;
+}
+// Indices behind a filter chip. All Grammar leaves Texting out; New,
+// Trouble and the unit chips keep it.
 function deckIndices(cat){
   return DECK.map((c,i)=>i).filter(i =>
     cat === "New" ? DECK_NEW_DATES.has(DECK[i].added) :
     cat === "Trouble" ? isTrouble(cardId(i)) :
+    chipUnit(cat) ? DECK[i].unit === chipUnit(cat) :
     cat === "All Grammar" ? DECK[i].cat !== "Texting" :
     DECK[i].cat === cat);
 }
@@ -1880,6 +1921,7 @@ function sentenceIndices(cat){
   return SENTENCES.map((s,i)=>i).filter(i =>
     cat === "New" ? SENTENCE_NEW_DATES.has(SENTENCES[i].added) :
     cat === "Trouble" ? isTrouble(sentenceId(i)) :
+    chipUnit(cat) ? SENTENCES[i].unit === chipUnit(cat) :
     cat === "All Grammar" ? SENTENCES[i].cat !== "Texting" :
     SENTENCES[i].cat === cat);
 }
@@ -2218,7 +2260,7 @@ let qOrder = [];
 let qScore = 0;
 let qAttempted = 0;
 let qChecked = false;
-const qCategories = ["New", "Trouble", "All Grammar", ...new Set(SENTENCES.map(s => s.cat))];
+const qCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(SENTENCES.map(s => s.cat))];
 
 function buildQuizFilters(){
   const el = document.getElementById('quizFilters');
@@ -2322,7 +2364,7 @@ let learnMasteredSet = new Set();
 let learnSeenOnceSet = new Set(); // answered right once, needs one more (persisted)
 let learnInitialized = false; // true once Learn mode has been entered at least once
 
-const learnCategories = ["New", "Trouble", "All Grammar", ...new Set(DECK.map(c => c.cat))];
+const learnCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
 // Learn opens on New while any New card is still unmastered, else All Grammar.
 function defaultLearnCat(){
@@ -2766,14 +2808,23 @@ function absorbSyncedExtras(d){
   cardStats = mergeCardStats(cardStats, d && d.cardStats);
   diary = mergeDiary(diary, d && d.diary);
   srs = mergeSrs(srs, d && d.srs);
+  checkpoints = mergeCheckpoints(checkpoints, d && d.checkpoints);
+  // Current unit: the one picked most recently, on whichever device.
+  if(d && Number(d.currentUnitSetAt) > currentUnitSetAt && UNIT_NUMBERS.includes(d.currentUnit)){
+    currentUnit = d.currentUnit;
+    currentUnitSetAt = Number(d.currentUnitSetAt);
+  }
 }
 function clearSyncedExtras(){
   cardStats = {};
   diary = [];
   srs = {};
+  checkpoints = {};
+  currentUnit = DEFAULT_UNIT;
+  currentUnitSetAt = 0;
 }
 function syncedExtras(){
-  return { cardStats, diary, srs };
+  return { cardStats, diary, srs, currentUnit, currentUnitSetAt, checkpoints };
 }
 function learnProgressPayload(){
   return {
@@ -3374,12 +3425,13 @@ function practiceIndices(cat){
     if(!inPracticeTab(x)) return false;
     return cat === "New" ? x.isNew :
       cat === "Trouble" ? isTrouble(x.id) :
+      chipUnit(cat) ? x.unit === chipUnit(cat) :
       cat === "All Grammar" ? x.cat !== "Texting" :
       x.cat === cat;
   });
 }
 CHIP_ROWS.practiceFilters = practiceIndices;
-const practiceCategories = ["New", "Trouble", "All Grammar",
+const practiceCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar",
   ...new Set([...DECK.map(c => c.cat), ...SENTENCES.map(s => s.cat)])];
 
 function buildPracticeTabs(){
@@ -3985,24 +4037,52 @@ document.getElementById('modeDiaryBtn').addEventListener('click', () => {
 // review), Nuovo (6 unseen cards), Pratica (Listen and Build) and Dillo (a
 // diary entry). Today's session is kept on this device, so leaving and
 // coming back the same day resumes at the same step and card.
+// The path, from docs/lesson-map.md: what each unit covers, its Learn
+// categories, the lessons that taught it, and Dillo's prompt for it.
 const UNITS = [null,
   {name: "Chi sono", goal: "introduce myself and describe people",
+    grammar: "essere, avere, articles, gender and plurals, adjective agreement, numbers, possessives",
+    cats: ["Essere", "Avere", "Articles", "Plurals", "Adjectives", "Possessives", "Numbers", "Phrases"], lessons: [1, 2, 14],
     prompt: ["Chi sei? Scrivi il tuo nome, di dove sei e che lavoro fai.", "Who are you? Write your name, where you're from and what you do."]},
   {name: "La mia giornata", goal: "describe my normal day",
+    grammar: "regular present: -are, -ere, -ire (and -isc), linking words",
+    cats: ["-are verbs", "-ere verbs", "-ire verbs", "Connectors", "Combined", "Food"], lessons: [3, 4, 8],
     prompt: ["Com'è la tua giornata normale? Usa lavoro, mangio, dormo.", "What's your normal day like? Use lavoro, mangio, dormo."]},
   {name: "Domande", goal: "ask and answer questions",
+    grammar: "question words",
+    cats: ["Question Words"], lessons: [5],
     prompt: ["Scrivi tre domande per un amico. Usa dove, quando, perché.", "Write three questions for a friend. Use dove, quando, perché."]},
   {name: "I verbi di ogni giorno", goal: "use the everyday irregular verbs",
+    grammar: "andare, fare, sapere, stare, avere idioms (fame, sete, fretta, sonno)",
+    cats: ["Andare", "Fare", "Sapere", "Stare (present)", "Avere idioms"], lessons: [6, 7, 8],
     prompt: ["Cosa fai il sabato? Usa vado, faccio, sto e ho fame.", "What do you do on Saturdays? Use vado, faccio, sto and ho fame."]},
   {name: "Voglio, posso, devo", goal: "say what I want, can, must, like",
+    grammar: "volere, potere, dovere + infinitive, piacere",
+    cats: ["Volere", "Potere", "Dovere", "Piacere"], lessons: [7, 10, 13],
     prompt: ["Cosa vuoi, puoi e devi fare questa settimana? Usa voglio, posso, devo e mi piace.", "What do you want to, can and have to do this week? Use voglio, posso, devo and mi piace."]},
   {name: "Dove, con chi", goal: "say where, with whom, for what",
+    grammar: "simple prepositions: a, in, di, da, con, per, su, fra/tra, senza",
+    cats: ["Prepositions"], lessons: [9, 10, 11],
     prompt: ["Dove vai questa settimana, e con chi? Usa a, in, da, con, per.", "Where are you going this week, and with whom? Use a, in, da, con, per."]},
   {name: "Cosa ho fatto", goal: "talk about the past and right now",
+    grammar: "passato prossimo with avere, then essere (La Casa di Essere), agreement, reflexives; stare + gerund; three tenses side by side",
+    cats: ["Passato Prossimo", "Passato Essere", "Stare (gerund cards)"], lessons: [6, 9, 10, 12, 15],
     prompt: ["Cosa hai fatto ieri? Usa sono andato/a e ho mangiato.", "What did you do yesterday? Use sono andato/a and ho mangiato."]},
 ];
+const LESSONS = {
+  1: ["Aug 13", "Presentarsi, essere"], 2: ["Aug 20", "Presentarsi, avere"], 3: ["Aug 27", "-are verbs"],
+  4: ["Sep 3", "Verbi regolari -are -ere -ire"], 5: ["Oct 7", "Parole interrogative"],
+  6: ["Oct 12", "Passato, fare, andare, essere, avere"], 7: ["Oct 19", "Fare, andare, avere"],
+  8: ["Oct 29", "Review: -are -ere -ire, fare, avere"], 9: ["Nov 2", "Preposizioni semplici"],
+  10: ["Nov 12", "Le preposizioni"], 11: ["Nov 17", "Gerundio, preposizioni, presentarsi"],
+  12: ["Nov 29", "Three tenses"], 13: ["Dec 5", "Volere e potere"], 14: ["Dec 13", "Articoli determinativi"],
+  15: ["Dec 18", "La Casa di Essere"],
+};
 const UNIT_NUMBERS = [1, 2, 3, 4, 5, 6, 7];
-let currentUnit = 7;
+// Units 1 to 6 have all been taught; the path starts where the lessons are.
+const DEFAULT_UNIT = 7;
+let currentUnit = DEFAULT_UNIT;
+let currentUnitSetAt = 0; // ms; the later pick wins across devices
 
 const OGGI_KEY = 'italian-oggi';
 const OGGI_STEPS = ["Ripasso", "Nuovo", "Pratica", "Dillo"];
@@ -4145,6 +4225,8 @@ function renderOggi(){
     return;
   }
   oggiWaiting = false;
+  document.querySelector('#oggiMode .oggi-top').hidden = !!oggiView;
+  if(oggiView){ practiceHost = null; renderPercorsoView(wrap); return; }
   if(!oggi) oggi = readOggi();
   if(oggi.date !== todayStr()) oggi = freshOggi();
   if(oggi.items === null) startOggiStep(oggi.step);
@@ -4390,7 +4472,214 @@ function renderOggiDone(wrap){
   };
 }
 
+/* ---------- IL PERCORSO: the path through the units ---------- */
+// Nothing is locked. The current unit feeds Oggi's Nuovo, Pratica and
+// Dillo; any unit can be made current. A checkpoint (15 mixed questions,
+// 80% to pass) marks a unit done; passing the current one moves on to the
+// lowest unit not yet passed. currentUnit and checkpoints ({unit: {passed,
+// best, date}}) are synced in the progress doc.
+const CHECKPOINT_SIZE = 15, CHECKPOINT_PASS = 80, CHECKPOINT_READY = 80;
+let checkpoints = {};
+// null = today's session; {kind: 'path'}, {kind: 'unit', unit} or
+// {kind: 'checkpoint', unit, items, pos, right} = the Percorso screens.
+let oggiView = null;
+
+function cleanCheckpoints(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object') return out;
+  UNIT_NUMBERS.forEach(u => {
+    const c = raw[u];
+    if(!c || typeof c !== 'object') return;
+    out[u] = {passed: !!c.passed, best: Math.max(0, Math.min(100, Math.round(Number(c.best) || 0))),
+      date: /^\d{4}-\d\d-\d\d$/.test(c.date) ? c.date : ''};
+  });
+  return out;
+}
+// Device + account: passed on either counts, the best score, the later date.
+function mergeCheckpoints(a, b){
+  const x = cleanCheckpoints(a), y = cleanCheckpoints(b), out = {...x};
+  Object.entries(y).forEach(([u, c]) => {
+    const t = out[u];
+    out[u] = t ? {passed: t.passed || c.passed, best: Math.max(t.best, c.best), date: t.date > c.date ? t.date : c.date} : c;
+  });
+  return out;
+}
+function unitPassed(u){
+  return !!(checkpoints[u] && checkpoints[u].passed);
+}
+// Share of a unit's cards in box 2 or higher.
+function unitPct(u){
+  const idx = deckIndices(`Unit ${u}`);
+  return idx.length ? Math.round(100 * idx.filter(i => srsBox(cardId(i)) >= 2).length / idx.length) : 0;
+}
+function setCurrentUnit(u){
+  currentUnit = u;
+  currentUnitSetAt = Date.now();
+  if(progressLoaded) saveLearnProgress();
+}
+function shortDate(dateStr){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+}
+function openPercorso(view){
+  oggiView = view;
+  renderOggi();
+}
+
+function renderPercorsoView(wrap){
+  if(oggiView.kind === 'checkpoint') renderCheckpoint(wrap);
+  else if(oggiView.kind === 'unit') renderUnit(wrap, oggiView.unit);
+  else renderPath(wrap);
+  window.scrollTo(0, 0);
+}
+function pathHead(title, backLabel){
+  return `<div class="path-head"><h2>${escapeHTML(title)}</h2>` +
+    `<button type="button" class="oggi-link" id="pathBackBtn">&larr; ${escapeHTML(backLabel)}</button></div>`;
+}
+
+// The list of units: goal, a bar (cards in box 2 or higher) and a state.
+function renderPath(wrap){
+  wrap.innerHTML = pathHead('Il Percorso', 'Oggi') + '<div id="pathList"></div>';
+  document.getElementById('pathBackBtn').onclick = () => openPercorso(null);
+  const list = document.getElementById('pathList');
+  UNIT_NUMBERS.forEach(u => {
+    const unit = UNITS[u], pct = unitPct(u), passed = unitPassed(u);
+    const state = u === currentUnit ? 'current' : passed ? 'done' : 'open';
+    const ready = !passed && pct >= CHECKPOINT_READY;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `path-unit ${state}`;
+    btn.innerHTML = `
+      <span class="path-row"><span class="path-num">Unit ${u}</span>
+        <span class="path-state ${state}">${state === 'current' && passed ? 'current ✓' : state}</span></span>
+      <span class="path-name">${escapeHTML(unit.name)}</span>
+      <span class="path-goal">I can ${escapeHTML(unit.goal)}.</span>
+      <span class="path-bar"><span style="width:${pct}%"></span></span>
+      <span class="path-meta"><span>${pct}% in box 2+</span>${ready ? '<span class="path-ready">Checkpoint ready</span>'
+        : checkpoints[u] ? `<span>Best ${checkpoints[u].best}%</span>` : ''}</span>`;
+    btn.onclick = () => openPercorso({kind: 'unit', unit: u});
+    list.appendChild(btn);
+  });
+}
+
+// One unit: what it covers, where it was taught, and what to do with it.
+function renderUnit(wrap, u){
+  const unit = UNITS[u], pct = unitPct(u), cp = checkpoints[u];
+  const nCards = deckIndices(`Unit ${u}`).length, nSentences = sentenceIndices(`Unit ${u}`).length;
+  const lessons = unit.lessons.map(n => `<li><b>Lezione ${n}</b> · ${LESSONS[n][0]} · ${escapeHTML(LESSONS[n][1])}</li>`).join('');
+  wrap.innerHTML = pathHead(`Unit ${u}`, 'Percorso') + `
+    <div class="learn-card unit-detail">
+      <div class="learn-tag">${u === currentUnit ? 'Current unit' : unitPassed(u) ? 'Done' : 'Open'}</div>
+      <div class="learn-prompt">${escapeHTML(unit.name)}</div>
+      <p class="path-goal">I can ${escapeHTML(unit.goal)}.</p>
+      <span class="path-bar"><span style="width:${pct}%"></span></span>
+      <div class="path-meta"><span>${pct}% of ${nCards} cards in box 2+</span><span>${nSentences} sentences</span></div>
+      <h3>Grammar</h3><p>${escapeHTML(unit.grammar)}</p>
+      <h3>Categories</h3><p>${unit.cats.map(escapeHTML).join(' · ')}</p>
+      <h3>Lessons</h3><ul>${lessons}</ul>
+      <h3>Checkpoint</h3>
+      <p>${cp ? `${cp.passed ? 'Passed' : 'Not passed yet'}. Best ${cp.best}%, last taken ${shortDate(cp.date)}.`
+        : `Not taken yet. ${CHECKPOINT_SIZE} mixed questions; ${CHECKPOINT_PASS}% marks the unit done.`}
+        ${!unitPassed(u) && pct >= CHECKPOINT_READY ? ' You are ready for it.' : ''}</p>
+    </div>
+    <div class="unit-actions">
+      <button class="ctrl-btn" id="unitStudyBtn">Study this unit</button>
+      <button class="ctrl-btn secondary" id="unitCheckpointBtn">Take the checkpoint</button>
+      ${u === currentUnit ? '' : '<button class="ctrl-btn secondary" id="unitCurrentBtn">Make this my current unit</button>'}
+    </div>`;
+  document.getElementById('pathBackBtn').onclick = () => openPercorso({kind: 'path'});
+  document.getElementById('unitStudyBtn').onclick = () => studyInLearn(`Unit ${u}`);
+  document.getElementById('unitCheckpointBtn').onclick = () => openPercorso({kind: 'checkpoint', unit: u, items: pickCheckpoint(u), pos: 0, right: 0});
+  const makeCurrent = document.getElementById('unitCurrentBtn');
+  if(makeCurrent) makeCurrent.onclick = () => { setCurrentUnit(u); renderOggi(); };
+}
+
+// 15 questions from the unit: one Build, the rest cards alternating
+// multiple choice and typed (typed only where the answer is short).
+function pickCheckpoint(u){
+  const buildable = x => { const n = buildTokens(x.it).length; return n >= 3 && n <= 10; };
+  const build = shuffle(PRACTICE_ITEMS.filter(x => x.unit === u && buildable(x)))[0];
+  const typeable = i => wordCount(DECK[i].back) <= 3 && DECK[i].kind !== "rule";
+  const cards = shuffle(deckIndices(`Unit ${u}`)).slice(0, CHECKPOINT_SIZE - (build ? 1 : 0));
+  const items = cards.map((i, k) => ({id: cardId(i), mc: k % 2 === 0 || !typeable(i)}));
+  if(build) items.splice(Math.floor(items.length / 2), 0, {id: build.id, build: true});
+  return items;
+}
+function checkpointAnswer(id, right){
+  const cp = oggiView;
+  const undoResult = recordResult(id, right);
+  if(right){ bumpGoal(); cp.right++; }
+  cp.pos++;
+  return () => { undoResult(); if(right) cp.right--; cp.pos--; };
+}
+function renderCheckpoint(wrap){
+  const cp = oggiView;
+  if(cp.pos >= cp.items.length){ renderCheckpointResult(wrap); return; }
+  const q = cp.items[cp.pos];
+  wrap.innerHTML = pathHead(`Checkpoint · Unit ${cp.unit}`, 'Stop') +
+    `<div class="oggi-status"><span>Question ${cp.pos + 1} of ${cp.items.length}</span><span>${cp.right} right</span></div>
+    <div id="oggiBody"></div>`;
+  document.getElementById('pathBackBtn').onclick = () => openPercorso({kind: 'unit', unit: cp.unit});
+  const body = document.getElementById('oggiBody');
+  if(q.build){
+    practiceHost = {wrapId: 'oggiBody', result: (x, right) => checkpointAnswer(x.id, right), next: renderOggi};
+    practiceAnswered = false;
+    document.getElementById('practiceWrap').innerHTML = '';
+    practiceInitialized = false;
+    renderBuild(PRACTICE_BY_ID.get(q.id));
+    return;
+  }
+  askCard(body, DECK_BY_ID.get(q.id), q.mc, {answer: right => checkpointAnswer(q.id, right), next: renderOggi});
+}
+function renderCheckpointResult(wrap){
+  const cp = oggiView, u = cp.unit;
+  const pct = Math.round(100 * cp.right / cp.items.length);
+  const passed = pct >= CHECKPOINT_PASS;
+  if(!cp.saved){
+    cp.saved = true;
+    const prev = checkpoints[u] || {passed: false, best: 0};
+    checkpoints[u] = {passed: prev.passed || passed, best: Math.max(prev.best, pct), date: todayStr()};
+    if(passed && u === currentUnit){
+      const next = UNIT_NUMBERS.find(n => !unitPassed(n));
+      if(next) setCurrentUnit(next);
+    }
+    if(progressLoaded) saveLearnProgress();
+  }
+  wrap.innerHTML = pathHead(`Checkpoint · Unit ${u}`, 'Percorso') + `
+    <div class="learn-card round-complete">
+      <h2>${passed ? `Unit ${u} done! 🎉` : 'Not yet'}</h2>
+      <div class="learn-stats">
+        <div class="learn-stat"><div class="num">${cp.right} / ${cp.items.length}</div><div class="lbl">Right</div></div>
+        <div class="learn-stat ${passed ? 'mastered' : 'learning'}"><div class="num">${pct}%</div><div class="lbl">Score</div></div>
+        <div class="learn-stat"><div class="num">${checkpoints[u].best}%</div><div class="lbl">Best</div></div>
+      </div>
+      <p>${passed ? `${UNITS[u].name}: passed. Current unit: ${currentUnit}, ${escapeHTML(UNITS[currentUnit].name)}.`
+        : `${CHECKPOINT_PASS}% passes. Study the unit a little more, then try again.`}</p>
+      <div class="controls">
+        <button class="ctrl-btn secondary" id="cpAgainBtn">Try again</button>
+        <button class="ctrl-btn" id="cpDoneBtn">Back to the path</button>
+      </div>
+    </div>`;
+  document.getElementById('pathBackBtn').onclick = () => openPercorso({kind: 'path'});
+  document.getElementById('cpDoneBtn').onclick = () => openPercorso({kind: 'path'});
+  document.getElementById('cpAgainBtn').onclick = () => openPercorso({kind: 'checkpoint', unit: u, items: pickCheckpoint(u), pos: 0, right: 0});
+}
+
+// "Study this unit": Learn, filtered to the unit's chip.
+function studyInLearn(cat){
+  setMode('learn');
+  learnActiveCat = cat;
+  buildLearnFilters();
+  initLearnRound();
+  learnInitialized = true;
+  const chip = document.querySelector(`#learnFilters .filter-btn[data-cat="${cat}"]`);
+  if(chip) chip.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+
+document.getElementById('percorsoBtn').addEventListener('click', () => openPercorso({kind: 'path'}));
 document.getElementById('modeOggiBtn').addEventListener('click', () => {
+  // The tab goes back to today's session, unless a checkpoint is under way.
+  if(oggiView && oggiView.kind !== 'checkpoint') oggiView = null;
   setMode('oggi');
   renderOggi();
 });
