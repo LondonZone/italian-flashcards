@@ -556,6 +556,35 @@
   .reveal-en{font-size:12px; color:#4a5b68; margin-top:4px;}
   .reveal-it mark{background:#f3c9bd; color:#8a3a28; border-radius:2px; padding:0 2px;}
 
+  /* OGGI */
+  .oggi-top{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .oggi-steps{display:flex; flex:1; list-style:none; margin:0; padding:0;}
+  .oggi-steps li{
+    flex:1; position:relative; display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:#8a8474;
+  }
+  /* The line joining each dot to the one before it */
+  .oggi-steps li + li::before{
+    content:''; position:absolute; top:6px; right:50%; width:100%; height:1.5px; background:var(--line);
+  }
+  .oggi-dot{position:relative; z-index:1; width:13px; height:13px; border-radius:50%; border:1.5px solid var(--chip-line); background:var(--paper);}
+  .oggi-steps li.done .oggi-dot{background:var(--sage); border-color:var(--sage);}
+  .oggi-steps li.skipped .oggi-dot{background:var(--line);}
+  .oggi-steps li.current{color:var(--navy); font-weight:700;}
+  .oggi-steps li.current .oggi-dot{background:var(--rust); border-color:var(--rust); box-shadow:0 0 0 3px rgba(181,72,47,0.18);}
+  .oggi-status{display:flex; justify-content:space-between; gap:10px; font-size:11px; color:#5a6b78; margin-bottom:10px;}
+  .oggi-note{margin-bottom:14px;}
+  .oggi-skip{
+    display:block; margin:12px auto 0; padding:10px; min-height:40px; background:none; border:none; cursor:pointer;
+    font-family:'Space Mono', monospace; font-size:11.5px; color:#5a6b78; text-decoration:underline;
+  }
+  .oggi-flash .answer{margin-top:4px;}
+  .oggi-flash .note{margin-top:6px;}
+  .oggi-done .learn-stats{margin:18px 0;}
+  .oggi-done .controls{flex-wrap:wrap;}
+  /* Oggi picks Dictation or Meaning itself */
+  #oggiMode .seg{display:none;}
+
   @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
 
   /* PHONES */
@@ -601,12 +630,16 @@
     .conj-table{font-size:12px;}
     .conj-table th, .conj-table td{padding:4px 6px;}
   }
+  /* Seven tabs on one line on the narrowest phones */
+  @media (max-width: 400px){
+    .mode-btn{font-size:11.5px; padding:12px 4px 10px;}
+  }
 </style>
 </head>
 <body>
 <header class="band">
   <div class="band-in">
-    <div class="eyebrow">Lezioni 1&ndash;14 &middot; A1</div>
+    <div class="eyebrow">Lezioni 1&ndash;15 &middot; A1</div>
     <h1>Italiano con David</h1>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
     <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today and your streak of days the goal was met. Tap to change the target.">
@@ -618,7 +651,8 @@
 
 <div class="wrap">
   <nav class="mode-toggle">
-    <button class="mode-btn active" id="modeCardsBtn">Cards</button>
+    <button class="mode-btn active" id="modeOggiBtn">Oggi</button>
+    <button class="mode-btn" id="modeCardsBtn">Cards</button>
     <button class="mode-btn" id="modeQuizBtn">Fill in</button>
     <button class="mode-btn" id="modeLearnBtn">Learn</button>
     <button class="mode-btn" id="modeMixerBtn">Verbs</button>
@@ -626,8 +660,16 @@
     <button class="mode-btn" id="modeDiaryBtn">Diary</button>
   </nav>
 
+  <!-- OGGI: one daily session in four steps -->
+  <div id="oggiMode">
+    <div class="oggi-top">
+      <ol class="oggi-steps" id="oggiSteps" aria-label="Today's steps"></ol>
+    </div>
+    <div id="oggiWrap"></div>
+  </div>
+
   <!-- FLASHCARD MODE -->
-  <div id="cardsMode">
+  <div id="cardsMode" style="display:none;">
     <div class="filters" id="filters"></div>
 
     <div class="deck-status">
@@ -1807,7 +1849,7 @@ const SENTENCES = [
 ];
 
 /* ---------- SHARED STATE ---------- */
-let mode = "cards";
+let mode = "oggi";
 
 function shuffle(arr){
   for(let i = arr.length - 1; i > 0; i--){
@@ -2894,6 +2936,7 @@ async function loadLearnProgress(){
   if(mode === 'diary') renderDiary();
   progressLoaded = true;
   if(srsMigrated) saveLearnProgress();
+  if(mode === 'oggi' && oggiWaiting) renderOggi();
 }
 
 async function resetLearnProgress(){
@@ -3288,7 +3331,7 @@ const PRACTICE_ITEMS = (() => {
     items.push(item);
   };
   SENTENCES.forEach((s, i) => add({
-    id: sentenceId(i), cat: s.cat, isNew: SENTENCE_NEW_DATES.has(s.added),
+    id: sentenceId(i), cat: s.cat, unit: s.unit, isNew: SENTENCE_NEW_DATES.has(s.added),
     it: s.text.replace('___', s.answer[0]), en: stripHints(s.translation),
   }));
   DECK.forEach((c, i) => {
@@ -3299,7 +3342,7 @@ const PRACTICE_ITEMS = (() => {
     if(wordCount(it) < 2) return;
     // "OK! / Agreed." pairs with "Va bene! / D'accordo.": take the first of each.
     const en = stripHints(itParts.length === enParts.length ? enParts[0] : c.front);
-    add({id: cardId(i), cat: c.cat, isNew: DECK_NEW_DATES.has(c.added), it, en});
+    add({id: cardId(i), cat: c.cat, unit: c.unit, isNew: DECK_NEW_DATES.has(c.added), it, en});
   });
   return items;
 })();
@@ -3314,6 +3357,10 @@ let practiceAttempted = 0;
 let practiceAnswered = false;
 let practiceInitialized = false;
 let listenKind = "dictation"; // "dictation" | "meaning"
+// Oggi (and a unit checkpoint) borrow the Listen and Build renderers. While
+// one does, practiceHost says where to draw and takes the result and the
+// move on: {wrapId, result(item, right) -> undo, next()}. null = the Practice tab.
+let practiceHost = null;
 
 // Items the current tab can use: Build takes sentences of 3 to 10 words.
 function inPracticeTab(item){
@@ -3388,6 +3435,7 @@ function renderPractice(){
   else renderBuild(item);
 }
 function nextPractice(){
+  if(practiceHost){ practiceHost.next(); return; }
   if(practiceOrder.length === 0) return;
   practicePos = (practicePos + 1) % practiceOrder.length;
   renderPractice();
@@ -3396,14 +3444,18 @@ function nextPractice(){
 // the trouble stats, used by "I was right".
 function practiceResult(item, right){
   practiceAnswered = true;
+  if(practiceHost) return practiceHost.result(item, right);
   practiceAttempted++;
   if(right){ practiceScore++; bumpGoal(); }
   updatePracticeStatus();
   return recordResult(item.id, right);
 }
 // The card shell every Practice tab uses: category tag, then the tab's body.
+function practiceWrapId(){
+  return practiceHost ? practiceHost.wrapId : 'practiceWrap';
+}
 function practiceCard(item, bodyHTML, buttonsHTML){
-  document.getElementById('practiceWrap').innerHTML = `
+  document.getElementById(practiceWrapId()).innerHTML = `
     <div class="learn-card">
       <div class="learn-tag">${escapeHTML(item.cat)}</div>
       ${bodyHTML}
@@ -3482,7 +3534,7 @@ function renderListen(item){
     ? `<button class="ctrl-btn" id="practiceNextBtn">Check</button>`
     : `<button class="ctrl-btn" id="practiceNextBtn" disabled>Next &rarr;</button>`);
 
-  document.querySelectorAll('#practiceWrap .seg button').forEach(b => {
+  document.querySelectorAll(`#${practiceWrapId()} .seg button`).forEach(b => {
     // Switching after answering moves on, so one sentence never counts twice.
     b.onclick = () => {
       if(listenKind === b.dataset.k) return;
@@ -3513,8 +3565,8 @@ function renderListen(item){
         override.textContent = 'I was right';
         override.addEventListener('click', () => {
           undo();
-          recordResult(item.id, true);
-          practiceScore++; bumpGoal(); updatePracticeStatus();
+          if(practiceHost) practiceHost.result(item, true);
+          else { recordResult(item.id, true); practiceScore++; bumpGoal(); updatePracticeStatus(); }
           input.classList.replace('incorrect', 'correct');
           feedback.classList.replace('incorrect', 'correct');
           feedback.querySelector('.verdict').textContent = 'Counted as correct.';
@@ -3696,6 +3748,7 @@ function renderBuild(item){
 }
 
 const MODE_PANELS = {
+  oggi: ['modeOggiBtn', 'oggiMode'],
   cards: ['modeCardsBtn', 'cardsMode'],
   quiz: ['modeQuizBtn', 'quizMode'],
   learn: ['modeLearnBtn', 'learnMode'],
@@ -3704,6 +3757,12 @@ const MODE_PANELS = {
   diary: ['modeDiaryBtn', 'diaryMode'],
 };
 function setMode(newMode){
+  // Leaving Oggi: hand the Practice renderers back and clear Oggi's screen,
+  // so its element ids never shadow the Practice tab's.
+  if(mode === 'oggi' && newMode !== 'oggi'){
+    practiceHost = null;
+    document.getElementById('oggiWrap').innerHTML = '';
+  }
   mode = newMode;
   Object.entries(MODE_PANELS).forEach(([key, [btnId, panelId]]) => {
     document.getElementById(btnId).classList.toggle('active', mode === key);
@@ -3921,6 +3980,425 @@ document.getElementById('modeDiaryBtn').addEventListener('click', () => {
   renderDiary();
 });
 
+/* ---------- OGGI: one daily session ---------- */
+// The same four steps every day, about 15 minutes: Ripasso (cards due for
+// review), Nuovo (6 unseen cards), Pratica (Listen and Build) and Dillo (a
+// diary entry). Today's session is kept on this device, so leaving and
+// coming back the same day resumes at the same step and card.
+const UNITS = [null,
+  {name: "Chi sono", goal: "introduce myself and describe people",
+    prompt: ["Chi sei? Scrivi il tuo nome, di dove sei e che lavoro fai.", "Who are you? Write your name, where you're from and what you do."]},
+  {name: "La mia giornata", goal: "describe my normal day",
+    prompt: ["Com'è la tua giornata normale? Usa lavoro, mangio, dormo.", "What's your normal day like? Use lavoro, mangio, dormo."]},
+  {name: "Domande", goal: "ask and answer questions",
+    prompt: ["Scrivi tre domande per un amico. Usa dove, quando, perché.", "Write three questions for a friend. Use dove, quando, perché."]},
+  {name: "I verbi di ogni giorno", goal: "use the everyday irregular verbs",
+    prompt: ["Cosa fai il sabato? Usa vado, faccio, sto e ho fame.", "What do you do on Saturdays? Use vado, faccio, sto and ho fame."]},
+  {name: "Voglio, posso, devo", goal: "say what I want, can, must, like",
+    prompt: ["Cosa vuoi, puoi e devi fare questa settimana? Usa voglio, posso, devo e mi piace.", "What do you want to, can and have to do this week? Use voglio, posso, devo and mi piace."]},
+  {name: "Dove, con chi", goal: "say where, with whom, for what",
+    prompt: ["Dove vai questa settimana, e con chi? Usa a, in, da, con, per.", "Where are you going this week, and with whom? Use a, in, da, con, per."]},
+  {name: "Cosa ho fatto", goal: "talk about the past and right now",
+    prompt: ["Cosa hai fatto ieri? Usa sono andato/a e ho mangiato.", "What did you do yesterday? Use sono andato/a and ho mangiato."]},
+];
+const UNIT_NUMBERS = [1, 2, 3, 4, 5, 6, 7];
+let currentUnit = 7;
+
+const OGGI_KEY = 'italian-oggi';
+const OGGI_STEPS = ["Ripasso", "Nuovo", "Pratica", "Dillo"];
+const OGGI_REVIEW_CAP = 20, OGGI_NEW = 6, OGGI_NEW_CURRENT = 4, OGGI_LISTEN = 4, OGGI_BUILD = 3;
+const DECK_BY_ID = new Map(DECK.map((c, i) => [cardId(i), i]));
+const PRACTICE_BY_ID = new Map(PRACTICE_ITEMS.map(x => [x.id, x]));
+// {date, step (0-3, 4 = finished), marks[step] ('done' | 'skipped' | 'empty'),
+//  items (this step's card ids, or {id, kind} in Pratica), pos, phase (Nuovo:
+//  'front' | 'back' | 'ask'), note, draft, diaryId, stats}
+let oggi = null;
+let oggiWaiting = false; // showing "loading" until saved progress is in
+
+function freshOggi(){
+  return {date: todayStr(), step: 0, marks: [], items: null, pos: 0, phase: 'front', note: '', draft: '',
+    diaryId: null, stats: {reviewed: 0, fresh: 0, right: 0, total: 0}};
+}
+function readOggi(){
+  try{
+    const o = JSON.parse(localStorage.getItem(OGGI_KEY));
+    if(o && o.date === todayStr() && o.stats && Array.isArray(o.marks)) return o;
+  }catch(err){ /* start a fresh session */ }
+  return freshOggi();
+}
+function saveOggi(){
+  try{ localStorage.setItem(OGGI_KEY, JSON.stringify(oggi)); }catch(err){ /* resumes within this visit only */ }
+}
+
+// Ripasso: every card due today or earlier, oldest due date first.
+function pickRipasso(){
+  const today = todayStr();
+  const due = i => srs[cardId(i)].due;
+  return DECK.map((c, i) => i).filter(i => srs[cardId(i)] && due(i) <= today)
+    .sort((a, b) => due(a).localeCompare(due(b)) || srsBox(cardId(a)) - srsBox(cardId(b)))
+    .slice(0, OGGI_REVIEW_CAP).map(cardId);
+}
+// Never answered anywhere and not in a Learn round.
+function isUnseen(i){
+  const id = cardId(i);
+  return !srs[id] && !cardStats[id] && !learnMasteredSet.has(i) && !learnSeenOnceSet.has(i);
+}
+// A unit's unseen cards in the order Pablo taught them: by lesson, then
+// deck order; extras that came from no lesson (Texting, Numbers...) last.
+function unseenIn(unit){
+  const lesson = i => DECK[i].lesson || 99;
+  return DECK.map((c, i) => i).filter(i => DECK[i].unit === unit && isUnseen(i))
+    .sort((a, b) => lesson(a) - lesson(b) || a - b);
+}
+// Nuovo: 4 from the current unit and 2 from the earliest other unit with
+// unseen cards, so gaps in earlier units get closed. Short on either side,
+// the rest comes from whatever is unseen, lowest unit first.
+function pickNuovo(){
+  const current = unseenIn(currentUnit);
+  const backfillUnit = UNIT_NUMBERS.find(u => u !== currentUnit && unseenIn(u).length);
+  const backfill = backfillUnit ? unseenIn(backfillUnit) : [];
+  const picks = [...current.slice(0, OGGI_NEW_CURRENT), ...backfill.slice(0, OGGI_NEW - OGGI_NEW_CURRENT)];
+  const rest = [...current, ...backfill, ...UNIT_NUMBERS.flatMap(unseenIn)];
+  for(const i of rest){
+    if(picks.length >= OGGI_NEW) break;
+    if(!picks.includes(i)) picks.push(i);
+  }
+  return picks.map(cardId);
+}
+// Pratica: 4 Listen (Dictation, Meaning, Dictation, Meaning) and 3 Build,
+// from sentences in the current unit and the one before it.
+function pickPratica(){
+  const units = [currentUnit, currentUnit - 1];
+  const pool = shuffle(PRACTICE_ITEMS.filter(x => units.includes(x.unit)));
+  const buildable = x => { const n = buildTokens(x.it).length; return n >= 3 && n <= 10; };
+  const build = pool.filter(buildable).slice(0, OGGI_BUILD);
+  const listen = pool.filter(x => !build.includes(x)).slice(0, OGGI_LISTEN);
+  return [...listen.map((x, k) => ({id: x.id, kind: k % 2 ? 'meaning' : 'dictation'})),
+    ...build.map(x => ({id: x.id, kind: 'build'}))];
+}
+const OGGI_EMPTY_NOTES = [
+  "Ripasso: nothing is due for review today.",
+  "Nuovo: every card has been seen already.",
+  "Pratica: no sentences for this unit yet.",
+];
+function startOggiStep(step){
+  oggi.step = step; oggi.pos = 0; oggi.phase = 'front';
+  oggi.items = step === 0 ? pickRipasso() : step === 1 ? pickNuovo() : step === 2 ? pickPratica() : [];
+  if(step < 3 && oggi.items.length === 0){
+    oggi.marks[step] = 'empty';
+    oggi.note = (oggi.note ? oggi.note + ' ' : '') + OGGI_EMPTY_NOTES[step];
+    startOggiStep(step + 1);
+    return;
+  }
+  saveOggi();
+}
+function finishOggiStep(mark){
+  oggi.marks[oggi.step] = mark;
+  oggi.note = '';
+  startOggiStep(oggi.step + 1);
+  renderOggi();
+}
+// Records one graded answer in today's session (trouble stats, review box,
+// daily goal) and moves the session on. The undo is for "I was right".
+function oggiAnswer(id, right, counter){
+  const undoResult = recordResult(id, right);
+  if(right) bumpGoal();
+  const s = oggi.stats;
+  s.total++; if(right) s.right++;
+  if(counter) s[counter]++;
+  oggi.note = '';
+  oggi.pos++; oggi.phase = 'front';
+  saveOggi();
+  return () => {
+    undoResult();
+    s.total--; if(right) s.right--;
+    if(counter) s[counter]--;
+    oggi.pos--;
+    saveOggi();
+  };
+}
+
+function renderOggiSteps(){
+  document.getElementById('oggiSteps').innerHTML = OGGI_STEPS.map((label, k) => {
+    const mark = oggi && oggi.marks[k];
+    const cls = mark === 'skipped' ? 'skipped' : mark ? 'done' : (oggi && k === oggi.step ? 'current' : '');
+    return `<li class="${cls}"><span class="oggi-dot"></span>${label}</li>`;
+  }).join('');
+}
+// Status line, note, an empty body for the step, and the skip link.
+function oggiShell(wrap, left, right){
+  wrap.innerHTML = `
+    ${oggi.note ? `<div class="feedback show neutral oggi-note">${escapeHTML(oggi.note)}</div>` : ''}
+    <div class="oggi-status"><span>${escapeHTML(left)}</span><span>${escapeHTML(right)}</span></div>
+    <div id="oggiBody"></div>
+    <button type="button" class="oggi-skip" id="oggiSkipBtn">Skip ${OGGI_STEPS[oggi.step]}</button>`;
+  document.getElementById('oggiSkipBtn').onclick = () => finishOggiStep('skipped');
+  return document.getElementById('oggiBody');
+}
+
+function renderOggi(){
+  const wrap = document.getElementById('oggiWrap');
+  if(!progressLoaded){
+    oggiWaiting = true;
+    renderOggiSteps();
+    wrap.innerHTML = '<div class="empty">Loading your saved progress...</div>';
+    return;
+  }
+  oggiWaiting = false;
+  if(!oggi) oggi = readOggi();
+  if(oggi.date !== todayStr()) oggi = freshOggi();
+  if(oggi.items === null) startOggiStep(oggi.step);
+  practiceHost = null;
+  // Cards removed from the deck since this session started are passed over.
+  const known = it => oggi.step === 2 ? PRACTICE_BY_ID.has(it.id) : DECK_BY_ID.has(it);
+  while(oggi.step < 3 && oggi.pos < oggi.items.length && !known(oggi.items[oggi.pos])) oggi.pos++;
+  if(oggi.step < 3 && oggi.pos >= oggi.items.length){ finishOggiStep('done'); return; }
+  renderOggiSteps();
+  [renderRipasso, renderNuovo, renderPratica, renderDillo, renderOggiDone][oggi.step](wrap);
+  window.scrollTo(0, 0);
+}
+
+// One DECK card as a question: multiple choice (the card's own `wrong`
+// options first) or typed, falling back to typed when there aren't 3
+// sensible options. answer(right) records it and returns an undo, used by
+// "I was right"; next() moves on. Shared by Oggi and the unit checkpoints.
+function askCard(box, i, asMC, {answer, next, tag}){
+  const item = DECK[i];
+  const options = asMC ? makeMCOptions(i) : null;
+  const speakText = item.it === "front" ? item.front : item.back;
+  box.innerHTML = `
+    <div class="learn-card">
+      <div class="learn-tag">${escapeHTML(tag || item.cat)}</div>
+      <div class="learn-qtype">${options ? 'Multiple choice' : 'Type the answer'}</div>
+      <div class="learn-prompt">${escapeHTML(item.front)}</div>
+      ${options ? '<div class="mc-options"></div>'
+        : '<input type="text" class="blank-input" placeholder="type in Italian..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'}
+      <div class="feedback"></div>
+    </div>
+    <div class="controls"><button class="ctrl-btn ask-next" ${options ? 'disabled>Next &rarr;' : '>Check'}</button></div>`;
+  const nextBtn = box.querySelector('.ask-next');
+  const feedback = box.querySelector('.feedback');
+  let answered = false;
+  // Verdict, the answer when it was missed, the note, and a speaker button.
+  const showFeedback = (right, showAnswer) => {
+    feedback.className = `feedback show ${right ? 'correct' : 'incorrect'}`;
+    feedback.innerHTML = `<span class="ask-verdict">${right ? 'Correct!' : showAnswer ? 'Not quite. Answer:' : 'Not quite.'}</span> ` +
+      (showAnswer ? `<span class="correct-answer">${escapeHTML(item.back)}</span> ` : '') +
+      (item.note ? `<span style="opacity:0.8">${escapeHTML(item.note)}</span>` : '');
+    const slot = document.createElement('span');
+    slot.style.marginLeft = '8px';
+    slot.appendChild(speakerButton(speakText, 'small'));
+    feedback.appendChild(slot);
+  };
+  if(options){
+    const optWrap = box.querySelector('.mc-options');
+    options.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'mc-option';
+      b.textContent = opt;
+      b.onclick = () => {
+        if(answered) return;
+        answered = true;
+        const right = normalize(opt) === normalize(item.back);
+        answer(right);
+        Array.from(optWrap.children).forEach(x => {
+          x.disabled = true;
+          if(normalize(x.textContent) === normalize(item.back)) x.classList.add('reveal-correct');
+        });
+        if(!right) b.classList.add('selected-incorrect');
+        showFeedback(right, false);
+        nextBtn.disabled = false;
+        nextBtn.focus();
+      };
+      optWrap.appendChild(b);
+    });
+    nextBtn.onclick = () => { if(answered) next(); };
+    return;
+  }
+  const input = box.querySelector('.blank-input');
+  const check = () => {
+    if(answered) return;
+    answered = true;
+    const right = normalize(input.value) === normalize(item.back);
+    const undo = answer(right);
+    input.classList.add(right ? 'correct' : 'incorrect');
+    showFeedback(right, !right);
+    if(!right){
+      const override = document.createElement('button');
+      override.type = 'button';
+      override.className = 'override-btn';
+      override.textContent = 'I was right';
+      override.addEventListener('click', () => {
+        undo();
+        answer(true);
+        input.classList.replace('incorrect', 'correct');
+        feedback.classList.replace('incorrect', 'correct');
+        feedback.querySelector('.ask-verdict').textContent = 'Counted as correct. Answer:';
+        override.remove();
+        nextBtn.focus();
+      });
+      feedback.appendChild(override);
+    }
+    nextBtn.innerHTML = 'Next &rarr;';
+    nextBtn.focus();
+  };
+  nextBtn.onclick = () => { answered ? next() : check(); };
+  input.addEventListener('keydown', e => {
+    if(e.key !== 'Enter') return;
+    e.preventDefault(); // or the same Enter "clicks" Next and skips the feedback
+    answered ? next() : check();
+  });
+  input.focus();
+}
+
+// 1. Ripasso: multiple choice until a card has been right once, typed after
+// (Learn's rule: long answers and rule cards stay multiple choice).
+function renderRipasso(wrap){
+  const i = DECK_BY_ID.get(oggi.items[oggi.pos]);
+  const item = DECK[i];
+  const box = srsBox(cardId(i));
+  const body = oggiShell(wrap, `Ripasso · ${oggi.pos + 1} of ${oggi.items.length}`, `Box ${box}`);
+  const seenRight = box >= 2 || learnMasteredSet.has(i) || learnSeenOnceSet.has(i);
+  const asMC = !seenRight || wordCount(item.back) > 3 || item.kind === "rule";
+  askCard(body, i, asMC, {answer: right => oggiAnswer(cardId(i), right, 'reviewed'), next: renderOggi});
+}
+
+// 2. Nuovo: each card as a flashcard (front, then back with audio), then
+// asked once as multiple choice.
+function renderNuovo(wrap){
+  const i = DECK_BY_ID.get(oggi.items[oggi.pos]);
+  const item = DECK[i];
+  const body = oggiShell(wrap, `Nuovo · ${oggi.pos + 1} of ${oggi.items.length}`, `Unit ${item.unit}`);
+  if(oggi.phase === 'ask'){
+    askCard(body, i, true, {answer: right => oggiAnswer(cardId(i), right, 'fresh'), next: renderOggi});
+    return;
+  }
+  const back = oggi.phase === 'back';
+  const speakText = item.it === "front" ? item.front : item.back;
+  body.innerHTML = `
+    <div class="learn-card oggi-flash">
+      <div class="learn-tag">New · ${escapeHTML(item.cat)}</div>
+      <div class="learn-prompt">${escapeHTML(item.front)}</div>
+      ${back ? `<div class="speak-row"><div class="answer">${escapeHTML(item.back)}</div><span class="flash-speak"></span></div>
+        ${item.note ? `<div class="note">${escapeHTML(item.note)}</div>` : ''}` : ''}
+    </div>
+    <div class="controls"><button class="ctrl-btn" id="oggiFlashBtn">${back ? 'Ask me &rarr;' : 'Show answer'}</button></div>`;
+  if(back) body.querySelector('.flash-speak').appendChild(speakerButton(speakText));
+  document.getElementById('oggiFlashBtn').onclick = () => {
+    oggi.phase = back ? 'ask' : 'back';
+    saveOggi();
+    renderOggi();
+    // Straight after a tap, so iPhone Safari lets it play.
+    if(!back) speakItalian(speakText);
+  };
+}
+
+// 3. Pratica: Practice's Listen and Build, drawn inside Oggi.
+function renderPratica(wrap){
+  const step = oggi.items[oggi.pos];
+  const item = PRACTICE_BY_ID.get(step.id);
+  oggiShell(wrap, `Pratica · ${oggi.pos + 1} of ${oggi.items.length}`, step.kind === 'build' ? 'Build' : 'Listen');
+  // The Practice tab redraws itself next time; its ids would clash with these.
+  document.getElementById('practiceWrap').innerHTML = '';
+  practiceInitialized = false;
+  practiceHost = {wrapId: 'oggiBody', result: (x, right) => oggiAnswer(x.id, right), next: renderOggi};
+  practiceAnswered = false;
+  if(step.kind === 'build'){ renderBuild(item); return; }
+  const keep = listenKind;
+  listenKind = step.kind;
+  renderListen(item);
+  listenKind = keep;
+}
+
+// 4. Dillo: three sentences on a prompt for the current unit's grammar,
+// saved into the Diary.
+function renderDillo(wrap){
+  const [prompt, en] = UNITS[currentUnit].prompt;
+  const body = oggiShell(wrap, 'Dillo · say it in writing', `Unit ${currentUnit}`);
+  body.innerHTML = `
+    <div class="learn-card">
+      <div class="learn-tag">Diario · ${todayStr()}</div>
+      <div class="learn-prompt diary-prompt">${escapeHTML(prompt)}</div>
+      <div class="reveal-en">${escapeHTML(en)}</div>
+      <label class="diary-label" for="oggiDiaryText">Write 3 sentences</label>
+      <textarea class="diary-text" id="oggiDiaryText" rows="5" placeholder="Ieri sono andato..." autocapitalize="sentences" spellcheck="false"></textarea>
+      <div class="feedback" id="oggiDiaryFeedback"></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn secondary" id="oggiCopyBtn">Copy for correction</button>
+      <button class="ctrl-btn" id="oggiSaveBtn">Save</button>
+    </div>`;
+  const ta = document.getElementById('oggiDiaryText');
+  const fb = document.getElementById('oggiDiaryFeedback');
+  const say = (text, kind) => { fb.className = `feedback show ${kind}`; fb.textContent = text; };
+  ta.value = oggi.draft || '';
+  ta.addEventListener('input', () => { oggi.draft = ta.value; saveOggi(); });
+  document.getElementById('oggiCopyBtn').onclick = () => {
+    const text = ta.value.trim();
+    if(!text){ say('Write something first, then copy it.', 'incorrect'); return; }
+    copyText(correctionText(prompt, text)).then(
+      () => say('Copied. Paste it to Claude or send it to Pablo.', 'correct'),
+      () => say('Could not copy on this browser. Select the text and copy it by hand.', 'incorrect'));
+  };
+  document.getElementById('oggiSaveBtn').onclick = () => {
+    const text = ta.value.trim();
+    if(!text){ say('Write something first.', 'incorrect'); return; }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    diary.unshift({id, date: todayStr(), prompt, en, text, updatedAt: Date.now()});
+    diary = mergeDiary(diary, []);
+    saveDiary();
+    bumpGoal(DIARY_GOAL_CREDIT);
+    oggi.diaryId = id;
+    oggi.draft = '';
+    finishOggiStep('done');
+  };
+}
+
+function renderOggiDone(wrap){
+  const s = oggi.stats;
+  const accuracy = s.total ? Math.round(100 * s.right / s.total) + '%' : '-';
+  const tomorrow = addDays(todayStr(), 1);
+  const dueTomorrow = DECK.filter((c, i) => srs[cardId(i)] && srs[cardId(i)].due <= tomorrow).length;
+  const skipped = OGGI_STEPS.filter((label, k) => oggi.marks[k] === 'skipped');
+  const entry = oggi.diaryId && diary.find(e => e.id === oggi.diaryId && !e.deleted);
+  dailyGoal = normalizeGoal(dailyGoal);
+  wrap.innerHTML = `
+    <div class="learn-card round-complete oggi-done">
+      <h2>Fatto per oggi 🎉</h2>
+      <div class="learn-stats">
+        <div class="learn-stat"><div class="num">${s.reviewed}</div><div class="lbl">Reviewed</div></div>
+        <div class="learn-stat"><div class="num">${s.fresh}</div><div class="lbl">New</div></div>
+        <div class="learn-stat mastered"><div class="num">${accuracy}</div><div class="lbl">Accuracy</div></div>
+      </div>
+      <p>Today's goal: ${dailyGoal.count} / ${dailyGoal.target} correct<br>
+        🔥 ${dailyGoal.streak} ${dailyGoal.streak === 1 ? 'giorno' : 'giorni'} in a row<br>
+        ${skipped.length ? `Skipped today: ${skipped.join(', ')}.<br>` : ''}
+        Due for review tomorrow: ${dueTomorrow} card${dueTomorrow === 1 ? '' : 's'}.</p>
+      <div class="controls">
+        ${entry ? '<button class="ctrl-btn secondary" id="oggiDoneCopyBtn">Copy diary for correction</button>' : ''}
+        <button class="ctrl-btn" id="oggiAgainBtn">Another round</button>
+      </div>
+    </div>`;
+  if(entry){
+    const btn = document.getElementById('oggiDoneCopyBtn');
+    btn.onclick = () => copyText(correctionText(entry.prompt, entry.text))
+      .then(() => { btn.textContent = 'Copied'; }, () => { btn.textContent = 'Copy failed'; });
+  }
+  document.getElementById('oggiAgainBtn').onclick = () => {
+    oggi = freshOggi();
+    renderOggi();
+  };
+}
+
+document.getElementById('modeOggiBtn').addEventListener('click', () => {
+  setMode('oggi');
+  renderOggi();
+});
+// Back after midnight: a new day, a new session.
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && mode === 'oggi' && oggi && oggi.date !== todayStr()) renderOggi();
+});
+
 /* INIT */
 renderGoal();
 // Without Firebase there is no auth callback to load progress, so load it here.
@@ -3928,6 +4406,7 @@ if(!firebaseReady) loadLearnProgress();
 resetOrder(); buildFilters(); render();
 resetQuizOrder(); buildQuizFilters(); renderQuiz();
 buildMixerFilters(); setupEndingsBox(); nextMixerQuestion();
+setMode('oggi'); renderOggi();
 </script>
 </body>
 </html>
