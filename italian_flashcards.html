@@ -498,6 +498,8 @@
     border:1.5px solid var(--navy); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer;
   }
   .tile.used{visibility:hidden;}
+  .build-hint{font-size:11.5px; color:#5a6b78; margin:-6px 0 12px; min-height:1em;}
+  .build-hint:empty{display:none;}
   /* DIARY */
   .diary-prompt{margin-bottom:4px;}
   .diary-label{display:block; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:#5a6b78; margin:16px 0 6px;}
@@ -3678,26 +3680,46 @@ function escapeHTML(s){
 function stripHints(s){
   return s.replace(/\s*\([^)]*\)/g, '').trim();
 }
+// Practice prompts drop the hints, except the ones about who is speaking or
+// being spoken to: they decide the Italian ending (andato or andata).
+// "Yesterday I (Maria) went to the cinema. (andare)" ->
+// "Yesterday I went to the cinema. (a woman speaking)".
+const SPEAKER_HINTS = [
+  [/^(?:Maria|a woman speaking)$/i, 'a woman speaking'],
+  [/^(?:female|women|only women|all women)$/i, 'all women'],
+  [/^(?:mixed|mixed group)$/i, 'mixed group'],
+  [/^(?:tu, )?to a man$/i, 'to a man'],
+];
+function practiceEnglish(s){
+  const kept = [];
+  (s.match(/\(([^)]*)\)/g) || []).forEach(m => {
+    const hit = SPEAKER_HINTS.find(([re]) => re.test(m.slice(1, -1).trim()));
+    if(hit && !kept.includes(hit[1])) kept.push(hit[1]);
+  });
+  const base = stripHints(s);
+  return kept.length ? `${base} (${kept.join(', ')})` : base;
+}
 const PRACTICE_ITEMS = (() => {
   const items = [], seen = new Set();
   const add = item => {
     const key = normalize(item.it);
-    if(!item.it || !item.en || seen.has(key)) return;
+    // "la pizza → le pizze" pairs are drills, not sentences to hear or build.
+    if(!item.it || !item.en || seen.has(key) || item.it.includes('→')) return;
     seen.add(key);
     items.push(item);
   };
   SENTENCES.forEach((s, i) => add({
     id: sentenceId(i), cat: s.cat, unit: s.unit, isNew: SENTENCE_NEW_DATES.has(s.added),
-    it: s.text.replace('___', s.answer[0]), en: stripHints(s.translation),
+    it: stripHints(s.text.replace('___', s.answer[0])), en: practiceEnglish(s.translation),
   }));
   DECK.forEach((c, i) => {
     // Plurals / Adjectives cards have Italian on the front too.
-    if(backKind(c) !== "it" || c.front.includes('___') || /→|\(plural\)/.test(c.front)) return;
+    if(backKind(c) !== "it" || c.front.includes('___') || /→|\(plural\)/.test(c.front) || c.back.includes('→')) return;
     const itParts = c.back.split(' / '), enParts = c.front.split(' / ');
     const it = stripHints(itParts[0]);
     if(wordCount(it) < 2) return;
     // "OK! / Agreed." pairs with "Va bene! / D'accordo.": take the first of each.
-    const en = stripHints(itParts.length === enParts.length ? enParts[0] : c.front);
+    const en = practiceEnglish(itParts.length === enParts.length ? enParts[0] : c.front);
     add({id: cardId(i), cat: c.cat, unit: c.unit, isNew: DECK_NEW_DATES.has(c.added), it, en});
   });
   return items;
@@ -4030,6 +4052,7 @@ function renderBuild(item){
     <div class="learn-prompt">${escapeHTML(item.en)}</div>
     <div class="build-line" id="buildLine"></div>
     <div class="build-bank" id="buildBank"></div>
+    <div class="build-hint" id="buildHint"></div>
     <div class="feedback" id="practiceFeedback"></div>`;
   practiceCard(item, body, `<button class="ctrl-btn secondary" id="buildClearBtn">Clear</button>
     <button class="ctrl-btn" id="practiceNextBtn" disabled>Check</button>`);
@@ -4037,6 +4060,7 @@ function renderBuild(item){
   const bank = document.getElementById('buildBank');
   const nextBtn = document.getElementById('practiceNextBtn');
   const feedback = document.getElementById('practiceFeedback');
+  const hint = document.getElementById('buildHint');
 
   const tileBtn = (tile, onTap) => {
     const b = document.createElement('button');
@@ -4058,17 +4082,23 @@ function renderBuild(item){
       if(tile.used){ b.classList.add('used'); b.disabled = true; }
       bank.appendChild(b);
     });
-    if(!practiceAnswered) nextBtn.disabled = placed.length !== tiles.length;
+    // Check works from the first tile; left-over tiles count as wrong.
+    if(!practiceAnswered) nextBtn.disabled = placed.length === 0;
+    hint.textContent = !practiceAnswered && placed.length < tiles.length ? `Use all ${tiles.length} words` : '';
   };
   const check = () => {
     const built = placed.map(t => t.w);
-    const right = built.map(key).join(' ') === target.map(key).join(' ');
+    const right = built.length === target.length && built.map(key).join(' ') === target.map(key).join(' ');
+    hint.textContent = '';
     practiceResult(item, right);
     line.classList.add(right ? 'right' : 'wrong');
     feedback.classList.add('show', right ? 'correct' : 'incorrect');
     // Correct order, with each word that was in the wrong place marked.
     const marked = target.map((w, k) => key(w) === key(built[k] || '') ? escapeHTML(w) : `<mark>${escapeHTML(w)}</mark>`).join(' ');
-    feedback.innerHTML = `<div class="verdict">${right ? 'Correct!' : 'Not quite. The right order, misplaced words marked:'}</div>` +
+    const short = built.length < target.length;
+    feedback.innerHTML = `<div class="verdict">${right ? 'Correct!' : short
+        ? `Not quite: ${target.length - built.length} word${target.length - built.length === 1 ? '' : 's'} left over. The right order, misplaced or missing words marked:`
+        : 'Not quite. The right order, misplaced words marked:'}</div>` +
       revealHTML(item, right ? '' : marked, false);
     attachRevealSpeaker(feedback, item);
     speakItalian(item.it);
