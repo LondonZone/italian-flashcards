@@ -96,30 +96,6 @@
   .goal.met .goal-fill{background:#8DB58D;}
   .goal.met .goal-count{color:#B9D8B9;}
 
-  .mode-toggle{
-    display:flex;
-    gap:22px;
-    border-bottom:1.5px solid var(--line);
-    margin:18px 0 16px;
-  }
-  .mode-btn{
-    font-family:'Space Mono', monospace;
-    font-size:13px;
-    font-weight:700;
-    padding:10px 0 9px;
-    margin-bottom:-1.5px;
-    border:none;
-    border-bottom:2.5px solid transparent;
-    background:transparent;
-    color:#8a8474;
-    cursor:pointer;
-    letter-spacing:0.02em;
-  }
-  .mode-btn.active{
-    color:var(--navy);
-    border-bottom-color:var(--rust);
-  }
-
   .filters{
     display:flex;
     flex-wrap:wrap;
@@ -556,6 +532,75 @@
   .reveal-en{font-size:12px; color:#4a5b68; margin-top:4px;}
   .reveal-it mark{background:#f3c9bd; color:#8a3a28; border-radius:2px; padding:0 2px;}
 
+
+  /* WHAT TO STUDY: selector, slim stats */
+  .study-bar{margin:4px 0 10px;}
+  .picker-btn{
+    display:flex; align-items:center; gap:6px; width:100%; min-height:46px; padding:10px 14px; cursor:pointer; text-align:left;
+    font-family:'Space Mono', monospace; font-size:13px; color:var(--ink);
+    background:var(--chip); border:1.5px solid var(--navy); border-radius:10px;
+  }
+  .picker-btn b{color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .picker-lbl{color:#5a6b78; flex-shrink:0;}
+  .picker-n{color:#5a6b78; flex-shrink:0;}
+  .picker-caret{margin-left:auto; color:var(--navy); font-size:14px;}
+  .slim-stats{display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#4a5b68; margin:0 0 6px;}
+  .slim-stats b{color:var(--navy);}
+  .kbd-hint-inline{display:none;}
+  .progress-track{height:3px; margin-bottom:16px;}
+  .picker{position:fixed; inset:0; z-index:50;}
+  .picker[hidden]{display:none;}
+  .picker-backdrop{position:absolute; inset:0; background:rgba(32,48,61,0.38);}
+  .picker-panel{
+    position:absolute; left:0; right:0; bottom:0; max-height:82vh; display:flex; flex-direction:column;
+    background:var(--paper); border-radius:16px 16px 0 0; box-shadow:0 -10px 30px rgba(31,58,82,0.2);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .picker-head{display:flex; justify-content:space-between; align-items:center; padding:12px 12px 8px 18px; border-bottom:1px solid var(--line);
+    font-family:'Fraunces', serif; font-size:18px; font-weight:700; color:var(--navy);}
+  .picker-close{width:44px; height:44px; border:none; background:none; font-size:26px; line-height:1; color:var(--navy); cursor:pointer;}
+  .picker-body{overflow-y:auto; padding:6px 14px 16px; -webkit-overflow-scrolling:touch;}
+  .pick-h{font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--rust); margin:14px 4px 6px;}
+  .pick-opt{
+    display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 10px; width:100%; min-height:46px;
+    padding:8px 10px; margin-bottom:2px; text-align:left; cursor:pointer; border:1.5px solid transparent; border-radius:8px;
+    background:none; font-family:'Space Mono', monospace; font-size:13px; color:var(--ink);
+  }
+  .pick-opt:hover, .pick-opt:focus-visible{background:var(--chip); border-color:var(--chip-line);}
+  .pick-opt.active{background:var(--chip); border-color:var(--navy); font-weight:700;}
+  .pick-sub{color:#5a6b78; font-weight:400;}
+  .pick-n{font-size:11.5px; color:#5a6b78; white-space:nowrap;}
+  .pick-bar{grid-column:1 / -1; display:block; height:3px; border-radius:2px; background:#E6DDCA; overflow:hidden;}
+  .pick-bar > span{display:block; height:100%;}
+  .pick-group{border-top:1px solid var(--line);}
+  .pick-group summary{min-height:44px; display:flex; align-items:center; padding:0 6px; cursor:pointer; font-size:12.5px; font-weight:700; color:var(--navy);}
+  .pick-group[open] summary{margin-bottom:2px;}
+  @media (min-width: 768px){
+    .picker-backdrop{background:transparent;}
+    .picker-panel{right:auto; bottom:auto; border-radius:12px; border:1.5px solid var(--navy); box-shadow:0 14px 40px rgba(31,58,82,0.22);}
+    .picker-btn{width:auto; max-width:100%;}
+  }
+
+  /* QUESTIONS (Learn, Oggi, checkpoints) */
+  .q-top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
+  .q-top .learn-tag{margin-bottom:0;}
+  .dir-tag{font-size:10px; font-weight:700; letter-spacing:0.06em; color:var(--navy); border:1px solid var(--chip-line); border-radius:10px; padding:2px 8px; white-space:nowrap;}
+  .q-instruction{font-size:12px; color:#4a5b68; margin-bottom:4px; letter-spacing:0.02em;}
+  .q-feedback{border-radius:8px; padding:12px 14px; margin:0 0 14px; font-size:13px; line-height:1.5;}
+  .q-feedback.correct{background:#eef4ea; color:#3d5c3d;}
+  .q-feedback.incorrect{background:#fbeae6; color:#8a3a28;}
+  .q-verdict{font-weight:700; margin-bottom:4px;}
+  .q-answer{font-family:'Fraunces', serif; font-size:19px; font-weight:600; color:var(--ink); line-height:1.35;}
+  .q-note{margin-top:4px; color:#4a5b68;}
+  .mc-option{display:flex; gap:10px; align-items:baseline;}
+  .opt-key{display:none; flex-shrink:0; font-size:11px; color:#8a8474; border:1px solid var(--chip-line); border-radius:4px; padding:0 5px;}
+  .kbd-hint{display:none; margin-top:12px; font-size:11px; color:#5a6b78;}
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine){
+    .kbd-hint, .opt-key{display:block;}
+    .kbd-hint-inline{display:inline;}
+  }
+  .override-btn[hidden]{display:none;}
+  .learn-sync{margin-top:22px; padding-top:14px; border-top:1px dashed var(--line);}
   /* OGGI */
   .oggi-top{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
   .oggi-steps{display:flex; flex:1; list-style:none; margin:0; padding:0;}
@@ -625,6 +670,7 @@
   .unit-detail ul{padding-left:18px;}
   .unit-actions{display:flex; flex-direction:column; gap:8px;}
 
+
   @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
 
   /* PHONES */
@@ -640,10 +686,6 @@
     /* Room for the streak and the count on one line */
     .goal-lbl-long{display:none;}
 
-    /* Short tabs on one line, full-width tap targets */
-    .mode-toggle{gap:0; margin-top:14px; overflow-x:auto; scrollbar-width:none;}
-    .mode-toggle::-webkit-scrollbar{display:none;}
-    .mode-btn{flex:1 0 auto; font-size:12px; min-height:44px; padding:12px 7px 10px;}
 
     /* One row that scrolls sideways, so the card stays above the fold */
     .filters{
@@ -670,17 +712,182 @@
     .conj-table{font-size:12px;}
     .conj-table th, .conj-table td{padding:4px 6px;}
   }
-  /* Seven tabs on one line on the narrowest phones */
-  @media (max-width: 400px){
-    .mode-btn{font-size:11.5px; padding:12px 4px 10px;}
+  /* NAVIGATION */
+  .band-section{display:none;}
+  .sidebar{display:none;}
+  /* Sub-tabs (Studia, Pratica): one segmented control at the top */
+  .seg-tabs{display:flex; margin:16px 0 14px; border:1.5px solid var(--navy); border-radius:10px; overflow:hidden;}
+  .seg-tabs[hidden]{display:none;}
+  .seg-tabs button{
+    flex:1; min-height:44px; padding:8px 4px; border:none; background:transparent; cursor:pointer;
+    font-family:'Space Mono', monospace; font-size:12.5px; font-weight:700; color:var(--navy);
   }
+  .seg-tabs button + button{border-left:1.5px solid var(--navy);}
+  .seg-tabs button.active{background:var(--navy); color:var(--paper);}
+  .wrap > #oggiMode, .wrap > #diaryMode{padding-top:18px;}
+  /* Phone and tablet: the four sections in a bottom bar */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex;
+    background:var(--paper); border-top:1.5px solid var(--line);
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-shadow:0 -4px 14px rgba(31,58,82,0.06);
+  }
+  .tabbar .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:58px; padding:6px 2px 5px; border:none; background:none; cursor:pointer;
+    font-family:'Space Mono', monospace; font-size:10.5px; font-weight:700; letter-spacing:0.03em; color:#6f6a5c;
+  }
+  .tabbar .tab.active{color:var(--rust);}
+  .nav-icon{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+
+  /* 1024px and up: a sidebar instead of the bottom bar, and a slim top bar */
+  @media (min-width: 1024px){
+    body{padding-bottom:0;}
+    .tabbar{display:none;}
+    .app{display:grid; grid-template-columns:220px minmax(0, 1fr); min-height:100vh;}
+    .sidebar{
+      display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+      background:var(--navy); color:var(--paper); padding:22px 14px 18px;
+    }
+    .side-brand{padding:0 10px 18px; border-bottom:1px solid rgba(246,241,228,0.14); margin-bottom:12px;}
+    .side-title{font-family:'Fraunces', serif; font-weight:700; font-size:20px; line-height:1.2; margin-top:4px;}
+    .side-nav{display:flex; flex-direction:column; gap:2px; flex:1;}
+    .side-item, .side-sub{
+      display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; border:none; background:none;
+      font-family:'Space Mono', monospace; color:rgba(246,241,228,0.82); border-radius:8px;
+    }
+    .side-item{font-size:13.5px; font-weight:700; padding:10px 10px; min-height:42px;}
+    .side-item .nav-icon{width:20px; height:20px;}
+    .side-sub{font-size:12.5px; padding:7px 10px 7px 40px; min-height:34px;}
+    .side-item:hover, .side-sub:hover{background:rgba(246,241,228,0.08); color:var(--paper);}
+    .side-item.active{color:var(--gold);}
+    .side-sub.active{background:rgba(246,241,228,0.12); color:var(--paper); font-weight:700;}
+    .side-subs{display:flex; flex-direction:column; gap:1px; margin:0 0 6px;}
+    .side-goal{
+      display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px 10px; border-radius:10px; cursor:pointer;
+      background:rgba(246,241,228,0.07); border:1px solid rgba(246,241,228,0.14); color:var(--paper); text-align:left;
+      font-family:'Space Mono', monospace;
+    }
+    .ring{width:48px; height:48px; flex-shrink:0; transform:rotate(-90deg);}
+    .ring circle{fill:none; stroke-width:5;}
+    .ring-track{stroke:rgba(246,241,228,0.18);}
+    .ring-fill{stroke:var(--gold); stroke-linecap:round; stroke-dasharray:0 125.66; transition:stroke-dasharray 0.3s ease;}
+    .ring-fill.met{stroke:#8DB58D;}
+    .side-goal-text{display:flex; flex-direction:column; gap:1px; min-width:0;}
+    .side-goal-count{font-family:'Fraunces', serif; font-size:17px; font-weight:700;}
+    .side-goal-lbl{font-size:10px; color:rgba(246,241,228,0.7); letter-spacing:0.04em;}
+    .side-goal-streak{font-size:11px; color:var(--gold); font-weight:700;}
+    /* Slim top bar: the section's name; brand and goal live in the sidebar */
+    .band{padding:14px 32px; border-bottom:1px solid rgba(0,0,0,0.05);}
+    .band-in{max-width:none; padding-right:0; display:flex; align-items:baseline; gap:14px;}
+    .band h1, .band .stamp, .band .goal{display:none;}
+    .band .eyebrow{order:2;}
+    .band-section{display:block; font-family:'Fraunces', serif; font-weight:700; font-size:21px; color:var(--paper);}
+    .seg-tabs{display:none;}
+    .wrap > #oggiMode, .wrap > #diaryMode{padding-top:0;}
+    .wrap{padding-top:22px;}
+  }
+  /* LAYOUT: 768 to 1023px, one centered column up to 720px */
+  @media (min-width: 768px){
+    .wrap{max-width:720px; padding-left:24px; padding-right:24px;}
+    .band-in{max-width:672px;}
+  }
+  /* 1024px and up: a 760px main column, bigger type, roomier cards */
+  .context{display:none;}
+  @media (min-width: 1024px){
+    .wrap{max-width:760px; padding:26px 32px 60px;}
+    .learn-card, .quiz-card{padding:30px 34px;}
+    .learn-prompt{font-size:30px; line-height:1.25;}
+    .q-instruction{font-size:13px;}
+    .mc-option{font-size:18px; padding:14px 16px; min-height:56px;}
+    .mc-options.grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    .q-answer{font-size:23px;}
+    .blank-input{font-size:18px; padding:12px 14px;}
+    .card{height:300px;}
+    .face{padding:30px;}
+    .prompt{font-size:30px;}
+    .answer{font-size:27px;}
+    .note{font-size:13.5px;}
+    .quiz-sentence{font-size:26px;}
+    .quiz-translation{font-size:13px;}
+    .reveal-it{font-size:23px;}
+    .tile{font-size:17px; padding:10px 14px;}
+    .ctrl-btn{font-size:14px; padding:13px;}
+  }
+  /* 1280px and up: a right panel with context for the screen */
+  @media (min-width: 1280px){
+    .app{grid-template-columns:220px minmax(0, 1fr) 300px;}
+    .context{
+      display:block; position:sticky; top:0; height:100vh; overflow-y:auto;
+      border-left:1.5px solid var(--line); background:#F1EBDC; padding:22px 20px 30px;
+    }
+    .context .diary-past-title{margin-top:0;}
+    .ctx-block{margin-bottom:24px;}
+    .ctx-block h3{font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--rust); margin:0 0 8px;}
+    .ctx-block p{font-size:12.5px; line-height:1.55; margin:0 0 5px; color:var(--ink);}
+    .ctx-block b{color:var(--navy);}
+    .ctx-dim{color:#5a6b78;}
+    .ctx-note{background:var(--chip); border:1px solid var(--chip-line); border-radius:6px; padding:8px 10px;}
+    .hist{display:inline-block; width:20px; height:20px; line-height:20px; text-align:center; border-radius:50%; font-size:11px; margin-right:3px; color:var(--paper);}
+    .hist.ok{background:var(--sage);}
+    .hist.no{background:var(--rust);}
+    .ctx-unit{display:block; width:100%; text-align:left; margin-bottom:6px; padding:9px 10px; cursor:pointer;
+      border:1.5px solid var(--chip-line); border-radius:8px; background:var(--chip); font-family:'Space Mono', monospace; font-size:11.5px; color:var(--ink);}
+    .ctx-unit.current{border-color:var(--navy);}
+    .ctx-unit-row{display:flex; justify-content:space-between; gap:6px; align-items:center; margin-bottom:6px;}
+  }
+
+  /* Phone: every control at least 44px to tap */
+  @media (max-width: 767px){
+    .goal{padding:6px 0; min-height:44px;}
+    .oggi-link{min-height:44px; padding:8px 14px;}
+    .oggi-skip{min-height:44px;}
+    .seg button{min-height:44px;}
+    .tile{min-height:44px; min-width:44px;}
+    .filter-btn{min-height:44px;}
+    .endings-box summary{display:flex; align-items:center; min-height:44px;}
+    .diary-entry > button.diary-head{min-height:48px;}
+    .override-btn{min-height:44px; padding:8px 14px;}
+    .speak-btn, .speak-btn.small{width:44px; height:44px; font-size:16px;}
+    .ctx-unit, .pick-group summary{min-height:44px;}
+  }
+
+  /* Contrast: small labels a shade darker, same palette */
+  .oggi-steps li{color:#5f5a4d;}
+  .goal-streak.cold{opacity:0.85;}
+  .path-state.open{color:#3f4f5c;}
+  .ctx-block h3, .pick-h, .unit-detail h3{color:#9a3a24;}
 </style>
 </head>
 <body>
+<div class="app">
+<!-- DESKTOP SIDEBAR (1024px and up): sections, their sub-items, today's goal -->
+<aside class="sidebar" aria-label="Sections">
+  <div class="side-brand">
+    <div class="eyebrow">Lezioni 1&ndash;15 &middot; A1</div>
+    <div class="side-title">Italiano con David</div>
+  </div>
+  <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
+  <button type="button" class="side-goal" id="sideGoalBtn" aria-label="Correct answers today and your streak. Tap to change the target.">
+    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+      <circle class="ring-fill" id="ringFill" cx="24" cy="24" r="20"></circle>
+    </svg>
+    <span class="side-goal-text">
+      <span class="side-goal-count" id="sideGoalCount">0 / 20</span>
+      <span class="side-goal-lbl">correct today</span>
+      <span class="side-goal-streak" id="sideStreak">🔥 0 giorni</span>
+    </span>
+  </button>
+</aside>
+
+<div class="main">
 <header class="band">
   <div class="band-in">
     <div class="eyebrow">Lezioni 1&ndash;15 &middot; A1</div>
     <h1>Italiano con David</h1>
+    <div class="band-section" id="bandSection">Oggi</div>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
     <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today and your streak of days the goal was met. Tap to change the target.">
       <span class="goal-lbl"><span>OGGI<span class="goal-lbl-long"> &middot; correct today</span></span><span class="goal-right"><span class="goal-streak" id="goalStreak">🔥 0 giorni</span><span class="goal-count" id="goalCount">0 / 20</span></span></span>
@@ -690,15 +897,8 @@
 </header>
 
 <div class="wrap">
-  <nav class="mode-toggle">
-    <button class="mode-btn active" id="modeOggiBtn">Oggi</button>
-    <button class="mode-btn" id="modeCardsBtn">Cards</button>
-    <button class="mode-btn" id="modeQuizBtn">Fill in</button>
-    <button class="mode-btn" id="modeLearnBtn">Learn</button>
-    <button class="mode-btn" id="modeMixerBtn">Verbs</button>
-    <button class="mode-btn" id="modePracticeBtn">Practice</button>
-    <button class="mode-btn" id="modeDiaryBtn">Diary</button>
-  </nav>
+  <!-- Sub-tabs of the current section (Studia, Pratica) -->
+  <div class="seg-tabs" id="subTabs" role="tablist" aria-label="Sub-sections" hidden></div>
 
   <!-- OGGI: one daily session in four steps -->
   <div id="oggiMode">
@@ -711,12 +911,8 @@
 
   <!-- FLASHCARD MODE -->
   <div id="cardsMode" style="display:none;">
-    <div class="filters" id="filters"></div>
-
-    <div class="deck-status">
-      <span id="deckLabel">Card 1 of 1</span>
-      <span id="deckCategory">All</span>
-    </div>
+    <div class="study-bar" id="filters"></div>
+    <div class="slim-stats"><span id="deckLabel">Card 1 of 1</span><span class="kbd-hint-inline">Space flips · ← → move · R plays</span></div>
     <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
 
     <div class="card-stage">
@@ -748,44 +944,35 @@
 
   <!-- QUIZ MODE -->
   <div id="quizMode" style="display:none;">
-    <div class="filters" id="quizFilters"></div>
-
-    <div class="deck-status">
-      <span id="quizLabel">Sentence 1 of 1</span>
-      <span id="quizCategory">All</span>
-    </div>
+    <div class="study-bar" id="quizFilters"></div>
+    <div class="slim-stats"><span id="quizLabel">Sentence 1 of 1</span><span><b id="scoreBadge">0 / 0</b> right</span></div>
     <div class="progress-track"><div class="progress-fill" id="quizProgressFill" style="width:0%"></div></div>
 
     <div class="quiz-card">
-      <div class="score-badge" id="scoreBadge">0 / 0</div>
+      <div class="q-instruction">Type the missing word</div>
       <div class="quiz-sentence" id="quizSentence">Sentence with ___ here.</div>
       <div class="quiz-translation" id="quizTranslation">translation</div>
       <input type="text" class="blank-input" id="blankInput" placeholder="type the missing word(s)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <div class="feedback" id="feedback"></div>
       <div class="quiz-controls">
-        <button class="ctrl-btn secondary" id="checkBtn">Check</button>
-        <button class="ctrl-btn" id="quizNextBtn">Next &rarr;</button>
+        <button class="ctrl-btn secondary" id="quizNextBtn">Skip</button>
+        <button class="ctrl-btn" id="checkBtn">Check</button>
       </div>
     </div>
   </div>
 
   <!-- LEARN MODE -->
   <div id="learnMode" style="display:none;">
-    <div class="filters" id="learnFilters"></div>
+    <div class="study-bar" id="learnFilters"></div>
+    <div class="slim-stats"><span><b id="masteredCount">0</b> mastered · <b id="learningCount">0</b> learning · <b id="remainingCount">0</b> left</span></div>
+    <div class="progress-track"><div class="progress-fill" id="learnProgressFill" style="width:0%"></div></div>
 
-    <div class="learn-stats">
-      <div class="learn-stat mastered"><div class="num" id="masteredCount">0</div><div class="lbl">Mastered</div></div>
-      <div class="learn-stat learning"><div class="num" id="learningCount">0</div><div class="lbl">Learning</div></div>
-      <div class="learn-stat"><div class="num" id="remainingCount">0</div><div class="lbl">Left this round</div></div>
-    </div>
+    <div id="learnCardWrap"></div>
     <div class="learn-sync">
       <span id="syncStatus" class="sync-status">Not signed in. Progress saved on this device only.</span>
       <button class="ctrl-btn" id="signInBtn">Sign in with Google</button>
       <button class="ctrl-btn" id="signOutBtn" style="display:none;">Sign out</button>
     </div>
-    <div class="progress-track"><div class="progress-fill" id="learnProgressFill" style="width:0%"></div></div>
-
-    <div id="learnCardWrap"></div>
   </div>
 
   <!-- VERB MIXER MODE -->
@@ -817,12 +1004,8 @@
 
   <!-- PRACTICE MODE: Listen / Speak / Build -->
   <div id="practiceMode" style="display:none;">
-    <div class="sub-tabs" id="practiceTabs"></div>
-    <div class="filters" id="practiceFilters"></div>
-    <div class="deck-status">
-      <span id="practiceLabel">0 of 0</span>
-      <span id="practiceScore">0 / 0</span>
-    </div>
+    <div class="study-bar" id="practiceFilters"></div>
+    <div class="slim-stats"><span id="practiceLabel">0 of 0</span><span><b id="practiceScore">0 / 0</b> right</span></div>
     <div id="practiceWrap"></div>
   </div>
 
@@ -846,6 +1029,22 @@
   </div>
 
 </div>
+</div>
+<!-- 1280px and up: context for the current screen -->
+<aside class="context" id="contextPanel" aria-label="About this screen"></aside>
+</div>
+
+<!-- WHAT TO STUDY: the selector's sheet (phone) or popover (wider) -->
+<div class="picker" id="picker" hidden>
+  <div class="picker-backdrop"></div>
+  <div class="picker-panel" role="dialog" aria-modal="true" aria-label="Choose what to study">
+    <div class="picker-head"><span>What to study</span><button type="button" class="picker-close" aria-label="Close">&times;</button></div>
+    <div class="picker-body"></div>
+  </div>
+</div>
+
+<!-- PHONE AND TABLET (under 1024px): the four sections as a bottom tab bar -->
+<nav class="tabbar" id="tabBar" aria-label="Sections"></nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1072,7 +1271,7 @@ const DECK = [
   {cat:"Numbers", front:"90", back:"novanta", note:"", added:"2026-09-02", unit:1},
   {cat:"Numbers", front:"100", back:"cento", note:"", added:"2026-09-02", unit:1},
   {cat:"Numbers", front:"1,000", back:"mille", note:"", added:"2026-09-02", unit:1},
-  {cat:"Numbers", front:"How many?", back:"Quanti? / Quante?", note:"quanti = masc., quante = fem., agrees with the noun counted", added:"2026-09-02", unit:1},
+  {cat:"Numbers", front:"How many?", back:"Quanti? / Quante?", kind:"rule", wrong:["Quanto? / Quanta?", "Quale? / Quali?", "Come? / Dove?"], note:"quanti = masc., quante = fem., agrees with the noun counted", added:"2026-09-02", unit:1},
   {cat:"Numbers", front:"How many people?", back:"Quante persone?", note:"persone is feminine", added:"2026-09-02", unit:1},
   {cat:"Numbers", front:"We are 5-8 people.", back:"Siamo 5-8 persone.", note:"siamo = we are, from essere", added:"2026-09-02", unit:1},
   {cat:"Numbers", front:"How old are you?", back:"Quanti anni hai?", note:"literally 'how many years do you have': uses avere, not essere", added:"2026-09-02", unit:1},
@@ -1182,7 +1381,7 @@ const DECK = [
   {cat:"Question Words", front:"Quando?", back:"When?", note:"Quando vai in Italia? = when are you going to Italy?", it:"front", added:"2026-10-09", lesson:5, unit:3},
   {cat:"Question Words", front:"Perché?", back:"Why?", note:"same word also means 'because': context tells them apart", it:"front", added:"2026-10-09", lesson:5, unit:3},
   {cat:"Question Words", front:"Come?", back:"How?", note:"Come stai? = how are you?", it:"front", added:"2026-10-09", lesson:5, unit:3},
-  {cat:"Question Words", front:"Quanto? / Quanta? / Quanti? / Quante?", back:"How much? / How many?", note:"changes with the gender and number of the noun", it:"front", added:"2026-10-09", lesson:5, unit:3},
+  {cat:"Question Words", front:"Quanto? / Quanta? / Quanti? / Quante?", back:"How much? / How many?", wrong:["Which? / Which ones?", "Who? / Whose?", "How? / In what way?"], note:"changes with the gender and number of the noun", it:"front", added:"2026-10-09", lesson:5, unit:3},
   {cat:"Question Words", front:"Quale? / Quali?", back:"Which? / What?", note:"Qual è: no apostrophe, even though it looks like it should have one", it:"front", added:"2026-10-09", lesson:5, unit:3},
 
   {cat:"Question Words", front:"Who is it?", back:"Chi è?", note:"", added:"2026-10-09", lesson:5, unit:3},
@@ -1231,9 +1430,9 @@ const DECK = [
   {cat:"Fare", front:"We have breakfast.", back:"Noi facciamo colazione.", note:"", added:"2026-10-24", lesson:7, unit:4},
   {cat:"Fare", front:"She makes a lasagna.", back:"Lei fa una lasagna.", note:"", added:"2026-10-24", lesson:6, unit:4},
 
-  {cat:"Passato Prossimo", front:"-are verbs: passato prossimo ending", back:"-ato", note:"lavorare, ho lavorato", added:"2026-10-24", lesson:6, unit:7},
-  {cat:"Passato Prossimo", front:"-ere verbs: passato prossimo ending", back:"-uto", note:"bere, ho bevuto", added:"2026-10-24", lesson:6, unit:7},
-  {cat:"Passato Prossimo", front:"-ire verbs: passato prossimo ending", back:"-ito", note:"dormire, ho dormito", added:"2026-10-24", lesson:6, unit:7},
+  {cat:"Passato Prossimo", front:"-are verbs: passato prossimo ending", back:"-ato", kind:"rule", wrong:["-uto", "-ito", "-ando"], note:"lavorare, ho lavorato", added:"2026-10-24", lesson:6, unit:7},
+  {cat:"Passato Prossimo", front:"-ere verbs: passato prossimo ending", back:"-uto", kind:"rule", wrong:["-ato", "-ito", "-endo"], note:"bere, ho bevuto", added:"2026-10-24", lesson:6, unit:7},
+  {cat:"Passato Prossimo", front:"-ire verbs: passato prossimo ending", back:"-ito", kind:"rule", wrong:["-ato", "-uto", "-endo"], note:"dormire, ho dormito", added:"2026-10-24", lesson:6, unit:7},
   {cat:"Passato Prossimo", front:"I have studied.", back:"Io ho studiato.", note:"avere + past participle", added:"2026-10-24", lesson:6, unit:7},
   {cat:"Passato Prossimo", front:"I have worked.", back:"Io ho lavorato.", note:"", added:"2026-10-24", lesson:6, unit:7},
   {cat:"Passato Prossimo", front:"We have spoken a little Italian.", back:"Noi abbiamo parlato un po' d'italiano.", note:"parlato, not parlare", added:"2026-10-24", lesson:6, unit:7},
@@ -1422,8 +1621,8 @@ const DECK = [
   {cat:"Piacere", front:"Do you like beef?", back:"Ti piace la carne di manzo?", note:"", added:"2026-11-16", lesson:10, unit:5},
   {cat:"Piacere", front:"Yes, I like beef.", back:"Sì, mi piace la carne di manzo.", note:"", added:"2026-11-16", lesson:10, unit:5},
   {cat:"Piacere", front:"No, I don't like it.", back:"No, non mi piace.", note:"", added:"2026-11-16", lesson:10, unit:5},
-  {cat:"Piacere", front:"She likes", back:"(a lei) le piace", note:"a lei is optional, for emphasis", added:"2026-11-16", lesson:10, unit:5},
-  {cat:"Piacere", front:"He likes", back:"(a lui) gli piace", note:"a lui is optional, for emphasis", added:"2026-11-16", lesson:10, unit:5},
+  {cat:"Piacere", front:"She likes", back:"(a lei) le piace", wrong:["(a lei) gli piace", "(a lei) la piace", "(a lei) li piace"], note:"a lei is optional, for emphasis", added:"2026-11-16", lesson:10, unit:5},
+  {cat:"Piacere", front:"He likes", back:"(a lui) gli piace", wrong:["(a lui) le piace", "(a lui) lo piace", "(a lui) li piace"], note:"a lui is optional, for emphasis", added:"2026-11-16", lesson:10, unit:5},
   {cat:"Piacere", front:"He likes the sea.", back:"Gli piace il mare.", note:"", added:"2026-11-16", lesson:10, unit:5},
   {cat:"Piacere", front:"She likes fishing.", back:"Le piace la pesca.", note:"la pesca = fishing AND peach", added:"2026-11-16", lesson:10, unit:5},
 
@@ -1472,8 +1671,8 @@ const DECK = [
   {cat:"Stare", front:"noi ___ (stare)", back:"stiamo", note:"", added:"2026-12-04", lesson:12, unit:4},
   {cat:"Stare", front:"voi ___ (stare)", back:"state", note:"", added:"2026-12-04", lesson:12, unit:4},
   {cat:"Stare", front:"loro ___ (stare)", back:"stanno", note:"", added:"2026-12-04", lesson:12, unit:4},
-  {cat:"Stare", front:"-are verbs: -ing ending", back:"-ando", note:"lavorare, lavorando; mangiare, mangiando", added:"2026-12-04", lesson:12, unit:7},
-  {cat:"Stare", front:"-ere / -ire verbs: -ing ending", back:"-endo", note:"prendere, prendendo; dormire, dormendo", added:"2026-12-04", lesson:12, unit:7},
+  {cat:"Stare", front:"-are verbs: -ing ending", back:"-ando", kind:"rule", wrong:["-endo", "-ato", "-indo"], note:"lavorare, lavorando; mangiare, mangiando", added:"2026-12-04", lesson:12, unit:7},
+  {cat:"Stare", front:"-ere / -ire verbs: -ing ending", back:"-endo", kind:"rule", wrong:["-ando", "-uto", "-indo"], note:"prendere, prendendo; dormire, dormendo", added:"2026-12-04", lesson:12, unit:7},
   {cat:"Stare", front:"How are you? (essere or stare?)", back:"Come stai?", note:"stare for how you are, essere for what you are", added:"2026-12-04", lesson:12, unit:4},
   {cat:"Stare", front:"I'm working now.", back:"Sto lavorando adesso.", note:"stare + gerund = happening right now", added:"2026-12-04", lesson:12, unit:7},
   {cat:"Stare", front:"I'm studying now.", back:"Sto studiando adesso.", note:"", added:"2026-12-04", lesson:12, unit:7},
@@ -1556,13 +1755,13 @@ const DECK = [
   {cat:"Connectors", front:"pronto", back:"ready", note:"also what Italians say when answering the phone; presto = soon", it:"front", added:"2026-12-08", lesson:13, unit:2},
   {cat:"Avere", front:"I need.", back:"Ho bisogno.", note:"ho bisogno di + noun or infinitive", added:"2026-12-08", lesson:13, unit:4},
   // ---- Articles (new category): the rules ----
-  {cat:"Articles", front:"'the' for a normal masculine word (libro)", back:"il", note:"il libro, il formaggio; plural i", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"'the' for masculine words starting with s+consonant, z, x, y, gn, ps", back:"lo", note:"lo studente, lo zaino, lo gnomo; plural gli", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"'the' for any singular word starting with a vowel", back:"l'", note:"l'amico, l'amica, l'ora", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"'the' for a feminine word (casa)", back:"la", note:"la doccia, la cena; plural le", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"plural of il", back:"i", note:"il libro, i libri", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"plural of lo (and masculine l')", back:"gli", note:"lo studente, gli studenti; l'amico, gli amici", added:"2026-12-16", lesson:14, unit:1},
-  {cat:"Articles", front:"plural of la (and feminine l')", back:"le", note:"la doccia, le docce; l'amica, le amiche", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"'the' for a normal masculine word (libro)", back:"il", kind:"rule", wrong:["lo", "la", "l'"], note:"il libro, il formaggio; plural i", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"'the' for masculine words starting with s+consonant, z, x, y, gn, ps", back:"lo", kind:"rule", wrong:["il", "la", "gli"], note:"lo studente, lo zaino, lo gnomo; plural gli", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"'the' for any singular word starting with a vowel", back:"l'", kind:"rule", wrong:["lo", "il", "la"], note:"l'amico, l'amica, l'ora", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"'the' for a feminine word (casa)", back:"la", kind:"rule", wrong:["il", "le", "l'"], note:"la doccia, la cena; plural le", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"plural of il", back:"i", kind:"rule", wrong:["gli", "le", "il"], note:"il libro, i libri", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"plural of lo (and masculine l')", back:"gli", kind:"rule", wrong:["i", "le", "lo"], note:"lo studente, gli studenti; l'amico, gli amici", added:"2026-12-16", lesson:14, unit:1},
+  {cat:"Articles", front:"plural of la (and feminine l')", back:"le", kind:"rule", wrong:["la", "gli", "i"], note:"la doccia, le docce; l'amica, le amiche", added:"2026-12-16", lesson:14, unit:1},
 
   // ---- il / i ----
   {cat:"Articles", front:"___ libro", back:"il libro", wrong:["lo libro", "l'libro", "la libro"], note:"the book", added:"2026-12-16", lesson:14, unit:1},
@@ -1687,7 +1886,7 @@ const DECK = [
 
   // ---- Gap-fill: things Pablo taught that were never carded ----
   {cat:"Phrases", front:"My name is Davide.", back:"Mi chiamo Davide.", note:"lesson 1", added:"2026-12-19", lesson:1, unit:1},
-  {cat:"Adjectives", front:"bello: the four forms", back:"bello, bella, belli, belle", note:"masc sing, fem sing, masc plural, fem plural (lesson 2)", added:"2026-12-19", lesson:2, unit:1},
+  {cat:"Adjectives", front:"bello: the four forms", back:"bello, bella, belli, belle", kind:"rule", wrong:["bello, bella, bellos, bellas", "bel, bella, bei, belle", "bello, bella, belle, bello"], note:"masc sing, fem sing, masc plural, fem plural (lesson 2)", added:"2026-12-19", lesson:2, unit:1},
   {cat:"Adjectives", front:"He is handsome.", back:"Lui è bello.", note:"", added:"2026-12-19", lesson:2, unit:1},
   {cat:"Adjectives", front:"The women are beautiful.", back:"Le donne sono belle.", note:"", added:"2026-12-19", lesson:2, unit:1},
   {cat:"Adjectives", front:"The boys are intelligent.", back:"I ragazzi sono intelligenti.", note:"-e adjectives: -e singular, -i plural", added:"2026-12-19", lesson:2, unit:1},
@@ -2162,25 +2361,12 @@ function mergeCardStats(a, b){
   });
   return out;
 }
-// Chip rows and the items each one counts. Practice adds its row later.
-const CHIP_ROWS = {filters: deckIndices, learnFilters: deckIndices, quizFilters: sentenceIndices};
-// Updates the New / Trouble counts in place; Trouble hides at 0.
-function refreshSpecialChips(){
-  Object.entries(CHIP_ROWS).forEach(([rowId, indicesFor]) => {
-    document.querySelectorAll(`#${rowId} .filter-btn[data-cat="New"], #${rowId} .filter-btn[data-cat="Trouble"]`).forEach(btn => {
-      const n = indicesFor(btn.dataset.cat).length;
-      (btn.querySelector('.fb-top > span') || btn).textContent = chipLabel(btn.dataset.cat, n);
-      btn.hidden = btn.dataset.cat === "Trouble" && n === 0;
-    });
-  });
-}
-
 /* FLASHCARD STATE */
 let current = 0;
 let flipped = false;
 let activeCat = "All Grammar";
 let order = [];
-const categories = ["New", "Trouble", "All Grammar", ...new Set(DECK.map(c => c.cat))];
+const categories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
 /* ---------- CATEGORY MASTERY BARS ---------- */
 // Share of a category's cards mastered (review box 3 or higher).
@@ -2193,32 +2379,136 @@ function masteryPct(cat){
 function masteryColour(pct){
   return pct < 34 ? 'var(--rust)' : pct < 67 ? 'var(--ochre)' : 'var(--sage)';
 }
-// Fills a category button with its name, % and a thin bar. Built with
-// textContent, never innerHTML, since category names come from the deck.
-function applyMastery(btn, cat){
-  btn.classList.add('with-mastery');
-  btn.dataset.cat = cat;
-  const top = document.createElement('span'); top.className = 'fb-top';
-  const name = document.createElement('span'); name.textContent = chipLabel(cat, deckIndices(cat).length);
-  const pct = document.createElement('span'); pct.className = 'fb-pct';
-  top.append(name, pct);
-  const bar = document.createElement('span'); bar.className = 'fb-bar';
-  bar.appendChild(document.createElement('span'));
-  btn.append(top, bar);
-  btn.hidden = cat === "Trouble" && deckIndices(cat).length === 0;
-  updateMastery(btn);
+/* ---------- WHAT TO STUDY: one selector per study screen ---------- */
+// Learn, Cards, Fill in and Pratica each have one button above the card,
+// "Studying: New (129)". It opens a sheet (phone) or a popover (wider) with
+// Quick (New, Trouble, All Grammar), By unit (each with its name and a
+// progress bar) and By topic (categories under their unit, collapsed).
+// Percentages show only in there. The choice is remembered on the device.
+const FILTER_KEY = 'italian-filters';
+let savedFilters = (() => { try{ return JSON.parse(localStorage.getItem(FILTER_KEY)) || {}; }catch(err){ return {}; } })();
+// Rows: the button's container, the label, how to read and set the filter,
+// what each filter holds, and (cards only) the mastery share.
+const PICKERS = {};
+function definePicker(key, cfg){
+  PICKERS[key] = cfg;
 }
-function updateMastery(btn){
-  const pct = masteryPct(btn.dataset.cat);
-  btn.querySelector('.fb-pct').textContent = pct + '%';
-  const fill = btn.querySelector('.fb-bar > span');
-  fill.style.width = pct + '%';
-  fill.style.background = masteryColour(pct);
+function savedFilter(key, fallback){
+  const cat = savedFilters[key];
+  return cat && PICKERS[key] && PICKERS[key].cats().includes(cat) && PICKERS[key].count(cat) > 0 ? cat : fallback;
 }
-// Updates the bars in place, so a swiped-along category row keeps its scroll.
+function rememberFilter(key, cat){
+  savedFilters[key] = cat;
+  try{ localStorage.setItem(FILTER_KEY, JSON.stringify(savedFilters)); }catch(err){ /* this visit only */ }
+}
+function filterLabel(cat){
+  const u = chipUnit(cat);
+  return u && typeof UNITS !== 'undefined' ? `${cat} · ${UNITS[u].name}` : cat;
+}
+// The unit a category belongs to: where most of its cards are.
+const CAT_UNIT = (() => {
+  const tally = {};
+  [...DECK, ...SENTENCES].forEach(e => {
+    tally[e.cat] = tally[e.cat] || {};
+    tally[e.cat][e.unit] = (tally[e.cat][e.unit] || 0) + 1;
+  });
+  const out = {};
+  Object.entries(tally).forEach(([cat, t]) => { out[cat] = Number(Object.entries(t).sort((x, y) => y[1] - x[1])[0][0]); });
+  return out;
+})();
+function renderPickerButton(key){
+  const cfg = PICKERS[key];
+  const cat = cfg.get();
+  document.getElementById(key).innerHTML =
+    `<button type="button" class="picker-btn" id="${cfg.btnId}" aria-haspopup="dialog" aria-expanded="false">` +
+    `<span class="picker-lbl">Studying:</span> <b>${escapeHTML(filterLabel(cat))}</b> <span class="picker-n">(${cfg.count(cat)})</span>` +
+    `<span class="picker-caret" aria-hidden="true">▾</span></button>`;
+  document.getElementById(cfg.btnId).onclick = e => openPicker(key, e.currentTarget);
+}
+function refreshPickers(){
+  Object.keys(PICKERS).forEach(key => { if(document.getElementById(key).firstChild) renderPickerButton(key); });
+}
+let pickerOpenKey = null, pickerReturnFocus = null;
+function pickerOption(cfg, cat, name, sub){
+  const n = cfg.count(cat);
+  const pct = cfg.pct ? cfg.pct(cat) : null;
+  const active = cat === cfg.get();
+  return `<button type="button" class="pick-opt${active ? ' active' : ''}" data-cat="${escapeHTML(cat)}"${active ? ' aria-current="true"' : ''}>
+      <span class="pick-name">${escapeHTML(name)}${sub ? ` <span class="pick-sub">${escapeHTML(sub)}</span>` : ''}</span>
+      <span class="pick-n">${n}${pct === null ? '' : ` · ${pct}%`}</span>
+      ${pct === null ? '' : `<span class="pick-bar"><span style="width:${pct}%; background:${masteryColour(pct)}"></span></span>`}
+    </button>`;
+}
+function openPicker(key, btn){
+  const cfg = PICKERS[key];
+  const cats = cfg.cats().filter(cat => cfg.count(cat) > 0 || cat === 'New');
+  const units = UNIT_NUMBERS.filter(u => cats.includes(`Unit ${u}`));
+  const topics = cats.filter(cat => !['New', 'Trouble', 'All Grammar'].includes(cat) && !chipUnit(cat));
+  const groupOf = cat => cat === 'Texting' ? 'texting' : CAT_UNIT[cat] || 1;
+  const quick = ['New', 'Trouble', 'All Grammar'].filter(cat => cats.includes(cat))
+    .map(cat => pickerOption(cfg, cat, cat === 'All Grammar' ? 'All grammar' : cat)).join('');
+  const byUnit = units.map(u => pickerOption(cfg, `Unit ${u}`, `Unit ${u}`, UNITS[u].name)).join('');
+  const groups = [...UNIT_NUMBERS, 'texting'].map(g => {
+    const inGroup = topics.filter(cat => groupOf(cat) === g);
+    if(!inGroup.length) return '';
+    const title = g === 'texting' ? 'Everyday texting' : `Unit ${g} · ${UNITS[g].name}`;
+    const open = inGroup.includes(cfg.get()) ? ' open' : '';
+    return `<details class="pick-group"${open}><summary>${escapeHTML(title)}</summary>${inGroup.map(cat => pickerOption(cfg, cat, cat)).join('')}</details>`;
+  }).join('');
+  const el = document.getElementById('picker');
+  el.querySelector('.picker-body').innerHTML = `
+    <h3 class="pick-h">Quick</h3>${quick}
+    <h3 class="pick-h">By unit</h3>${byUnit}
+    <h3 class="pick-h">By topic</h3>${groups}`;
+  el.hidden = false;
+  el.classList.add('open');
+  pickerOpenKey = key;
+  pickerReturnFocus = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  placePicker(btn);
+  const first = el.querySelector('.pick-opt.active') || el.querySelector('.pick-opt');
+  if(first) first.focus({preventScroll: true});
+}
+// Phone: a sheet from the bottom. Wider: a popover under the button.
+function placePicker(btn){
+  const panel = document.querySelector('#picker .picker-panel');
+  if(window.matchMedia('(max-width: 767px)').matches){ panel.removeAttribute('style'); return; }
+  const r = btn.getBoundingClientRect();
+  const width = Math.min(400, window.innerWidth - 32);
+  const left = Math.max(16, Math.min(r.left, window.innerWidth - width - 16));
+  panel.style.cssText = `top:${r.bottom + 6}px; left:${left}px; width:${width}px; max-height:${Math.max(240, window.innerHeight - r.bottom - 24)}px;`;
+}
+function closePicker(){
+  const el = document.getElementById('picker');
+  if(!pickerOpenKey) return;
+  el.hidden = true;
+  el.classList.remove('open');
+  const btn = document.getElementById(PICKERS[pickerOpenKey].btnId);
+  if(btn) btn.setAttribute('aria-expanded', 'false');
+  pickerOpenKey = null;
+  if(pickerReturnFocus && pickerReturnFocus.isConnected) pickerReturnFocus.focus({preventScroll: true});
+}
+function choosePickerOption(cat){
+  const key = pickerOpenKey;
+  closePicker();
+  rememberFilter(key, cat);
+  PICKERS[key].set(cat);
+  renderPickerButton(key);
+  const btn = document.getElementById(PICKERS[key].btnId);
+  if(btn) btn.focus({preventScroll: true});
+}
+document.getElementById('picker').addEventListener('click', e => {
+  const opt = e.target.closest('.pick-opt');
+  if(opt) choosePickerOption(opt.dataset.cat);
+  else if(e.target.closest('.picker-backdrop, .picker-close')) closePicker();
+});
+window.addEventListener('resize', closePicker);
+// Bars and counts change as cards are answered.
 function refreshMasteryBars(){
-  document.querySelectorAll('.filter-btn.with-mastery').forEach(updateMastery);
-  refreshSpecialChips();
+  refreshPickers();
+}
+function refreshSpecialChips(){
+  refreshPickers();
 }
 
 /* ---------- DAILY GOAL + STREAK ---------- */
@@ -2299,6 +2589,13 @@ function renderGoal(){
   const streakEl = document.getElementById('goalStreak');
   streakEl.textContent = `🔥 ${n} ${n === 1 ? 'giorno' : 'giorni'}`;
   streakEl.classList.toggle('cold', n === 0);
+  // The sidebar's ring (1024px and up).
+  const frac = met ? 1 : Math.min(1, dailyGoal.count / dailyGoal.target);
+  const ring = document.getElementById('ringFill');
+  ring.style.strokeDasharray = `${(frac * 125.66).toFixed(1)} 125.66`;
+  ring.classList.toggle('met', met);
+  document.getElementById('sideGoalCount').textContent = `${met ? '✓ ' : ''}${dailyGoal.count} / ${dailyGoal.target}`;
+  document.getElementById('sideStreak').textContent = streakEl.textContent;
 }
 function saveGoal(){
   dailyGoal = normalizeGoal(dailyGoal);
@@ -2311,6 +2608,7 @@ function bumpGoal(by = 1){
   dailyGoal.count += by;
   saveGoal();
 }
+document.getElementById('sideGoalBtn').addEventListener('click', () => document.getElementById('goalBtn').click());
 document.getElementById('goalBtn').addEventListener('click', () => {
   dailyGoal = normalizeGoal(dailyGoal);
   dailyGoal.target = GOAL_TARGETS[(GOAL_TARGETS.indexOf(dailyGoal.target) + 1) % GOAL_TARGETS.length];
@@ -2322,16 +2620,10 @@ document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible') renderGoal();
 });
 
+definePicker('filters', {btnId: 'cardsSelectorBtn', get: () => activeCat, cats: () => categories, count: cat => deckIndices(cat).length,
+  pct: masteryPct, set: cat => { activeCat = cat; resetOrder(); render(); }});
 function buildFilters(){
-  const el = document.getElementById('filters');
-  el.innerHTML = "";
-  categories.forEach(cat => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-btn' + (cat === activeCat ? ' active' : '');
-    applyMastery(btn, cat);
-    btn.onclick = () => { activeCat = cat; resetOrder(); render(); buildFilters(); };
-    el.appendChild(btn);
-  });
+  renderPickerButton('filters');
 }
 function resetOrder(){
   order = deckIndices(activeCat);
@@ -2356,12 +2648,13 @@ function render(){
   backSlot.innerHTML = "";
   backSlot.appendChild(speakerButton(item.it === "front" ? item.front : item.back));
   document.getElementById('deckLabel').textContent = `Card ${current+1} of ${order.length}`;
-  document.getElementById('deckCategory').textContent = activeCat;
   document.getElementById('progressFill').style.width = `${((current+1)/order.length)*100}%`;
+  if(mode === 'cards') renderContext();
 }
 document.getElementById('card').addEventListener('click', () => {
   flipped = !flipped;
   document.getElementById('card').classList.toggle('flipped', flipped);
+  renderContext();
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   if(order.length === 0) return;
@@ -2388,18 +2681,10 @@ let qAttempted = 0;
 let qChecked = false;
 const qCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(SENTENCES.map(s => s.cat))];
 
+definePicker('quizFilters', {btnId: 'quizSelectorBtn', get: () => qActiveCat, cats: () => qCategories,
+  count: cat => sentenceIndices(cat).length, set: cat => { qActiveCat = cat; resetQuizOrder(); renderQuiz(); }});
 function buildQuizFilters(){
-  const el = document.getElementById('quizFilters');
-  el.innerHTML = "";
-  qCategories.forEach(cat => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-btn' + (cat === qActiveCat ? ' active' : '');
-    btn.dataset.cat = cat;
-    btn.textContent = chipLabel(cat, sentenceIndices(cat).length);
-    btn.hidden = cat === "Trouble" && sentenceIndices(cat).length === 0;
-    btn.onclick = () => { qActiveCat = cat; resetQuizOrder(); renderQuiz(); buildQuizFilters(); };
-    el.appendChild(btn);
-  });
+  renderPickerButton('quizFilters');
 }
 function resetQuizOrder(){
   qOrder = sentenceIndices(qActiveCat);
@@ -2428,9 +2713,10 @@ function renderQuiz(){
   document.getElementById('quizSentence').textContent = item.text;
   document.getElementById('quizTranslation').textContent = item.translation;
   document.getElementById('quizLabel').textContent = `Sentence ${qCurrent+1} of ${qOrder.length}`;
-  document.getElementById('quizCategory').textContent = qActiveCat;
   document.getElementById('quizProgressFill').style.width = `${((qCurrent+1)/qOrder.length)*100}%`;
   document.getElementById('scoreBadge').textContent = `${qScore} / ${qAttempted}`;
+  document.getElementById('checkBtn').innerHTML = 'Check';
+  document.getElementById('quizNextBtn').hidden = false;
   input.focus();
 }
 function checkAnswer(){
@@ -2441,6 +2727,8 @@ function checkAnswer(){
   const isCorrect = item.answer.some(a => normalize(a) === userVal);
   const feedback = document.getElementById('feedback');
 
+  document.getElementById('checkBtn').innerHTML = 'Next &rarr;';
+  document.getElementById('quizNextBtn').hidden = true;
   if(!qChecked){
     qAttempted++;
     if(isCorrect) qScore++;
@@ -2462,7 +2750,11 @@ function checkAnswer(){
   speakSlot.appendChild(speakerButton(item.answer[0], 'small'));
   feedback.appendChild(speakSlot);
 }
-document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+// One primary button: Check, then Next once checked. Skip moves on unanswered.
+document.getElementById('checkBtn').addEventListener('click', () => {
+  if(qChecked){ document.getElementById('quizNextBtn').click(); return; }
+  checkAnswer();
+});
 document.getElementById('blankInput').addEventListener('keydown', (e) => {
   if(e.key === 'Enter'){
     if(!qChecked){ checkAnswer(); } else { qCurrent = (qCurrent+1) % qOrder.length; renderQuiz(); }
@@ -2483,12 +2775,10 @@ let learnPool = [];       // indices into DECK still in rotation this round
 let learnMastery = {};    // idx -> {streak:0, seenOnce:false}
 let learnQueue = [];      // shuffled queue of idx to ask this round
 let learnCurrentIdx = null;
-let learnCurrentType = "mc"; // "mc" or "type"
-let learnCurrentOptions = null; // the 4 MC options, or null for typed recall
-let learnAnswered = false;
 let learnMasteredSet = new Set();
 let learnSeenOnceSet = new Set(); // answered right once, needs one more (persisted)
-let learnInitialized = false; // true once Learn mode has been entered at least once
+let learnInitialized = false;
+let learnRevealed = false;    // the current card has been answered (the context panel may show its note) // true once Learn mode has been entered at least once
 
 const learnCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
@@ -2497,16 +2787,10 @@ function defaultLearnCat(){
   return deckIndices("New").some(i => !learnMasteredSet.has(i)) ? "New" : "All Grammar";
 }
 
+definePicker('learnFilters', {btnId: 'learnSelectorBtn', get: () => learnActiveCat, cats: () => learnCategories,
+  count: cat => deckIndices(cat).length, pct: masteryPct, set: cat => { learnActiveCat = cat; initLearnRound(); }});
 function buildLearnFilters(){
-  const el = document.getElementById('learnFilters');
-  el.innerHTML = "";
-  learnCategories.forEach(cat => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-btn' + (cat === learnActiveCat ? ' active' : '');
-    applyMastery(btn, cat);
-    btn.onclick = () => { learnActiveCat = cat; initLearnRound(); buildLearnFilters(); };
-    el.appendChild(btn);
-  });
+  renderPickerButton('learnFilters');
 }
 
 function initLearnRound(){
@@ -2550,12 +2834,18 @@ function plainWords(s){
 // (the card's front and note, which would give the answer away). `pools` are
 // tried in order, closest length first within each. Returns the 4 options
 // shuffled, or null when fewer than 3 sensible distractors exist.
-function pickOptions(answer, hint, pools){
+function pickOptions(answer, hint, pools, own = []){
   const len = wordCount(answer);
   const hintWords = plainWords(hint);
   const seen = new Set([normalize(answer)]);
   const picked = [];
   const gap = text => Math.abs(wordCount(text) - len);
+  // A card's own wrong options are written for it, so they skip the
+  // hint check (the article cards' notes name the other articles).
+  for(const text of own){
+    const key = normalize(text);
+    if(picked.length < 3 && !seen.has(key)){ seen.add(key); picked.push(text); }
+  }
   for(const pool of pools){
     for(const text of [...pool].sort((a, b) => gap(a) - gap(b))){
       if(picked.length === 3) break;
@@ -2575,9 +2865,12 @@ function makeMCOptions(correctIdx){
   const sameCat = shuffle(others.filter(i => DECK[i].cat === item.cat)).map(i => DECK[i].back);
   // Texting answers only show up as options on Texting cards.
   const anyCat = shuffle(others.filter(i => DECK[i].cat !== item.cat && DECK[i].cat !== "Texting")).map(i => DECK[i].back);
+  // "to know" is answered among other verbs ("to ..."), not prepositions.
+  const verbMeaning = b => /(^|\/ )to [a-z]/.test(b);
+  const sameShape = verbMeaning(item.back) ? anyCat.filter(verbMeaning) : [];
   // A card's own `wrong` list goes first: it is written to be confusable
   // (rule cards need it; "___ cena" offers "lo cena", not "il libro").
-  return pickOptions(item.back, item.front + ' ' + (item.note || ''), [item.wrong || [], sameCat, anyCat]);
+  return pickOptions(item.back, item.front + ' ' + (item.note || ''), [sameCat, sameShape, anyCat], item.wrong || []);
 }
 
 function updateLearnStats(){
@@ -2593,7 +2886,6 @@ function updateLearnStats(){
 }
 
 function nextLearnCard(){
-  learnAnswered = false;
   updateLearnStats();
 
   if(learnPool.length === 0){
@@ -2619,155 +2911,28 @@ function nextLearnCard(){
   const streak = learnMastery[learnCurrentIdx]?.streak || 0;
   // Rule cards are always multiple choice: typing an English rule back is no test.
   const wantMC = streak === 0 || wordCount(item.back) > 3 || item.kind === "rule";
-  learnCurrentOptions = wantMC ? makeMCOptions(learnCurrentIdx) : null;
-  // No 3 sensible options: straight to typed recall.
-  learnCurrentType = learnCurrentOptions ? "mc" : "type";
-  renderLearnCard();
+  const i = learnCurrentIdx;
+  learnRevealed = false;
+  askCard(document.getElementById('learnCardWrap'), i, wantMC, {answer: right => learnAnswer(i, right), next: nextLearnCard});
+  renderContext();
 }
-
-function renderLearnCard(){
-  const item = DECK[learnCurrentIdx];
-  const wrap = document.getElementById('learnCardWrap');
-
-  if(learnCurrentType === "mc"){
-    const options = learnCurrentOptions;
-    wrap.innerHTML = `
-      <div class="learn-card">
-        <div class="learn-tag">${item.cat}</div>
-        <div class="learn-qtype">Multiple choice</div>
-        <div class="learn-prompt">${item.front}</div>
-        <div class="mc-options" id="mcOptions"></div>
-        <div class="learn-note" id="learnNote" style="display:none;"></div>
-      </div>
-      <div class="controls">
-        <button class="ctrl-btn" id="learnNextBtn" disabled>Next &rarr;</button>
-      </div>
-    `;
-    const optWrap = document.getElementById('mcOptions');
-    options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'mc-option';
-      btn.textContent = opt;
-      btn.onclick = () => handleLearnMC(opt, btn, optWrap);
-      optWrap.appendChild(btn);
-    });
-  } else {
-    wrap.innerHTML = `
-      <div class="learn-card">
-        <div class="learn-tag">${item.cat}</div>
-        <div class="learn-qtype">Type the answer</div>
-        <div class="learn-prompt">${item.front}</div>
-        <input type="text" class="blank-input" id="learnInput" placeholder="type in Italian..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <div class="feedback" id="learnFeedback"></div>
-      </div>
-      <div class="controls">
-        <button class="ctrl-btn" id="learnNextBtn">Check</button>
-      </div>
-    `;
-    const input = document.getElementById('learnInput');
-    input.focus();
-    input.addEventListener('keydown', (e) => {
-      if(e.key === 'Enter'){
-        // handleLearnType moves focus to the Next button; without this the
-        // same Enter press then "clicks" it and skips past the feedback.
-        e.preventDefault();
-        if(!learnAnswered){ handleLearnType(); }
-        else { advanceLearnQueue(); }
-      }
-    });
-  }
-  // On typed cards this one button checks first, then advances — so tapping
-  // it straight after typing never hits a disabled button.
-  document.getElementById('learnNextBtn').addEventListener('click', () => {
-    if(!learnAnswered){
-      if(learnCurrentType === "type") handleLearnType();
-      return;
-    }
-    advanceLearnQueue();
-  });
-}
-
-function handleLearnMC(chosen, btn, optWrap){
-  if(learnAnswered) return;
-  learnAnswered = true;
-  const item = DECK[learnCurrentIdx];
-  const isCorrect = normalize(chosen) === normalize(item.back);
-  if(isCorrect) bumpGoal();
-  recordResult(cardId(learnCurrentIdx), isCorrect);
-  Array.from(optWrap.children).forEach(b => {
-    b.disabled = true;
-    if(normalize(b.textContent) === normalize(item.back)){
-      b.classList.add('reveal-correct');
-    }
-  });
-  if(!isCorrect){
-    btn.classList.remove('reveal-correct');
-    btn.classList.add('selected-incorrect');
-  }
-  if(item.note){
-    const noteEl = document.getElementById('learnNote');
-    noteEl.style.display = 'block';
-    noteEl.textContent = item.note;
-  }
-  const noteEl2 = document.getElementById('learnNote');
-  if(noteEl2.style.display !== 'block'){ noteEl2.style.display = 'block'; }
-  const speakWrap = document.createElement('span');
-  speakWrap.style.marginLeft = '8px';
-  speakWrap.appendChild(speakerButton(item.it === "front" ? item.front : item.back, 'small'));
-  noteEl2.appendChild(speakWrap);
-  registerLearnResult(isCorrect);
-  document.getElementById('learnNextBtn').disabled = false;
-}
-
-function handleLearnType(){
-  if(learnAnswered) return;
-  const item = DECK[learnCurrentIdx];
-  const input = document.getElementById('learnInput');
-  const isCorrect = normalize(input.value) === normalize(item.back);
-  learnAnswered = true;
-  if(isCorrect) bumpGoal();
-  const undoResult = recordResult(cardId(learnCurrentIdx), isCorrect);
-  input.classList.add(isCorrect ? 'correct' : 'incorrect');
-  const feedback = document.getElementById('learnFeedback');
-  feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
-  feedback.innerHTML = isCorrect
-    ? (item.note ? `Correct! <span style="opacity:0.8">${item.note}</span>` : "Correct!")
-    : `Not quite. Answer: <span class="correct-answer">${item.back}</span>${item.note ? ' ('+item.note+')' : ''}`;
-  const speakSlot2 = document.createElement('span');
-  speakSlot2.style.marginLeft = '8px';
-  speakSlot2.appendChild(speakerButton(item.it === "front" ? item.front : item.back, 'small'));
-  feedback.appendChild(speakSlot2);
-  // Snapshot round state so an "I was right" override can undo the miss.
-  const before = {
-    queue: [...learnQueue],
-    pool: [...learnPool],
-    mastery: {...(learnMastery[learnCurrentIdx] || {streak:0})},
+// One answer in a Learn round: daily goal, trouble stats and review box,
+// then the round's own bookkeeping. The undo (for "I was right") puts the
+// round back as it was before the answer.
+function learnAnswer(i, right){
+  if(right) bumpGoal();
+  const undoResult = recordResult(cardId(i), right);
+  const before = {queue: [...learnQueue], pool: [...learnPool], mastery: {...(learnMastery[i] || {streak: 0})},
+    seenOnce: learnSeenOnceSet.has(i), mastered: learnMasteredSet.has(i)};
+  registerLearnResult(right);
+  learnRevealed = true;
+  renderContext();
+  return () => {
+    learnQueue = before.queue; learnPool = before.pool; learnMastery[i] = before.mastery;
+    if(before.seenOnce) learnSeenOnceSet.add(i); else learnSeenOnceSet.delete(i);
+    if(before.mastered) learnMasteredSet.add(i); else learnMasteredSet.delete(i);
+    undoResult();
   };
-  registerLearnResult(isCorrect);
-  if(!isCorrect){
-    const override = document.createElement('button');
-    override.type = 'button';
-    override.className = 'override-btn';
-    override.textContent = 'I was right';
-    override.addEventListener('click', () => {
-      learnQueue = before.queue;
-      learnPool = before.pool;
-      learnMastery[learnCurrentIdx] = before.mastery;
-      undoResult();
-      recordResult(cardId(learnCurrentIdx), true);
-      registerLearnResult(true);
-      bumpGoal();
-      input.classList.replace('incorrect', 'correct');
-      feedback.classList.replace('incorrect', 'correct');
-      override.remove();
-      feedback.firstChild.textContent = 'Counted as correct. Answer: ';
-      document.getElementById('learnNextBtn').focus();
-    });
-    feedback.appendChild(override);
-  }
-  const nextBtn = document.getElementById('learnNextBtn');
-  nextBtn.innerHTML = 'Next &rarr;';
-  nextBtn.focus();
 }
 
 // Out of rotation for this round: 2 right in a row, or in the Trouble drill,
@@ -2805,9 +2970,6 @@ function registerLearnResult(isCorrect){
   updateLearnStats();
 }
 
-function advanceLearnQueue(){
-  nextLearnCard();
-}
 
 function renderRoundComplete(fullyDone){
   const wrap = document.getElementById('learnCardWrap');
@@ -3541,7 +3703,6 @@ const PRACTICE_ITEMS = (() => {
   return items;
 })();
 
-const PRACTICE_TABS = [["listen", "Listen"], ["speak", "Speak"], ["build", "Build"]];
 let practiceTab = "listen";
 let practiceCat = "New";
 let practiceOrder = [];
@@ -3573,39 +3734,15 @@ function practiceIndices(cat){
       x.cat === cat;
   });
 }
-CHIP_ROWS.practiceFilters = practiceIndices;
 const practiceCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar",
   ...new Set([...DECK.map(c => c.cat), ...SENTENCES.map(s => s.cat)])];
 
-function buildPracticeTabs(){
-  const el = document.getElementById('practiceTabs');
-  el.innerHTML = "";
-  PRACTICE_TABS.forEach(([key, label]) => {
-    const btn = document.createElement('button');
-    btn.className = 'sub-tab' + (key === practiceTab ? ' active' : '');
-    btn.textContent = label;
-    btn.onclick = () => {
-      practiceTab = key;
-      buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
-    };
-    el.appendChild(btn);
-  });
-}
+definePicker('practiceFilters', {btnId: 'practiceSelectorBtn', get: () => practiceCat, cats: () => practiceCategories,
+  count: cat => practiceIndices(cat).length, set: cat => { practiceCat = cat; resetPracticeOrder(); renderPractice(); }});
 function buildPracticeFilters(){
-  const el = document.getElementById('practiceFilters');
-  el.innerHTML = "";
-  practiceCategories.forEach(cat => {
-    const n = practiceIndices(cat).length;
-    // A category this tab has nothing for gets no chip (New always shows).
-    if(n === 0 && cat !== "New" && cat !== "Trouble") return;
-    const btn = document.createElement('button');
-    btn.className = 'filter-btn' + (cat === practiceCat ? ' active' : '');
-    btn.dataset.cat = cat;
-    btn.textContent = chipLabel(cat, n);
-    btn.hidden = cat === "Trouble" && n === 0;
-    btn.onclick = () => { practiceCat = cat; buildPracticeFilters(); resetPracticeOrder(); renderPractice(); };
-    el.appendChild(btn);
-  });
+  // Each tab has its own sentences; a filter this tab has nothing for falls back to New.
+  if(practiceCat !== "New" && practiceIndices(practiceCat).length === 0) practiceCat = "New";
+  renderPickerButton('practiceFilters');
 }
 function resetPracticeOrder(){
   practiceOrder = shuffle(practiceIndices(practiceCat));
@@ -3650,13 +3787,19 @@ function practiceWrapId(){
   return practiceHost ? practiceHost.wrapId : 'practiceWrap';
 }
 function practiceCard(item, bodyHTML, buttonsHTML){
-  document.getElementById(practiceWrapId()).innerHTML = `
+  const wrap = document.getElementById(practiceWrapId());
+  wrap.innerHTML = `
     <div class="learn-card">
       <div class="learn-tag">${escapeHTML(item.cat)}</div>
       ${bodyHTML}
     </div>
     <div class="controls">${buttonsHTML}</div>
   `;
+  // Keyboard: 1 to 4 pick a meaning, Enter checks or goes on, R replays.
+  keyTarget = {root: wrap,
+    choose: n => { const b = wrap.querySelectorAll('.mc-option')[n - 1]; if(b && !b.disabled) b.click(); },
+    enter: () => { const b = wrap.querySelector('#practiceNextBtn, #revealBtn'); if(b && !b.disabled) b.click(); },
+    replay: () => speakItalian(item.it)};
 }
 // The Italian (with any missed words marked), a speaker button and, where
 // the English isn't already on screen as the prompt, the English.
@@ -3943,13 +4086,8 @@ function renderBuild(item){
 }
 
 const MODE_PANELS = {
-  oggi: ['modeOggiBtn', 'oggiMode'],
-  cards: ['modeCardsBtn', 'cardsMode'],
-  quiz: ['modeQuizBtn', 'quizMode'],
-  learn: ['modeLearnBtn', 'learnMode'],
-  mixer: ['modeMixerBtn', 'mixerMode'],
-  practice: ['modePracticeBtn', 'practiceMode'],
-  diary: ['modeDiaryBtn', 'diaryMode'],
+  oggi: 'oggiMode', cards: 'cardsMode', quiz: 'quizMode', learn: 'learnMode',
+  mixer: 'mixerMode', practice: 'practiceMode', diary: 'diaryMode',
 };
 function setMode(newMode){
   // Leaving Oggi: hand the Practice renderers back and clear Oggi's screen,
@@ -3959,36 +4097,36 @@ function setMode(newMode){
     document.getElementById('oggiWrap').innerHTML = '';
   }
   mode = newMode;
-  Object.entries(MODE_PANELS).forEach(([key, [btnId, panelId]]) => {
-    document.getElementById(btnId).classList.toggle('active', mode === key);
+  Object.entries(MODE_PANELS).forEach(([key, panelId]) => {
     document.getElementById(panelId).style.display = mode === key ? 'block' : 'none';
   });
+  renderContext();
 }
-document.getElementById('modePracticeBtn').addEventListener('click', () => {
+// Listen, Speak or Build; the same tab again keeps the sentence on screen.
+function enterPractice(tab){
   setMode('practice');
-  if(!practiceInitialized){
+  if(!practiceInitialized || practiceTab !== tab){
     practiceInitialized = true;
-    buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
+    practiceTab = tab;
+    buildPracticeFilters(); resetPracticeOrder(); renderPractice();
   }
-});
-document.getElementById('modeMixerBtn').addEventListener('click', () => {
+}
+function enterMixer(){
   setMode('mixer');
-  document.getElementById('mixerInput').focus();
-});
-document.getElementById('modeCardsBtn').addEventListener('click', () => setMode('cards'));
-document.getElementById('modeQuizBtn').addEventListener('click', () => setMode('quiz'));
-document.getElementById('modeLearnBtn').addEventListener('click', async () => {
+  if(!isTouch()) document.getElementById('mixerInput').focus();
+}
+async function enterLearn(){
   setMode('learn');
   if(learnCurrentIdx === null){
     buildLearnFilters();
     document.getElementById('learnCardWrap').innerHTML = '<div class="empty">Loading your saved progress...</div>';
     await loadLearnProgress();
-    learnActiveCat = defaultLearnCat();
+    learnActiveCat = savedFilter('learnFilters', defaultLearnCat());
     buildLearnFilters();
     initLearnRound();
     learnInitialized = true;
   }
-});
+}
 
 /* ---------- DIARY ---------- */
 // A daily prompt, three sentences, saved as {id, date, prompt, en, text,
@@ -4170,10 +4308,10 @@ document.getElementById('diaryCopyBtn').addEventListener('click', () => {
     () => diaryFeedback('Copied. Paste it to Claude or send it to Pablo.', 'correct'),
     () => diaryFeedback('Could not copy on this browser. Select the text and copy it by hand.', 'incorrect'));
 });
-document.getElementById('modeDiaryBtn').addEventListener('click', () => {
+function enterDiary(){
   setMode('diary');
   renderDiary();
-});
+}
 
 /* ---------- OGGI: one daily session ---------- */
 // The same four steps every day, after a start screen with today's plan:
@@ -4402,6 +4540,7 @@ function oggiShell(wrap, left, right){
 
 function renderOggi(){
   const wrap = document.getElementById('oggiWrap');
+  if(mode === 'oggi') renderContext();
   if(!progressLoaded){
     oggiWaiting = true;
     renderOggiSteps();
@@ -4425,44 +4564,78 @@ function renderOggi(){
   window.scrollTo(0, 0);
 }
 
+// What a card asks for, in plain words, and which way it translates.
+function questionInfo(item, mc){
+  const f = item.front, b = item.back;
+  const pick = (m, t) => mc ? m : t;
+  if(/^-/.test(b.trim())) return [pick('Pick the ending', 'Type the ending'), 'IT'];
+  if(item.cat === "Articles" && f.startsWith('___')) return [pick('Pick the right article', 'Type the article and the word'), 'IT'];
+  if(item.cat === "Articles") return [pick('Pick the right article', 'Type the article'), 'IT'];
+  if(item.kind === "rule"){
+    if(/forms/.test(f)) return [pick('Pick the right forms', 'Type the forms'), 'IT'];
+    if(/ \/ /.test(b)) return [pick('Translate into Italian', 'Type the Italian'), 'EN → IT'];
+    return [pick('Pick the right rule', 'Type the rule'), 'Rule'];
+  }
+  if(/participle/i.test(f)) return [pick('Pick the past participle', 'Type the past participle'), 'IT'];
+  if(f.includes('___')) return [pick('Pick the right form', 'Type the missing form'), 'IT'];
+  if(/→|\(plural\)/.test(f)) return [pick('Pick the plural', 'Type the plural'), 'IT'];
+  if(item.it === "front") return [pick('What does this mean?', 'Type the English'), 'IT → EN'];
+  if(/^[\d,.\s]+$/.test(f)) return [pick('Pick the number in Italian', 'Write the number in Italian'), 'IT'];
+  return [pick('Translate into Italian', 'Type the Italian'), 'EN → IT'];
+}
+
+// The keyboard drives whichever question is on screen (desktop):
+// 1 to 4 pick an option, Enter checks or goes on, R plays the audio.
+let keyTarget = null;
+
 // One DECK card as a question: multiple choice (the card's own `wrong`
 // options first) or typed, falling back to typed when there aren't 3
 // sensible options. answer(right) records it and returns an undo, used by
-// "I was right"; next() moves on. Shared by Oggi and the unit checkpoints.
+// "I was right"; next() moves on. Learn, Oggi and the unit checkpoints all
+// ask through here. After an answer, one block at the top of the card
+// says right or wrong, with the answer, the note and the audio.
 function askCard(box, i, asMC, {answer, next, tag}){
   const item = DECK[i];
   const options = asMC ? makeMCOptions(i) : null;
   const speakText = item.it === "front" ? item.front : item.back;
+  const [instruction, dir] = questionInfo(item, !!options);
+  const grid = options && options.every(o => wordCount(o) <= 4);
   box.innerHTML = `
-    <div class="learn-card">
-      <div class="learn-tag">${escapeHTML(tag || item.cat)}</div>
-      <div class="learn-qtype">${options ? 'Multiple choice' : 'Type the answer'}</div>
+    <div class="learn-card q-card">
+      <div class="q-top"><span class="learn-tag">${escapeHTML(tag || item.cat)}</span><span class="dir-tag">${dir}</span></div>
+      <div class="q-feedback" role="status" hidden></div>
+      <div class="q-instruction">${instruction}</div>
       <div class="learn-prompt">${escapeHTML(item.front)}</div>
-      ${options ? '<div class="mc-options"></div>'
-        : '<input type="text" class="blank-input" placeholder="type in Italian..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'}
-      <div class="feedback"></div>
+      ${options ? `<div class="mc-options${grid ? ' grid' : ''}"></div>`
+        : '<input type="text" class="blank-input" placeholder="type here..." aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'}
+      <div class="kbd-hint">${options ? '1-4 to choose · Enter for next · R plays' : 'Enter to check · Enter again for next'}</div>
     </div>
-    <div class="controls"><button class="ctrl-btn ask-next" ${options ? 'disabled>Next &rarr;' : '>Check'}</button></div>`;
-  const nextBtn = box.querySelector('.ask-next');
-  const feedback = box.querySelector('.feedback');
+    <div class="controls q-controls">${options ? '' : '<button class="ctrl-btn ask-next">Check</button>'}</div>`;
+  const controls = box.querySelector('.q-controls');
+  const feedback = box.querySelector('.q-feedback');
   let answered = false;
-  // Verdict, the answer when it was missed, the note, and a speaker button.
-  const showFeedback = (right, showAnswer) => {
-    feedback.className = `feedback show ${right ? 'correct' : 'incorrect'}`;
-    feedback.innerHTML = `<span class="ask-verdict">${right ? 'Correct!' : showAnswer ? 'Not quite. Answer:' : 'Not quite.'}</span> ` +
-      (showAnswer ? `<span class="correct-answer">${escapeHTML(item.back)}</span> ` : '') +
-      (item.note ? `<span style="opacity:0.8">${escapeHTML(item.note)}</span>` : '');
-    const slot = document.createElement('span');
-    slot.style.marginLeft = '8px';
-    slot.appendChild(speakerButton(speakText, 'small'));
-    feedback.appendChild(slot);
+  const showNext = () => {
+    controls.innerHTML = '<button class="ctrl-btn ask-next">Next &rarr;</button>';
+    const btn = controls.querySelector('.ask-next');
+    btn.onclick = () => next();
+    btn.focus({preventScroll: true});
+  };
+  // Right or wrong, the answer, the note and the speaker, together.
+  const showFeedback = right => {
+    feedback.hidden = false;
+    feedback.className = `q-feedback ${right ? 'correct' : 'incorrect'}`;
+    feedback.innerHTML = `<div class="q-verdict">${right ? '✓ Correct!' : '✗ Not quite.'}</div>
+      <div class="speak-row"><div class="q-answer">${escapeHTML(item.back)}</div><span class="q-speak"></span></div>
+      ${item.note ? `<div class="q-note">${escapeHTML(item.note)}</div>` : ''}`;
+    feedback.querySelector('.q-speak').appendChild(speakerButton(speakText, 'small'));
   };
   if(options){
     const optWrap = box.querySelector('.mc-options');
-    options.forEach(opt => {
+    options.forEach((opt, k) => {
       const b = document.createElement('button');
       b.className = 'mc-option';
-      b.textContent = opt;
+      b.innerHTML = `<span class="opt-key" aria-hidden="true">${k + 1}</span><span class="opt-text"></span>`;
+      b.querySelector('.opt-text').textContent = opt;
       b.onclick = () => {
         if(answered) return;
         answered = true;
@@ -4470,26 +4643,30 @@ function askCard(box, i, asMC, {answer, next, tag}){
         answer(right);
         Array.from(optWrap.children).forEach(x => {
           x.disabled = true;
-          if(normalize(x.textContent) === normalize(item.back)) x.classList.add('reveal-correct');
+          if(normalize(x.querySelector('.opt-text').textContent) === normalize(item.back)) x.classList.add('reveal-correct');
         });
         if(!right) b.classList.add('selected-incorrect');
-        showFeedback(right, false);
-        nextBtn.disabled = false;
-        nextBtn.focus();
+        showFeedback(right);
+        showNext();
       };
       optWrap.appendChild(b);
     });
-    nextBtn.onclick = () => { if(answered) next(); };
+    keyTarget = {root: box,
+      choose: n => { const b = optWrap.children[n - 1]; if(b && !answered) b.click(); },
+      enter: () => { if(answered) next(); },
+      replay: () => { if(answered || item.it === "front") speakItalian(speakText); }};
     return;
   }
   const input = box.querySelector('.blank-input');
   const check = () => {
     if(answered) return;
+    if(!input.value.trim()){ input.focus(); return; }
     answered = true;
     const right = normalize(input.value) === normalize(item.back);
     const undo = answer(right);
     input.classList.add(right ? 'correct' : 'incorrect');
-    showFeedback(right, !right);
+    input.readOnly = true;
+    showFeedback(right);
     if(!right){
       const override = document.createElement('button');
       override.type = 'button';
@@ -4500,22 +4677,23 @@ function askCard(box, i, asMC, {answer, next, tag}){
         answer(true);
         input.classList.replace('incorrect', 'correct');
         feedback.classList.replace('incorrect', 'correct');
-        feedback.querySelector('.ask-verdict').textContent = 'Counted as correct. Answer:';
+        feedback.querySelector('.q-verdict').textContent = '✓ Counted as correct.';
         override.remove();
-        nextBtn.focus();
+        controls.querySelector('.ask-next').focus({preventScroll: true});
       });
       feedback.appendChild(override);
     }
-    nextBtn.innerHTML = 'Next &rarr;';
-    nextBtn.focus();
+    showNext();
   };
-  nextBtn.onclick = () => { answered ? next() : check(); };
+  controls.querySelector('.ask-next').onclick = check;
   input.addEventListener('keydown', e => {
     if(e.key !== 'Enter') return;
     e.preventDefault(); // or the same Enter "clicks" Next and skips the feedback
     answered ? next() : check();
   });
-  input.focus();
+  keyTarget = {root: box, choose: () => {}, enter: () => { answered ? next() : check(); },
+    replay: () => { if(answered || item.it === "front") speakItalian(speakText); }};
+  input.focus({preventScroll: true});
 }
 
 // The start screen: today's plan and the Light day switch.
@@ -4892,35 +5070,219 @@ function renderCheckpointResult(wrap){
 
 // "Study this unit": Learn, filtered to the unit's chip.
 function studyInLearn(cat){
+  markNav('studia', 'learn');
+  rememberFilter('learnFilters', cat);
   setMode('learn');
   learnActiveCat = cat;
   buildLearnFilters();
   initLearnRound();
   learnInitialized = true;
-  const chip = document.querySelector(`#learnFilters .filter-btn[data-cat="${cat}"]`);
-  if(chip) chip.scrollIntoView({block: 'nearest', inline: 'center'});
 }
 
 document.getElementById('percorsoBtn').addEventListener('click', () => openPercorso({kind: 'path'}));
-document.getElementById('modeOggiBtn').addEventListener('click', () => {
-  // The tab goes back to today's session, unless a checkpoint is under way.
+function enterOggi(){
+  // Oggi goes back to today's session, unless a checkpoint is under way.
   if(oggiView && oggiView.kind !== 'checkpoint') oggiView = null;
   setMode('oggi');
   renderOggi();
-});
+}
 // Back after midnight: a new day, a new session.
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && mode === 'oggi' && oggi && oggi.date !== todayStr()) renderOggi();
+});
+
+/* ---------- CONTEXT PANEL (1280px and up) ---------- */
+// Beside the main column: in Learn the card's unit, lesson, note and
+// history; in Oggi the Percorso units; in Diario the past entries;
+// everywhere, today's numbers.
+const WIDE = window.matchMedia('(min-width: 1280px)');
+// The note can give the answer away, so it shows once the card is answered or flipped.
+function cardContextHTML(item, id, showNote){
+  if(!item) return '';
+  const unit = UNITS[item.unit], lesson = item.lesson && LESSONS[item.lesson];
+  const st = cardStats[id], box = srsBox(id);
+  const history = st && st.last.length
+    ? st.last.map(v => `<span class="hist ${v ? 'ok' : 'no'}" title="${v ? 'right' : 'wrong'}">${v ? '✓' : '✗'}</span>`).join('') +
+      ` <span class="ctx-dim">${st.miss} miss${st.miss === 1 ? '' : 'es'} in all</span>`
+    : '<span class="ctx-dim">Not answered yet</span>';
+  return `<section class="ctx-block"><h3>This card</h3>
+    <p><b>Unit ${item.unit}</b> · ${escapeHTML(unit.name)}</p>
+    ${lesson ? `<p><b>Lezione ${item.lesson}</b> · ${lesson[0]} · ${escapeHTML(lesson[1])}</p>` : '<p class="ctx-dim">Not from a lesson board</p>'}
+    ${item.note && showNote ? `<p class="ctx-note">${escapeHTML(item.note)}</p>` : ''}
+    <p class="ctx-hist">${history}</p>
+    <p class="ctx-dim">${box ? `Review box ${box}, due ${shortDate(srs[id].due)}` : 'No review box yet'}</p></section>`;
+}
+function todayContextHTML(){
+  const g = normalizeGoal(dailyGoal);
+  const due = dueCards().length;
+  return `<section class="ctx-block"><h3>Today</h3>
+    <p><b>${g.count} / ${g.target}</b> correct${goalMet(g) ? ' · ✓ fatto' : ''}</p>
+    <p>🔥 ${g.streak} ${g.streak === 1 ? 'giorno' : 'giorni'} in a row</p>
+    <p>${due} card${due === 1 ? '' : 's'} due for review</p>
+    <p class="ctx-dim">Current unit: ${currentUnit}, ${escapeHTML(UNITS[currentUnit].name)}</p></section>`;
+}
+function pathContextHTML(){
+  return `<section class="ctx-block"><h3>Il Percorso</h3>${UNIT_NUMBERS.map(u => {
+    const pct = unitPct(u), state = u === currentUnit ? 'current' : unitPassed(u) ? 'done' : 'open';
+    return `<button type="button" class="ctx-unit ${state}" data-unit="${u}">
+      <span class="ctx-unit-row"><span>Unit ${u} · ${escapeHTML(UNITS[u].name)}</span><span class="path-state ${state}">${state}</span></span>
+      <span class="path-bar"><span style="width:${pct}%"></span></span></button>`;
+  }).join('')}</section>`;
+}
+function renderContext(){
+  const panel = document.getElementById('contextPanel');
+  const diaryList = document.getElementById('diaryList');
+  const diaryTitle = document.querySelector('.diary-past-title');
+  // Past entries sit in the panel when there is room, in Diario otherwise.
+  if(WIDE.matches && mode === 'diary'){
+    if(diaryList.parentElement !== panel){ panel.innerHTML = ''; panel.append(diaryTitle, diaryList); }
+    return;
+  }
+  if(diaryList.parentElement === panel) document.getElementById('diaryMode').append(diaryTitle, diaryList);
+  if(!WIDE.matches || !progressLoaded){ panel.innerHTML = ''; return; }
+  let html = '';
+  if(mode === 'learn' && learnCurrentIdx !== null && learnPool.length) html += cardContextHTML(DECK[learnCurrentIdx], cardId(learnCurrentIdx), learnRevealed);
+  if(mode === 'cards' && order.length) html += cardContextHTML(DECK[order[current]], cardId(order[current]), flipped);
+  if(mode === 'oggi') html += pathContextHTML();
+  panel.innerHTML = html + todayContextHTML();
+}
+document.getElementById('contextPanel').addEventListener('click', e => {
+  const b = e.target.closest('.ctx-unit');
+  if(b){ goTo('oggi'); openPercorso({kind: 'unit', unit: Number(b.dataset.unit)}); }
+});
+WIDE.addEventListener('change', renderContext);
+
+/* ---------- NAVIGATION ---------- */
+// Four sections: Oggi (home), Studia (Learn, Cards, Fill in), Pratica
+// (Listen, Speak, Build, Verbs) and Diario. Phone and tablet: a bottom tab
+// bar; 1024px and up: a sidebar listing the sub-items too. The URL hash
+// names the screen (#studia/learn); the old mode names (#learn, #cards,
+// #quiz, #mixer, #practice, #diary) still work. Each section remembers its
+// last sub-tab on this device.
+const ICONS = {
+  oggi: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+  studia: '<path d="M3.5 5.5c3-1.2 5.8-1 8.5.9 2.7-1.9 5.5-2.1 8.5-.9v13c-3-1.2-5.8-1-8.5.9-2.7-1.9-5.5-2.1-8.5-.9z"/><path d="M12 6.4v13"/>',
+  pratica: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>',
+  diario: '<path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/>',
+};
+const SECTIONS = {
+  oggi: {label: 'Oggi', subs: null},
+  studia: {label: 'Studia', subs: [['learn', 'Learn'], ['cards', 'Cards'], ['quiz', 'Fill in']]},
+  pratica: {label: 'Pratica', subs: [['listen', 'Listen'], ['speak', 'Speak'], ['build', 'Build'], ['verbs', 'Verbs']]},
+  diario: {label: 'Diario', subs: null},
+};
+const OLD_LINKS = {
+  oggi: ['oggi'], learn: ['studia', 'learn'], cards: ['studia', 'cards'], quiz: ['studia', 'quiz'], fill: ['studia', 'quiz'],
+  mixer: ['pratica', 'verbs'], verbs: ['pratica', 'verbs'], practice: ['pratica'],
+  listen: ['pratica', 'listen'], speak: ['pratica', 'speak'], build: ['pratica', 'build'],
+  diary: ['diario'], diario: ['diario'], studia: ['studia'], pratica: ['pratica'],
+};
+const NAV_KEY = 'italian-nav';
+let navSection = 'oggi', navSub = null;
+let lastSubs = (() => { try{ return JSON.parse(localStorage.getItem(NAV_KEY)) || {}; }catch(err){ return {}; } })();
+function isTouch(){
+  return window.matchMedia('(hover: none)').matches;
+}
+// Highlights a screen in the sidebar, tab bar and sub-tabs, and in the URL.
+function markNav(section, sub){
+  navSection = section;
+  navSub = sub || null;
+  if(sub){
+    lastSubs[section] = sub;
+    try{ localStorage.setItem(NAV_KEY, JSON.stringify(lastSubs)); }catch(err){ /* this visit only */ }
+  }
+  history.replaceState(null, '', '#' + section + (sub ? '/' + sub : ''));
+  renderNav();
+}
+function goTo(section, sub){
+  if(!SECTIONS[section]) section = 'oggi';
+  const subs = SECTIONS[section].subs;
+  if(subs && !subs.some(([key]) => key === sub)) sub = subs.some(([key]) => key === lastSubs[section]) ? lastSubs[section] : subs[0][0];
+  if(!subs) sub = null;
+  markNav(section, sub);
+  if(section === 'oggi') enterOggi();
+  else if(section === 'diario') enterDiary();
+  else if(sub === 'learn') enterLearn();
+  else if(sub === 'cards') setMode('cards');
+  else if(sub === 'quiz') setMode('quiz');
+  else if(sub === 'verbs') enterMixer();
+  else enterPractice(sub);
+  window.scrollTo(0, 0);
+}
+function goToHash(){
+  const [a, b] = location.hash.replace(/^#/, '').toLowerCase().split('/');
+  const link = OLD_LINKS[a];
+  if(link) goTo(link[0], b || link[1]);
+  else goTo('oggi');
+}
+function navButton(cls, section, sub, inner, label){
+  return `<button type="button" class="${cls}" data-section="${section}"${sub ? ` data-sub="${sub}"` : ''}` +
+    `${label ? ` aria-label="${label}"` : ''}>${inner}</button>`;
+}
+function renderNav(){
+  const icon = key => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[key]}</svg>`;
+  document.getElementById('tabBar').innerHTML = Object.entries(SECTIONS).map(([key, sec]) =>
+    navButton(`tab${key === navSection ? ' active' : ''}`, key, null, `${icon(key)}<span>${sec.label}</span>`)).join('');
+  document.getElementById('sideNav').innerHTML = Object.entries(SECTIONS).map(([key, sec]) =>
+    navButton(`side-item${key === navSection ? ' active' : ''}`, key, null, `${icon(key)}<span>${sec.label}</span>`) +
+    (sec.subs ? '<div class="side-subs">' + sec.subs.map(([sk, sl]) =>
+      navButton(`side-sub${key === navSection && sk === navSub ? ' active' : ''}`, key, sk, sl)).join('') + '</div>' : '')).join('');
+  const subs = SECTIONS[navSection].subs;
+  const tabs = document.getElementById('subTabs');
+  tabs.hidden = !subs;
+  tabs.innerHTML = subs ? subs.map(([sk, sl]) =>
+    `<button type="button" role="tab" aria-selected="${sk === navSub}" class="${sk === navSub ? 'active' : ''}" data-section="${navSection}" data-sub="${sk}">${sl}</button>`).join('') : '';
+  document.querySelectorAll('#tabBar .tab, #sideNav .side-item, #sideNav .side-sub').forEach(b => {
+    if(b.classList.contains('active') && (!b.dataset.sub || b.dataset.sub === navSub)) b.setAttribute('aria-current', 'page');
+  });
+  const sub = subs && subs.find(([sk]) => sk === navSub);
+  document.getElementById('bandSection').textContent = SECTIONS[navSection].label + (sub ? ` · ${sub[1]}` : '');
+}
+['tabBar', 'sideNav', 'subTabs'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button[data-section]');
+  if(b) goTo(b.dataset.section, b.dataset.sub);
+}));
+// KEYBOARD (desktop): Esc closes the selector; in Cards, Space flips,
+// the arrows move and R plays; on a question (keyTarget), 1 to 4 choose,
+// Enter checks or goes on and R plays. Typing in a field is left alone.
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && pickerOpenKey){ e.preventDefault(); closePicker(); return; }
+  if(e.metaKey || e.ctrlKey || e.altKey || pickerOpenKey) return;
+  const t = e.target;
+  if(t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+  if(mode === 'cards'){
+    if(e.key === ' '){ e.preventDefault(); document.getElementById('card').click(); }
+    else if(e.key === 'ArrowRight'){ e.preventDefault(); document.getElementById('nextBtn').click(); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); document.getElementById('prevBtn').click(); }
+    else if(e.key === 'r' || e.key === 'R'){ const b = document.querySelector('#backSpeakSlot .speak-btn'); if(b) b.click(); }
+    return;
+  }
+  const k = keyTarget;
+  if(!k || !k.root.isConnected || !k.root.offsetParent) return;
+  if(/^[1-4]$/.test(e.key)){ e.preventDefault(); k.choose(Number(e.key)); }
+  else if(e.key === 'Enter'){
+    // A focused button other than an answer option does its own thing.
+    if(t.tagName === 'BUTTON' && !t.classList.contains('mc-option')) return;
+    e.preventDefault(); k.enter();
+  }
+  else if(e.key === 'r' || e.key === 'R'){ k.replay(); }
+});
+window.addEventListener('hashchange', () => {
+  const want = location.hash.replace(/^#/, '');
+  if(want !== navSection + (navSub ? '/' + navSub : '')) goToHash();
 });
 
 /* INIT */
 renderGoal();
 // Without Firebase there is no auth callback to load progress, so load it here.
 if(!firebaseReady) loadLearnProgress();
+activeCat = savedFilter('filters', activeCat);
+qActiveCat = savedFilter('quizFilters', qActiveCat);
+practiceCat = savedFilter('practiceFilters', practiceCat);
 resetOrder(); buildFilters(); render();
 resetQuizOrder(); buildQuizFilters(); renderQuiz();
 buildMixerFilters(); setupEndingsBox(); nextMixerQuestion();
-setMode('oggi'); renderOggi();
+goToHash();
 </script>
 </body>
 </html>
