@@ -599,6 +599,7 @@
     .kbd-hint, .opt-key{display:block;}
     .kbd-hint-inline{display:inline;}
   }
+  .override-btn[hidden]{display:none;}
   .learn-sync{margin-top:22px; padding-top:14px; border-top:1px dashed var(--line);}
   /* OGGI */
   .oggi-top{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
@@ -668,6 +669,7 @@
   .unit-detail p, .unit-detail ul{font-size:12.5px; line-height:1.55; color:var(--ink); margin:0;}
   .unit-detail ul{padding-left:18px;}
   .unit-actions{display:flex; flex-direction:column; gap:8px;}
+
 
   @media (prefers-reduced-motion: reduce){ .card, .face{transition:none;} }
 
@@ -785,6 +787,70 @@
     .seg-tabs{display:none;}
     .wrap > #oggiMode, .wrap > #diaryMode{padding-top:0;}
     .wrap{padding-top:22px;}
+  }
+  /* LAYOUT: 768 to 1023px, one centered column up to 720px */
+  @media (min-width: 768px){
+    .wrap{max-width:720px; padding-left:24px; padding-right:24px;}
+    .band-in{max-width:672px;}
+  }
+  /* 1024px and up: a 760px main column, bigger type, roomier cards */
+  .context{display:none;}
+  @media (min-width: 1024px){
+    .wrap{max-width:760px; padding:26px 32px 60px;}
+    .learn-card, .quiz-card{padding:30px 34px;}
+    .learn-prompt{font-size:30px; line-height:1.25;}
+    .q-instruction{font-size:13px;}
+    .mc-option{font-size:18px; padding:14px 16px; min-height:56px;}
+    .mc-options.grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    .q-answer{font-size:23px;}
+    .blank-input{font-size:18px; padding:12px 14px;}
+    .card{height:300px;}
+    .face{padding:30px;}
+    .prompt{font-size:30px;}
+    .answer{font-size:27px;}
+    .note{font-size:13.5px;}
+    .quiz-sentence{font-size:26px;}
+    .quiz-translation{font-size:13px;}
+    .reveal-it{font-size:23px;}
+    .tile{font-size:17px; padding:10px 14px;}
+    .ctrl-btn{font-size:14px; padding:13px;}
+  }
+  /* 1280px and up: a right panel with context for the screen */
+  @media (min-width: 1280px){
+    .app{grid-template-columns:220px minmax(0, 1fr) 300px;}
+    .context{
+      display:block; position:sticky; top:0; height:100vh; overflow-y:auto;
+      border-left:1.5px solid var(--line); background:#F1EBDC; padding:22px 20px 30px;
+    }
+    .context .diary-past-title{margin-top:0;}
+    .ctx-block{margin-bottom:24px;}
+    .ctx-block h3{font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--rust); margin:0 0 8px;}
+    .ctx-block p{font-size:12.5px; line-height:1.55; margin:0 0 5px; color:var(--ink);}
+    .ctx-block b{color:var(--navy);}
+    .ctx-dim{color:#5a6b78;}
+    .ctx-note{background:var(--chip); border:1px solid var(--chip-line); border-radius:6px; padding:8px 10px;}
+    .hist{display:inline-block; width:20px; height:20px; line-height:20px; text-align:center; border-radius:50%; font-size:11px; margin-right:3px; color:var(--paper);}
+    .hist.ok{background:var(--sage);}
+    .hist.no{background:var(--rust);}
+    .ctx-unit{display:block; width:100%; text-align:left; margin-bottom:6px; padding:9px 10px; cursor:pointer;
+      border:1.5px solid var(--chip-line); border-radius:8px; background:var(--chip); font-family:'Space Mono', monospace; font-size:11.5px; color:var(--ink);}
+    .ctx-unit.current{border-color:var(--navy);}
+    .ctx-unit-row{display:flex; justify-content:space-between; gap:6px; align-items:center; margin-bottom:6px;}
+  }
+
+  /* Phone: every control at least 44px to tap */
+  @media (max-width: 767px){
+    .goal{padding:6px 0; min-height:44px;}
+    .oggi-link{min-height:44px; padding:8px 14px;}
+    .oggi-skip{min-height:44px;}
+    .seg button{min-height:44px;}
+    .tile{min-height:44px; min-width:44px;}
+    .filter-btn{min-height:44px;}
+    .endings-box summary{display:flex; align-items:center; min-height:44px;}
+    .diary-entry > button.diary-head{min-height:48px;}
+    .override-btn{min-height:44px; padding:8px 14px;}
+    .speak-btn, .speak-btn.small{width:44px; height:44px; font-size:16px;}
+    .ctx-unit, .pick-group summary{min-height:44px;}
   }
 </style>
 </head>
@@ -958,6 +1024,8 @@
 
 </div>
 </div>
+<!-- 1280px and up: context for the current screen -->
+<aside class="context" id="contextPanel" aria-label="About this screen"></aside>
 </div>
 
 <!-- WHAT TO STUDY: the selector's sheet (phone) or popover (wider) -->
@@ -2575,10 +2643,12 @@ function render(){
   backSlot.appendChild(speakerButton(item.it === "front" ? item.front : item.back));
   document.getElementById('deckLabel').textContent = `Card ${current+1} of ${order.length}`;
   document.getElementById('progressFill').style.width = `${((current+1)/order.length)*100}%`;
+  if(mode === 'cards') renderContext();
 }
 document.getElementById('card').addEventListener('click', () => {
   flipped = !flipped;
   document.getElementById('card').classList.toggle('flipped', flipped);
+  renderContext();
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   if(order.length === 0) return;
@@ -2701,7 +2771,8 @@ let learnQueue = [];      // shuffled queue of idx to ask this round
 let learnCurrentIdx = null;
 let learnMasteredSet = new Set();
 let learnSeenOnceSet = new Set(); // answered right once, needs one more (persisted)
-let learnInitialized = false; // true once Learn mode has been entered at least once
+let learnInitialized = false;
+let learnRevealed = false;    // the current card has been answered (the context panel may show its note) // true once Learn mode has been entered at least once
 
 const learnCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar", ...new Set(DECK.map(c => c.cat))];
 
@@ -2826,7 +2897,9 @@ function nextLearnCard(){
   // Rule cards are always multiple choice: typing an English rule back is no test.
   const wantMC = streak === 0 || wordCount(item.back) > 3 || item.kind === "rule";
   const i = learnCurrentIdx;
+  learnRevealed = false;
   askCard(document.getElementById('learnCardWrap'), i, wantMC, {answer: right => learnAnswer(i, right), next: nextLearnCard});
+  renderContext();
 }
 // One answer in a Learn round: daily goal, trouble stats and review box,
 // then the round's own bookkeeping. The undo (for "I was right") puts the
@@ -2837,6 +2910,8 @@ function learnAnswer(i, right){
   const before = {queue: [...learnQueue], pool: [...learnPool], mastery: {...(learnMastery[i] || {streak: 0})},
     seenOnce: learnSeenOnceSet.has(i), mastered: learnMasteredSet.has(i)};
   registerLearnResult(right);
+  learnRevealed = true;
+  renderContext();
   return () => {
     learnQueue = before.queue; learnPool = before.pool; learnMastery[i] = before.mastery;
     if(before.seenOnce) learnSeenOnceSet.add(i); else learnSeenOnceSet.delete(i);
@@ -4010,6 +4085,7 @@ function setMode(newMode){
   Object.entries(MODE_PANELS).forEach(([key, panelId]) => {
     document.getElementById(panelId).style.display = mode === key ? 'block' : 'none';
   });
+  renderContext();
 }
 // Listen, Speak or Build; the same tab again keeps the sentence on screen.
 function enterPractice(tab){
@@ -4449,6 +4525,7 @@ function oggiShell(wrap, left, right){
 
 function renderOggi(){
   const wrap = document.getElementById('oggiWrap');
+  if(mode === 'oggi') renderContext();
   if(!progressLoaded){
     oggiWaiting = true;
     renderOggiSteps();
@@ -4480,6 +4557,7 @@ function questionInfo(item, mc){
   if(/participle/i.test(f)) return [pick('Pick the past participle', 'Type the past participle'), 'IT'];
   if(/^-/.test(b.trim())) return [pick('Pick the ending', 'Type the ending'), 'IT'];
   if(item.cat === "Articles" && f.startsWith('___')) return [pick('Pick the right article', 'Type the article and the word'), 'IT'];
+  if(item.cat === "Articles") return [pick('Pick the right article', 'Type the article'), 'IT'];
   if(f.includes('___')) return [pick('Pick the right form', 'Type the missing form'), 'IT'];
   if(/→|\(plural\)/.test(f)) return [pick('Pick the plural', 'Type the plural'), 'IT'];
   if(item.it === "front") return [pick('What does this mean?', 'Type the English'), 'IT → EN'];
@@ -4993,6 +5071,67 @@ function enterOggi(){
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && mode === 'oggi' && oggi && oggi.date !== todayStr()) renderOggi();
 });
+
+/* ---------- CONTEXT PANEL (1280px and up) ---------- */
+// Beside the main column: in Learn the card's unit, lesson, note and
+// history; in Oggi the Percorso units; in Diario the past entries;
+// everywhere, today's numbers.
+const WIDE = window.matchMedia('(min-width: 1280px)');
+// The note can give the answer away, so it shows once the card is answered or flipped.
+function cardContextHTML(item, id, showNote){
+  if(!item) return '';
+  const unit = UNITS[item.unit], lesson = item.lesson && LESSONS[item.lesson];
+  const st = cardStats[id], box = srsBox(id);
+  const history = st && st.last.length
+    ? st.last.map(v => `<span class="hist ${v ? 'ok' : 'no'}" title="${v ? 'right' : 'wrong'}">${v ? '✓' : '✗'}</span>`).join('') +
+      ` <span class="ctx-dim">${st.miss} miss${st.miss === 1 ? '' : 'es'} in all</span>`
+    : '<span class="ctx-dim">Not answered yet</span>';
+  return `<section class="ctx-block"><h3>This card</h3>
+    <p><b>Unit ${item.unit}</b> · ${escapeHTML(unit.name)}</p>
+    ${lesson ? `<p><b>Lezione ${item.lesson}</b> · ${lesson[0]} · ${escapeHTML(lesson[1])}</p>` : '<p class="ctx-dim">Not from a lesson board</p>'}
+    ${item.note && showNote ? `<p class="ctx-note">${escapeHTML(item.note)}</p>` : ''}
+    <p class="ctx-hist">${history}</p>
+    <p class="ctx-dim">${box ? `Review box ${box}, due ${shortDate(srs[id].due)}` : 'No review box yet'}</p></section>`;
+}
+function todayContextHTML(){
+  const g = normalizeGoal(dailyGoal);
+  const due = dueCards().length;
+  return `<section class="ctx-block"><h3>Today</h3>
+    <p><b>${g.count} / ${g.target}</b> correct${goalMet(g) ? ' · ✓ fatto' : ''}</p>
+    <p>🔥 ${g.streak} ${g.streak === 1 ? 'giorno' : 'giorni'} in a row</p>
+    <p>${due} card${due === 1 ? '' : 's'} due for review</p>
+    <p class="ctx-dim">Current unit: ${currentUnit}, ${escapeHTML(UNITS[currentUnit].name)}</p></section>`;
+}
+function pathContextHTML(){
+  return `<section class="ctx-block"><h3>Il Percorso</h3>${UNIT_NUMBERS.map(u => {
+    const pct = unitPct(u), state = u === currentUnit ? 'current' : unitPassed(u) ? 'done' : 'open';
+    return `<button type="button" class="ctx-unit ${state}" data-unit="${u}">
+      <span class="ctx-unit-row"><span>Unit ${u} · ${escapeHTML(UNITS[u].name)}</span><span class="path-state ${state}">${state}</span></span>
+      <span class="path-bar"><span style="width:${pct}%"></span></span></button>`;
+  }).join('')}</section>`;
+}
+function renderContext(){
+  const panel = document.getElementById('contextPanel');
+  const diaryList = document.getElementById('diaryList');
+  const diaryTitle = document.querySelector('.diary-past-title');
+  // Past entries sit in the panel when there is room, in Diario otherwise.
+  if(WIDE.matches && mode === 'diary'){
+    if(diaryList.parentElement !== panel){ panel.innerHTML = ''; panel.append(diaryTitle, diaryList); }
+    return;
+  }
+  if(diaryList.parentElement === panel) document.getElementById('diaryMode').append(diaryTitle, diaryList);
+  if(!WIDE.matches || !progressLoaded){ panel.innerHTML = ''; return; }
+  let html = '';
+  if(mode === 'learn' && learnCurrentIdx !== null && learnPool.length) html += cardContextHTML(DECK[learnCurrentIdx], cardId(learnCurrentIdx), learnRevealed);
+  if(mode === 'cards' && order.length) html += cardContextHTML(DECK[order[current]], cardId(order[current]), flipped);
+  if(mode === 'oggi') html += pathContextHTML();
+  panel.innerHTML = html + todayContextHTML();
+}
+document.getElementById('contextPanel').addEventListener('click', e => {
+  const b = e.target.closest('.ctx-unit');
+  if(b){ goTo('oggi'); openPercorso({kind: 'unit', unit: Number(b.dataset.unit)}); }
+});
+WIDE.addEventListener('change', renderContext);
 
 /* ---------- NAVIGATION ---------- */
 // Four sections: Oggi (home), Studia (Learn, Cards, Fill in), Pratica
