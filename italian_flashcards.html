@@ -96,30 +96,6 @@
   .goal.met .goal-fill{background:#8DB58D;}
   .goal.met .goal-count{color:#B9D8B9;}
 
-  .mode-toggle{
-    display:flex;
-    gap:22px;
-    border-bottom:1.5px solid var(--line);
-    margin:18px 0 16px;
-  }
-  .mode-btn{
-    font-family:'Space Mono', monospace;
-    font-size:13px;
-    font-weight:700;
-    padding:10px 0 9px;
-    margin-bottom:-1.5px;
-    border:none;
-    border-bottom:2.5px solid transparent;
-    background:transparent;
-    color:#8a8474;
-    cursor:pointer;
-    letter-spacing:0.02em;
-  }
-  .mode-btn.active{
-    color:var(--navy);
-    border-bottom-color:var(--rust);
-  }
-
   .filters{
     display:flex;
     flex-wrap:wrap;
@@ -640,10 +616,6 @@
     /* Room for the streak and the count on one line */
     .goal-lbl-long{display:none;}
 
-    /* Short tabs on one line, full-width tap targets */
-    .mode-toggle{gap:0; margin-top:14px; overflow-x:auto; scrollbar-width:none;}
-    .mode-toggle::-webkit-scrollbar{display:none;}
-    .mode-btn{flex:1 0 auto; font-size:12px; min-height:44px; padding:12px 7px 10px;}
 
     /* One row that scrolls sideways, so the card stays above the fold */
     .filters{
@@ -670,17 +642,112 @@
     .conj-table{font-size:12px;}
     .conj-table th, .conj-table td{padding:4px 6px;}
   }
-  /* Seven tabs on one line on the narrowest phones */
-  @media (max-width: 400px){
-    .mode-btn{font-size:11.5px; padding:12px 4px 10px;}
+  /* NAVIGATION */
+  .band-section{display:none;}
+  .sidebar{display:none;}
+  /* Sub-tabs (Studia, Pratica): one segmented control at the top */
+  .seg-tabs{display:flex; margin:16px 0 14px; border:1.5px solid var(--navy); border-radius:10px; overflow:hidden;}
+  .seg-tabs[hidden]{display:none;}
+  .seg-tabs button{
+    flex:1; min-height:44px; padding:8px 4px; border:none; background:transparent; cursor:pointer;
+    font-family:'Space Mono', monospace; font-size:12.5px; font-weight:700; color:var(--navy);
+  }
+  .seg-tabs button + button{border-left:1.5px solid var(--navy);}
+  .seg-tabs button.active{background:var(--navy); color:var(--paper);}
+  .wrap > #oggiMode, .wrap > #diaryMode{padding-top:18px;}
+  /* Phone and tablet: the four sections in a bottom bar */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex;
+    background:var(--paper); border-top:1.5px solid var(--line);
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-shadow:0 -4px 14px rgba(31,58,82,0.06);
+  }
+  .tabbar .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:58px; padding:6px 2px 5px; border:none; background:none; cursor:pointer;
+    font-family:'Space Mono', monospace; font-size:10.5px; font-weight:700; letter-spacing:0.03em; color:#6f6a5c;
+  }
+  .tabbar .tab.active{color:var(--rust);}
+  .nav-icon{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+
+  /* 1024px and up: a sidebar instead of the bottom bar, and a slim top bar */
+  @media (min-width: 1024px){
+    body{padding-bottom:0;}
+    .tabbar{display:none;}
+    .app{display:grid; grid-template-columns:220px minmax(0, 1fr); min-height:100vh;}
+    .sidebar{
+      display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+      background:var(--navy); color:var(--paper); padding:22px 14px 18px;
+    }
+    .side-brand{padding:0 10px 18px; border-bottom:1px solid rgba(246,241,228,0.14); margin-bottom:12px;}
+    .side-title{font-family:'Fraunces', serif; font-weight:700; font-size:20px; line-height:1.2; margin-top:4px;}
+    .side-nav{display:flex; flex-direction:column; gap:2px; flex:1;}
+    .side-item, .side-sub{
+      display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; border:none; background:none;
+      font-family:'Space Mono', monospace; color:rgba(246,241,228,0.82); border-radius:8px;
+    }
+    .side-item{font-size:13.5px; font-weight:700; padding:10px 10px; min-height:42px;}
+    .side-item .nav-icon{width:20px; height:20px;}
+    .side-sub{font-size:12.5px; padding:7px 10px 7px 40px; min-height:34px;}
+    .side-item:hover, .side-sub:hover{background:rgba(246,241,228,0.08); color:var(--paper);}
+    .side-item.active{color:var(--gold);}
+    .side-sub.active{background:rgba(246,241,228,0.12); color:var(--paper); font-weight:700;}
+    .side-subs{display:flex; flex-direction:column; gap:1px; margin:0 0 6px;}
+    .side-goal{
+      display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px 10px; border-radius:10px; cursor:pointer;
+      background:rgba(246,241,228,0.07); border:1px solid rgba(246,241,228,0.14); color:var(--paper); text-align:left;
+      font-family:'Space Mono', monospace;
+    }
+    .ring{width:48px; height:48px; flex-shrink:0; transform:rotate(-90deg);}
+    .ring circle{fill:none; stroke-width:5;}
+    .ring-track{stroke:rgba(246,241,228,0.18);}
+    .ring-fill{stroke:var(--gold); stroke-linecap:round; stroke-dasharray:0 125.66; transition:stroke-dasharray 0.3s ease;}
+    .ring-fill.met{stroke:#8DB58D;}
+    .side-goal-text{display:flex; flex-direction:column; gap:1px; min-width:0;}
+    .side-goal-count{font-family:'Fraunces', serif; font-size:17px; font-weight:700;}
+    .side-goal-lbl{font-size:10px; color:rgba(246,241,228,0.7); letter-spacing:0.04em;}
+    .side-goal-streak{font-size:11px; color:var(--gold); font-weight:700;}
+    /* Slim top bar: the section's name; brand and goal live in the sidebar */
+    .band{padding:14px 32px; border-bottom:1px solid rgba(0,0,0,0.05);}
+    .band-in{max-width:none; padding-right:0; display:flex; align-items:baseline; gap:14px;}
+    .band h1, .band .stamp, .band .goal{display:none;}
+    .band .eyebrow{order:2;}
+    .band-section{display:block; font-family:'Fraunces', serif; font-weight:700; font-size:21px; color:var(--paper);}
+    .seg-tabs{display:none;}
+    .wrap > #oggiMode, .wrap > #diaryMode{padding-top:0;}
+    .wrap{padding-top:22px;}
   }
 </style>
 </head>
 <body>
+<div class="app">
+<!-- DESKTOP SIDEBAR (1024px and up): sections, their sub-items, today's goal -->
+<aside class="sidebar" aria-label="Sections">
+  <div class="side-brand">
+    <div class="eyebrow">Lezioni 1&ndash;15 &middot; A1</div>
+    <div class="side-title">Italiano con David</div>
+  </div>
+  <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
+  <button type="button" class="side-goal" id="sideGoalBtn" aria-label="Correct answers today and your streak. Tap to change the target.">
+    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+      <circle class="ring-fill" id="ringFill" cx="24" cy="24" r="20"></circle>
+    </svg>
+    <span class="side-goal-text">
+      <span class="side-goal-count" id="sideGoalCount">0 / 20</span>
+      <span class="side-goal-lbl">correct today</span>
+      <span class="side-goal-streak" id="sideStreak">🔥 0 giorni</span>
+    </span>
+  </button>
+</aside>
+
+<div class="main">
 <header class="band">
   <div class="band-in">
     <div class="eyebrow">Lezioni 1&ndash;15 &middot; A1</div>
     <h1>Italiano con David</h1>
+    <div class="band-section" id="bandSection">Oggi</div>
     <div class="stamp" aria-hidden="true"><div class="stamp-in">&#9993;</div></div>
     <button type="button" class="goal" id="goalBtn" aria-label="Correct answers today and your streak of days the goal was met. Tap to change the target.">
       <span class="goal-lbl"><span>OGGI<span class="goal-lbl-long"> &middot; correct today</span></span><span class="goal-right"><span class="goal-streak" id="goalStreak">🔥 0 giorni</span><span class="goal-count" id="goalCount">0 / 20</span></span></span>
@@ -690,15 +757,8 @@
 </header>
 
 <div class="wrap">
-  <nav class="mode-toggle">
-    <button class="mode-btn active" id="modeOggiBtn">Oggi</button>
-    <button class="mode-btn" id="modeCardsBtn">Cards</button>
-    <button class="mode-btn" id="modeQuizBtn">Fill in</button>
-    <button class="mode-btn" id="modeLearnBtn">Learn</button>
-    <button class="mode-btn" id="modeMixerBtn">Verbs</button>
-    <button class="mode-btn" id="modePracticeBtn">Practice</button>
-    <button class="mode-btn" id="modeDiaryBtn">Diary</button>
-  </nav>
+  <!-- Sub-tabs of the current section (Studia, Pratica) -->
+  <div class="seg-tabs" id="subTabs" role="tablist" aria-label="Sub-sections" hidden></div>
 
   <!-- OGGI: one daily session in four steps -->
   <div id="oggiMode">
@@ -817,7 +877,6 @@
 
   <!-- PRACTICE MODE: Listen / Speak / Build -->
   <div id="practiceMode" style="display:none;">
-    <div class="sub-tabs" id="practiceTabs"></div>
     <div class="filters" id="practiceFilters"></div>
     <div class="deck-status">
       <span id="practiceLabel">0 of 0</span>
@@ -846,6 +905,11 @@
   </div>
 
 </div>
+</div>
+</div>
+
+<!-- PHONE AND TABLET (under 1024px): the four sections as a bottom tab bar -->
+<nav class="tabbar" id="tabBar" aria-label="Sections"></nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -2299,6 +2363,13 @@ function renderGoal(){
   const streakEl = document.getElementById('goalStreak');
   streakEl.textContent = `🔥 ${n} ${n === 1 ? 'giorno' : 'giorni'}`;
   streakEl.classList.toggle('cold', n === 0);
+  // The sidebar's ring (1024px and up).
+  const frac = met ? 1 : Math.min(1, dailyGoal.count / dailyGoal.target);
+  const ring = document.getElementById('ringFill');
+  ring.style.strokeDasharray = `${(frac * 125.66).toFixed(1)} 125.66`;
+  ring.classList.toggle('met', met);
+  document.getElementById('sideGoalCount').textContent = `${met ? '✓ ' : ''}${dailyGoal.count} / ${dailyGoal.target}`;
+  document.getElementById('sideStreak').textContent = streakEl.textContent;
 }
 function saveGoal(){
   dailyGoal = normalizeGoal(dailyGoal);
@@ -2311,6 +2382,7 @@ function bumpGoal(by = 1){
   dailyGoal.count += by;
   saveGoal();
 }
+document.getElementById('sideGoalBtn').addEventListener('click', () => document.getElementById('goalBtn').click());
 document.getElementById('goalBtn').addEventListener('click', () => {
   dailyGoal = normalizeGoal(dailyGoal);
   dailyGoal.target = GOAL_TARGETS[(GOAL_TARGETS.indexOf(dailyGoal.target) + 1) % GOAL_TARGETS.length];
@@ -3541,7 +3613,6 @@ const PRACTICE_ITEMS = (() => {
   return items;
 })();
 
-const PRACTICE_TABS = [["listen", "Listen"], ["speak", "Speak"], ["build", "Build"]];
 let practiceTab = "listen";
 let practiceCat = "New";
 let practiceOrder = [];
@@ -3577,20 +3648,6 @@ CHIP_ROWS.practiceFilters = practiceIndices;
 const practiceCategories = ["New", "Trouble", ...UNIT_CHIPS, "All Grammar",
   ...new Set([...DECK.map(c => c.cat), ...SENTENCES.map(s => s.cat)])];
 
-function buildPracticeTabs(){
-  const el = document.getElementById('practiceTabs');
-  el.innerHTML = "";
-  PRACTICE_TABS.forEach(([key, label]) => {
-    const btn = document.createElement('button');
-    btn.className = 'sub-tab' + (key === practiceTab ? ' active' : '');
-    btn.textContent = label;
-    btn.onclick = () => {
-      practiceTab = key;
-      buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
-    };
-    el.appendChild(btn);
-  });
-}
 function buildPracticeFilters(){
   const el = document.getElementById('practiceFilters');
   el.innerHTML = "";
@@ -3943,13 +4000,8 @@ function renderBuild(item){
 }
 
 const MODE_PANELS = {
-  oggi: ['modeOggiBtn', 'oggiMode'],
-  cards: ['modeCardsBtn', 'cardsMode'],
-  quiz: ['modeQuizBtn', 'quizMode'],
-  learn: ['modeLearnBtn', 'learnMode'],
-  mixer: ['modeMixerBtn', 'mixerMode'],
-  practice: ['modePracticeBtn', 'practiceMode'],
-  diary: ['modeDiaryBtn', 'diaryMode'],
+  oggi: 'oggiMode', cards: 'cardsMode', quiz: 'quizMode', learn: 'learnMode',
+  mixer: 'mixerMode', practice: 'practiceMode', diary: 'diaryMode',
 };
 function setMode(newMode){
   // Leaving Oggi: hand the Practice renderers back and clear Oggi's screen,
@@ -3959,25 +4011,24 @@ function setMode(newMode){
     document.getElementById('oggiWrap').innerHTML = '';
   }
   mode = newMode;
-  Object.entries(MODE_PANELS).forEach(([key, [btnId, panelId]]) => {
-    document.getElementById(btnId).classList.toggle('active', mode === key);
+  Object.entries(MODE_PANELS).forEach(([key, panelId]) => {
     document.getElementById(panelId).style.display = mode === key ? 'block' : 'none';
   });
 }
-document.getElementById('modePracticeBtn').addEventListener('click', () => {
+// Listen, Speak or Build; the same tab again keeps the sentence on screen.
+function enterPractice(tab){
   setMode('practice');
-  if(!practiceInitialized){
+  if(!practiceInitialized || practiceTab !== tab){
     practiceInitialized = true;
-    buildPracticeTabs(); buildPracticeFilters(); resetPracticeOrder(); renderPractice();
+    practiceTab = tab;
+    buildPracticeFilters(); resetPracticeOrder(); renderPractice();
   }
-});
-document.getElementById('modeMixerBtn').addEventListener('click', () => {
+}
+function enterMixer(){
   setMode('mixer');
-  document.getElementById('mixerInput').focus();
-});
-document.getElementById('modeCardsBtn').addEventListener('click', () => setMode('cards'));
-document.getElementById('modeQuizBtn').addEventListener('click', () => setMode('quiz'));
-document.getElementById('modeLearnBtn').addEventListener('click', async () => {
+  if(!isTouch()) document.getElementById('mixerInput').focus();
+}
+async function enterLearn(){
   setMode('learn');
   if(learnCurrentIdx === null){
     buildLearnFilters();
@@ -3988,7 +4039,7 @@ document.getElementById('modeLearnBtn').addEventListener('click', async () => {
     initLearnRound();
     learnInitialized = true;
   }
-});
+}
 
 /* ---------- DIARY ---------- */
 // A daily prompt, three sentences, saved as {id, date, prompt, en, text,
@@ -4170,10 +4221,10 @@ document.getElementById('diaryCopyBtn').addEventListener('click', () => {
     () => diaryFeedback('Copied. Paste it to Claude or send it to Pablo.', 'correct'),
     () => diaryFeedback('Could not copy on this browser. Select the text and copy it by hand.', 'incorrect'));
 });
-document.getElementById('modeDiaryBtn').addEventListener('click', () => {
+function enterDiary(){
   setMode('diary');
   renderDiary();
-});
+}
 
 /* ---------- OGGI: one daily session ---------- */
 // The same four steps every day, after a start screen with today's plan:
@@ -4892,6 +4943,7 @@ function renderCheckpointResult(wrap){
 
 // "Study this unit": Learn, filtered to the unit's chip.
 function studyInLearn(cat){
+  markNav('studia', 'learn');
   setMode('learn');
   learnActiveCat = cat;
   buildLearnFilters();
@@ -4902,15 +4954,110 @@ function studyInLearn(cat){
 }
 
 document.getElementById('percorsoBtn').addEventListener('click', () => openPercorso({kind: 'path'}));
-document.getElementById('modeOggiBtn').addEventListener('click', () => {
-  // The tab goes back to today's session, unless a checkpoint is under way.
+function enterOggi(){
+  // Oggi goes back to today's session, unless a checkpoint is under way.
   if(oggiView && oggiView.kind !== 'checkpoint') oggiView = null;
   setMode('oggi');
   renderOggi();
-});
+}
 // Back after midnight: a new day, a new session.
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && mode === 'oggi' && oggi && oggi.date !== todayStr()) renderOggi();
+});
+
+/* ---------- NAVIGATION ---------- */
+// Four sections: Oggi (home), Studia (Learn, Cards, Fill in), Pratica
+// (Listen, Speak, Build, Verbs) and Diario. Phone and tablet: a bottom tab
+// bar; 1024px and up: a sidebar listing the sub-items too. The URL hash
+// names the screen (#studia/learn); the old mode names (#learn, #cards,
+// #quiz, #mixer, #practice, #diary) still work. Each section remembers its
+// last sub-tab on this device.
+const ICONS = {
+  oggi: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+  studia: '<path d="M3.5 5.5c3-1.2 5.8-1 8.5.9 2.7-1.9 5.5-2.1 8.5-.9v13c-3-1.2-5.8-1-8.5.9-2.7-1.9-5.5-2.1-8.5-.9z"/><path d="M12 6.4v13"/>',
+  pratica: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>',
+  diario: '<path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/>',
+};
+const SECTIONS = {
+  oggi: {label: 'Oggi', subs: null},
+  studia: {label: 'Studia', subs: [['learn', 'Learn'], ['cards', 'Cards'], ['quiz', 'Fill in']]},
+  pratica: {label: 'Pratica', subs: [['listen', 'Listen'], ['speak', 'Speak'], ['build', 'Build'], ['verbs', 'Verbs']]},
+  diario: {label: 'Diario', subs: null},
+};
+const OLD_LINKS = {
+  oggi: ['oggi'], learn: ['studia', 'learn'], cards: ['studia', 'cards'], quiz: ['studia', 'quiz'], fill: ['studia', 'quiz'],
+  mixer: ['pratica', 'verbs'], verbs: ['pratica', 'verbs'], practice: ['pratica'],
+  listen: ['pratica', 'listen'], speak: ['pratica', 'speak'], build: ['pratica', 'build'],
+  diary: ['diario'], diario: ['diario'], studia: ['studia'], pratica: ['pratica'],
+};
+const NAV_KEY = 'italian-nav';
+let navSection = 'oggi', navSub = null;
+let lastSubs = (() => { try{ return JSON.parse(localStorage.getItem(NAV_KEY)) || {}; }catch(err){ return {}; } })();
+function isTouch(){
+  return window.matchMedia('(hover: none)').matches;
+}
+// Highlights a screen in the sidebar, tab bar and sub-tabs, and in the URL.
+function markNav(section, sub){
+  navSection = section;
+  navSub = sub || null;
+  if(sub){
+    lastSubs[section] = sub;
+    try{ localStorage.setItem(NAV_KEY, JSON.stringify(lastSubs)); }catch(err){ /* this visit only */ }
+  }
+  history.replaceState(null, '', '#' + section + (sub ? '/' + sub : ''));
+  renderNav();
+}
+function goTo(section, sub){
+  if(!SECTIONS[section]) section = 'oggi';
+  const subs = SECTIONS[section].subs;
+  if(subs && !subs.some(([key]) => key === sub)) sub = subs.some(([key]) => key === lastSubs[section]) ? lastSubs[section] : subs[0][0];
+  if(!subs) sub = null;
+  markNav(section, sub);
+  if(section === 'oggi') enterOggi();
+  else if(section === 'diario') enterDiary();
+  else if(sub === 'learn') enterLearn();
+  else if(sub === 'cards') setMode('cards');
+  else if(sub === 'quiz') setMode('quiz');
+  else if(sub === 'verbs') enterMixer();
+  else enterPractice(sub);
+  window.scrollTo(0, 0);
+}
+function goToHash(){
+  const [a, b] = location.hash.replace(/^#/, '').toLowerCase().split('/');
+  const link = OLD_LINKS[a];
+  if(link) goTo(link[0], b || link[1]);
+  else goTo('oggi');
+}
+function navButton(cls, section, sub, inner, label){
+  return `<button type="button" class="${cls}" data-section="${section}"${sub ? ` data-sub="${sub}"` : ''}` +
+    `${label ? ` aria-label="${label}"` : ''}>${inner}</button>`;
+}
+function renderNav(){
+  const icon = key => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[key]}</svg>`;
+  document.getElementById('tabBar').innerHTML = Object.entries(SECTIONS).map(([key, sec]) =>
+    navButton(`tab${key === navSection ? ' active' : ''}`, key, null, `${icon(key)}<span>${sec.label}</span>`)).join('');
+  document.getElementById('sideNav').innerHTML = Object.entries(SECTIONS).map(([key, sec]) =>
+    navButton(`side-item${key === navSection ? ' active' : ''}`, key, null, `${icon(key)}<span>${sec.label}</span>`) +
+    (sec.subs ? '<div class="side-subs">' + sec.subs.map(([sk, sl]) =>
+      navButton(`side-sub${key === navSection && sk === navSub ? ' active' : ''}`, key, sk, sl)).join('') + '</div>' : '')).join('');
+  const subs = SECTIONS[navSection].subs;
+  const tabs = document.getElementById('subTabs');
+  tabs.hidden = !subs;
+  tabs.innerHTML = subs ? subs.map(([sk, sl]) =>
+    `<button type="button" role="tab" aria-selected="${sk === navSub}" class="${sk === navSub ? 'active' : ''}" data-section="${navSection}" data-sub="${sk}">${sl}</button>`).join('') : '';
+  document.querySelectorAll('#tabBar .tab, #sideNav .side-item, #sideNav .side-sub').forEach(b => {
+    if(b.classList.contains('active') && (!b.dataset.sub || b.dataset.sub === navSub)) b.setAttribute('aria-current', 'page');
+  });
+  const sub = subs && subs.find(([sk]) => sk === navSub);
+  document.getElementById('bandSection').textContent = SECTIONS[navSection].label + (sub ? ` · ${sub[1]}` : '');
+}
+['tabBar', 'sideNav', 'subTabs'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button[data-section]');
+  if(b) goTo(b.dataset.section, b.dataset.sub);
+}));
+window.addEventListener('hashchange', () => {
+  const want = location.hash.replace(/^#/, '');
+  if(want !== navSection + (navSub ? '/' + navSub : '')) goToHash();
 });
 
 /* INIT */
@@ -4920,7 +5067,7 @@ if(!firebaseReady) loadLearnProgress();
 resetOrder(); buildFilters(); render();
 resetQuizOrder(); buildQuizFilters(); renderQuiz();
 buildMixerFilters(); setupEndingsBox(); nextMixerQuestion();
-setMode('oggi'); renderOggi();
+goToHash();
 </script>
 </body>
 </html>
